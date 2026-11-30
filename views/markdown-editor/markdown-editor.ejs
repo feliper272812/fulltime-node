@@ -18,13 +18,13 @@
             </header>
             <div class="card-body">
                 <% if (mensagem) { %>
-                    <div class="alert alert-success py-2" role="status"><%= mensagem %></div>
+                    <div class="alert alert-success py-2 markdown-no-print" role="status"><%= mensagem %></div>
                 <% } %>
                 <% if (!files.length) { %>
-                    <div class="alert alert-warning" role="status">Não há arquivos .md na pasta ReadMe/.</div>
+                    <div class="alert alert-warning markdown-no-print" role="status">Não há arquivos .md na pasta ReadMe/.</div>
                 <% } %>
 
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3 markdown-no-print">
                     <label class="form-label mb-0 fw-semibold" for="markdown-file">Arquivo</label>
                     <select class="form-select form-select-sm markdown-file-select" id="markdown-file" <%= files.length ? '' : 'disabled' %>>
                         <% files.forEach(file => { %>
@@ -34,10 +34,19 @@
                     <button class="btn btn-success btn-sm" id="save-markdown" type="button" <%= currentFile ? '' : 'disabled' %>>
                         <span aria-hidden="true">💾</span> Salvar
                     </button>
+                    <button class="btn btn-outline-primary btn-sm" id="export-pdf" type="button" <%= currentFile ? '' : 'disabled' %>>
+                        <span aria-hidden="true">🖨️</span> Exportar PDF
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" id="export-png" type="button" <%= currentFile ? '' : 'disabled' %>>
+                        <span aria-hidden="true">🖼️</span> Exportar PNG
+                    </button>
+                    <button class="btn btn-outline-warning btn-sm" id="export-slides" type="button" <%= currentFile ? '' : 'disabled' %>>
+                        <span aria-hidden="true">📐</span> Exportar Slides (4:5)
+                    </button>
                     <span class="small text-body-secondary" id="save-status" role="status" aria-live="polite"></span>
                 </div>
 
-                <div class="btn-toolbar markdown-toolbar mb-2" role="toolbar" aria-label="Formatação Markdown">
+                <div class="btn-toolbar markdown-toolbar mb-2 markdown-no-print" role="toolbar" aria-label="Formatação Markdown">
                     <div class="btn-group btn-group-sm me-2 mb-1" role="group" aria-label="Ênfase">
                         <button class="btn btn-outline-secondary" type="button" data-md-action="bold" title="Negrito" aria-label="Negrito"><strong>B</strong></button>
                         <button class="btn btn-outline-secondary" type="button" data-md-action="italic" title="Itálico" aria-label="Itálico"><em>I</em></button>
@@ -63,12 +72,12 @@
                 </div>
 
                 <div class="row g-3">
-                    <div class="col-12 col-xl-6">
+                    <div class="col-12 col-xl-6 markdown-source-col">
                         <label class="form-label fw-semibold" for="markdown-content">Conteúdo Markdown</label>
                         <textarea class="form-control markdown-source" id="markdown-content" spellcheck="false"><%= content %></textarea>
                     </div>
-                    <div class="col-12 col-xl-6">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="col-12 col-xl-6 markdown-preview-col">
+                        <div class="d-flex justify-content-between align-items-center mb-2 markdown-preview-header">
                             <h2 class="h6 fw-semibold mb-0">Pré-visualização</h2>
                             <span class="small text-body-secondary">HTML sanitizado + Mermaid</span>
                         </div>
@@ -109,6 +118,7 @@
     <%- include('../partials/footer') %>
     <script src="/js/bootstrap.bundle.min.js"></script>
     <script src="/js/mermaid.min.js"></script>
+    <script src="/js/html-to-image.js"></script>
     <script src="/js/markdown-editor.js" defer></script>
 
 </body>

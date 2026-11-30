@@ -3,6 +3,9 @@
     const editor = document.getElementById('markdown-content');
     const preview = document.getElementById('markdown-preview');
     const saveButton = document.getElementById('save-markdown');
+    const exportPdfButton = document.getElementById('export-pdf');
+    const exportPngButton = document.getElementById('export-png');
+    const exportSlidesButton = document.getElementById('export-slides');
     const saveStatus = document.getElementById('save-status');
     const imageModalElement = document.getElementById('image-picker-modal');
     const imageModal = bootstrap.Modal.getOrCreateInstance(imageModalElement);
@@ -66,28 +69,18 @@
         const requestId = ++previewRequest;
         previewTimer = window.setTimeout(() => renderPreview(requestId), 250);
     }
-        async function renderMermaidDiagrams() {
+    async function renderMermaidDiagrams() {
         const allCodeBlocks = Array.from(preview.querySelectorAll('pre > code'));
         const mermaidBlocks = allCodeBlocks.filter(codeEl =>
             codeEl.classList.contains('language-mermaid') ||
             /^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|mindmap)\b/.test(codeEl.textContent)
         );
-        if (!mermaidBlocks.length) return;
-
-        if (!window.mermaid) {
-            await new Promise((resolve, reject) => {
-                const s = document.createElement('script');
-                s.src = 'https://jsdelivr.net';
-                s.onload = resolve;
-                s.onerror = reject;
-                document.head.appendChild(s);
-            }).catch(() => {});
-        }
-        if (!window.mermaid) return;
+        if (!mermaidBlocks.length || !window.mermaid) return;
 
         const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
         window.mermaid.initialize({
             startOnLoad: false,
+            securityLevel: 'loose',
             theme: isDark ? 'dark' : 'default'
         });
 
@@ -129,20 +122,178 @@
         }
     }
 
-    async function loadFile(fileName) {
-        const response = await fetch(`/markdown-editor/api/files/${encodeURIComponent(fileName)}`);
-        const result = await response.json();
-        if (!response.ok || !result.sucesso) {
-            throw new Error(result.mensagem || 'Não foi possível abrir o arquivo.');
-        }
-        currentFile = result.fileName;
-        editor.value = result.content;
-        savedContent = result.content;
-        resetEditorPosition();
-        window.history.replaceState(null, '', `/markdown-editor?file=${encodeURIComponent(currentFile)}`);
-        setSaveStatus('');
-        queuePreview();
+    function exportToPdf() {
+        const baseName = (currentFile || 'documento').replace(/\.md$/i, '');
+        const originalTitle = document.title;
+        document.title = baseName;
+        window.print();
+        window.setTimeout(() => { document.title = originalTitle; }, 500);
     }
+
+    async function exportToPng() {
+        if (!window.htmlToImage) {
+            setSaveStatus('Biblioteca html-to-image.js não carregada.', true);
+            return;
+        }
+        if (exportPngButton) exportPngButton.disabled = true;
+        setSaveStatus('Gerando PNG em alta resolução...');
+
+        const prevHeight = preview.style.height;
+        const prevMaxHeight = preview.style.maxHeight;
+        const prevOverflow = preview.style.overflow;
+        const prevScrollTop = preview.scrollTop;
+
+        try {
+            preview.scrollTop = 0;
+            preview.style.height = 'auto';
+            preview.style.maxHeight = 'none';
+            preview.style.overflow = 'visible';
+
+            const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+            const dataUrl = await window.htmlToImage.toPng(preview, {
+                pixelRatio: 2,
+                backgroundColor: isDark ? '#212529' : '#ffffff',
+                width: preview.scrollWidth,
+                height: preview.scrollHeight
+            });
+
+            const baseName = (currentFile || 'documento').replace(/\.md$/i, '');
+            const link = document.createElement('a');
+            link.download = `${baseName}.png`;
+            link.href = dataUrl;
+            link.click();
+            setSaveStatus('PNG exportado com sucesso.');
+        } catch (error) {
+            console.error('Erro ao exportar PNG:', error);
+            setSaveStatus('Não foi possível exportar o PNG: ' + error.message, true);
+        } finally {
+            preview.style.height = prevHeight;
+            preview.style.maxHeight = prevMaxHeight;
+            preview.style.overflow = prevOverflow;
+            preview.scrollTop = prevScrollTop;
+            if (exportPngButton) exportPngButton.disabled = false;
+        }
+    }
+
+    async function exportSlidesPng() {
+        if (!window.htmlToImage) {
+            setSaveStatus('Biblioteca html-to-image.js não carregada.', true);
+            return;
+        }
+        if (exportSlidesButton) exportSlidesButton.disabled = true;
+        setSaveStatus('Gerando slides 1080x1350 (4:5)...');
+
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        const bgColor = isDark ? '#212529' : '#ffffff';
+
+        const prevHeight = preview.style.height;
+        const prevMaxHeight = preview.style.maxHeight;
+        const prevOverflow = preview.style.overflow;
+        const prevScrollTop = preview.scrollTop;
+
+        try {
+            preview.scrollTop = 0;
+            preview.style.height = 'auto';
+            preview.style.maxHeight = 'none';
+            preview.style.overflow = 'visible';
+
+            await new Promise(r => window.requestAnimationFrame(() => window.setTimeout(r, 120)));
+
+            const fullDataUrl = await window.htmlToImage.toPng(preview, {
+                pixelRatio: 1,
+                backgroundColor: bgColor,
+                width: preview.scrollWidth,
+                height: preview.scrollHeight
+            });
+
+            const img = new Image();
+            await new Promise((res, rej) => {
+                img.onload = res;
+                img.onerror = rej;
+                img.src = fullDataUrl;
+            });
+
+            const slideW = 1080;
+            const slideH = 1350;
+            const scale = slideW / img.width;
+            const sliceSrcH = Math.floor(slideH / scale);
+            const totalSlides = Math.max(1, Math.ceil(img.height / sliceSrcH));
+            const baseName = (currentFile || 'documento').replace(/\.md$/i, '');
+            const slides = [];
+
+            for (let i = 0; i < totalSlides; i++) {
+                const canvas = document.createElement('canvas');
+                canvas.width = slideW;
+                canvas.height = slideH;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(0, 0, slideW, slideH);
+
+                const sy = i * sliceSrcH;
+                const sh = Math.min(sliceSrcH, img.height - sy);
+                if (sh > 0) {
+                    ctx.drawImage(img, 0, sy, img.width, sh, 0, 0, slideW, Math.round(sh * scale));
+                }
+
+                slides.push({
+                    name: `${baseName}-slide-${i + 1}-de-${totalSlides}.png`,
+                    url: canvas.toDataURL('image/png')
+                });
+            }
+
+            let modalEl = document.getElementById('slides-export-modal');
+            if (modalEl) modalEl.remove();
+
+            modalEl = document.createElement('div');
+            modalEl.id = 'slides-export-modal';
+            modalEl.className = 'modal fade';
+            modalEl.tabIndex = -1;
+            modalEl.innerHTML = `
+                <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title">📐 Slides Gerados (${totalSlides} imagens • 1080×1350 px)</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="small text-body-secondary mb-3">Confira as miniaturas abaixo e clique em <strong>Baixar</strong> em cada slide:</p>
+                            <div class="row g-3" id="slides-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalEl);
+
+            const grid = modalEl.querySelector('#slides-grid');
+            slides.forEach((slide, idx) => {
+                const col = document.createElement('div');
+                col.className = 'col-12 col-md-6 col-lg-4';
+                col.innerHTML = `
+                    <div class="card h-100 shadow-sm">
+                        <img src="${slide.url}" class="card-img-top border-bottom" alt="Slide ${idx + 1}">
+                        <div class="card-body d-flex justify-content-between align-items-center py-2">
+                            <span class="small fw-semibold">Slide ${idx + 1} de ${totalSlides}</span>
+                            <a href="${slide.url}" download="${slide.name}" class="btn btn-success btn-sm">⬇️ Baixar</a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            });
+
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            setSaveStatus(`${totalSlides} slides prontos para download!`);
+        } catch (error) {
+            console.error('Erro ao exportar slides:', error);
+            setSaveStatus('Não foi possível exportar os slides: ' + error.message, true);
+        } finally {
+            preview.style.height = prevHeight;
+            preview.style.maxHeight = prevMaxHeight;
+            preview.style.overflow = prevOverflow;
+            preview.scrollTop = prevScrollTop;
+            if (exportSlidesButton) exportSlidesButton.disabled = false;
+        }
+    }
+
     async function saveFile() {
         if (!currentFile || saveButton.disabled) return;
         const fileName = currentFile;
@@ -219,6 +370,10 @@
     });
 
     saveButton.addEventListener('click', saveFile);
+    if (exportPdfButton) exportPdfButton.addEventListener('click', exportToPdf);
+    if (exportPngButton) exportPngButton.addEventListener('click', exportToPng);
+    if (exportSlidesButton) exportSlidesButton.addEventListener('click', exportSlidesPng);
+
     document.addEventListener('keydown', event => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
             event.preventDefault();

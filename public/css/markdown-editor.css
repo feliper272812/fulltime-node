@@ -79,3 +79,51 @@ body {
         padding: .85rem;
     }
 }
+
+@media print {
+    body {
+        padding: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    nav,
+    .navbar,
+    footer,
+    .footer,
+    .markdown-editor-card > .card-header,
+    .markdown-no-print,
+    .markdown-toolbar,
+    .markdown-source-col,
+    .markdown-preview-header {
+        display: none !important;
+    }
+
+    .markdown-editor-page,
+    .markdown-editor-card,
+    .markdown-editor-card > .card-body,
+    .markdown-preview-col {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .markdown-preview {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: 0 !important;
+        padding: 0 !important;
+    }
+
+    .markdown-preview pre,
+    .markdown-preview .mermaid,
+    .markdown-preview table,
+    .markdown-preview img {
+        break-inside: avoid;
+    }
+}
