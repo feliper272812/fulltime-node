@@ -4,7 +4,7 @@ const express = require('express');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { registerMarkdownEditorRoutes } = require('../markdown-editor-routes');
+const { registerMarkdownEditorRoutes } = require('../routes/markdown-editor');
 
 async function createEditorServer(t) {
   const projectDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fulltime-markdown-'));

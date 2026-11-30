@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizarProduto, formatarMoeda } = require('../produtos-utils');
+const { normalizarProduto, formatarMoeda } = require('../private/js/produtos-utils');
 
 test('normalizes product fields, dates, and decimal quantities', () => {
   const produto = normalizarProduto({

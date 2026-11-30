@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { hashPassword, verifyPassword, isPasswordHash } = require('../password-utils');
+const { hashPassword, verifyPassword, isPasswordHash } = require('../private/js/password-utils');
 
 test('hashes are salted, verifiable, and do not contain the password', async () => {
   const password = 'example password';

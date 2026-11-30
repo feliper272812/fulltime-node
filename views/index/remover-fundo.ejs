@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+
+<!-- =========================================================
+ARQUIVO: remover-fundo.ejs
+
+MÓDULO NATIVO DE REMOÇÃO DE FUNDO COM INTELIGÊNCIA ARTIFICIAL
+(SUPORTE A PNG ESTÁTICO E GIF ANIMADO EM ALTA VELOCIDADE)
+
+  Tecnologias:
+  - HTML5
+  - CSS3
+  - Bootstrap 5.3
+  - @imgly/background-removal 1.7.0 + gifuct-js + gifenc
+
+  Tema:
+  - Light / Dark / Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology
+========================================================= -->
+
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FullTime Technology - Remover Fundo</title>
+
+    <script>
+      const carregarFallbackTema = () => {
+        alert('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
+        console.warn('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
+
+        const cdnScript = document.createElement('script');
+        cdnScript.src = 'https://getbootstrap.com';
+        document.head.appendChild(cdnScript);
+      };
+
+      const carregarFallbackCss = (link) => {
+        link.onerror = null;
+        alert('bootstrap.min.css local não carregou. Usando CDN como reserva.');
+        console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
+
+        link.integrity = 'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
+        link.crossOrigin = 'anonymous';
+        link.href = 'https://jsdelivr.net';
+      };
+    </script>
+
+    <script src="/js/color-modes.js" onerror="carregarFallbackTema()"></script>
+    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet" onerror="carregarFallbackCss(this)">
+
+    <style>
+        :root {
+            --gap-vertical: 2px;
+            --nav-h: 58px;
+            --footer-h: 38px;
+        }
+        html, body {
+            height: 100% !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+        }
+        body {
+            background-color: #f5f7fb;
+            padding: var(--nav-h) 0 var(--footer-h) 0 !important;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease;
+        }
+        [data-bs-theme="dark"] body {
+            background-color: #121212;
+        }
+        .main-wrapper {
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: var(--gap-vertical) 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .card-custom {
+            border-radius: 0;
+            box-shadow: 0 0 25px rgba(0,0,0,0.15);
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        [data-bs-theme="dark"] .card-custom {
+            box-shadow: 0 0 25px rgba(0,0,0,0.3);
+        }
+        .card-custom .card-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .preview-row {
+            flex: 1;
+            min-height: 220px;
+        }
+        .preview-box {
+            width: 100%;
+            height: 100%;
+            min-height: 250px;
+            border: 2px dashed #198754;
+            border-radius: 12px;
+            background-color: var(--bs-tertiary-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .fundo-transparente {
+            background-color: #ffffff;
+            background-image: linear-gradient(45deg, #e9ecef 25%, transparent 25%),
+                              linear-gradient(-45deg, #e9ecef 25%, transparent 25%),
+                              linear-gradient(45deg, transparent 75%, #e9ecef 75%),
+                              linear-gradient(-45deg, transparent 75%, #e9ecef 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        [data-bs-theme="dark"] .fundo-transparente {
+            background-color: #333;
+            background-image: linear-gradient(45deg, #444 25%, transparent 25%),
+                              linear-gradient(-45deg, #444 25%, transparent 25%),
+                              linear-gradient(45deg, transparent 75%, #444 75%),
+                              linear-gradient(-45deg, transparent 75%, #444 75%);
+        }
+        #inputImagemOriginal::file-selector-button {
+            background-color: var(--bs-primary);
+            color: #fff;
+            border-color: var(--bs-primary);
+            transition: background-color 0.15s ease-in-out;
+        }
+        #inputImagemOriginal:hover::file-selector-button {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+        .preview-box img { max-width: 100%; max-height: 100%; object-fit: contain; z-index: 2; }
+        .spinner-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 5; color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="nav-sistema-placeholder"><%- include('../partials/nav-sistema') %></div>
+
+    <main class="main-wrapper">
+        <div class="card card-custom bg-body text-body border-0">
+            <div class="card-header bg-success text-white text-center py-2">
+                <h4 class="mb-0">🔮 Processador de Imagem - Fundo Transparente</h4>
+            </div>
+            <div class="card-body p-3">
+
+                <!-- SELEÇÃO DE ARQUIVO -->
+                <div class="mb-3 text-center">
+                    <label for="inputImagemOriginal" class="form-label fw-bold mb-1">Selecione a imagem do produto para processamento</label>
+                    <input type="file" id="inputImagemOriginal" accept="image/*" class="form-control">
+                    <small class="text-body-secondary d-block mt-1">O processamento é feito localmente no seu computador por IA (aceita PNG, JPG, WebP e GIF animado).</small>
+                    <div class="form-check form-switch d-inline-block mt-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="chkRealceEscuros" checked>
+                        <label class="form-check-label small" for="chkRealceEscuros">Preservar áreas escuras (recomendado para objetos sobre fundo preto)</label>
+                    </div>
+                </div>
+
+                <!-- PREVIEWS COMPARATIVOS -->
+                <div class="row g-3 preview-row">
+                    <div class="col-md-6 d-flex flex-column">
+                        <h6 class="text-center text-success fw-bold mb-2">Original</h6>
+                        <div class="preview-box flex-grow-1" id="boxOriginal">
+                            <span class="text-body-secondary" id="txtPlaceholderOrig">Aguardando arquivo...</span>
+                            <img id="imgOriginalTag" class="d-none" alt="Original">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 d-flex flex-column">
+                        <h6 class="text-center text-success fw-bold mb-2">Resultado (PNG / GIF Transparente)</h6>
+                        <div class="preview-box fundo-transparente flex-grow-1" id="boxResultado">
+                            <span class="text-body-secondary" id="txtPlaceholderRest">Aguardando processamento...</span>
+                            <img id="imgResultadoTag" class="d-none" alt="Sem Fundo">
+
+                            <div id="loadingOverlay" class="spinner-overlay d-none">
+                                <div class="spinner-border text-success mb-2" role="status"></div>
+                                <span class="fw-semibold">IA removendo o fundo...</span>
+                                <small class="text-light px-3 text-center" id="txtProgresso">Iniciando...</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BARRA DE AÇÕES -->
+                <div class="mt-3 text-end d-none" id="barraAcoesResultado">
+                    <button type="button" class="btn btn-outline-secondary me-2" id="btnLimpar">🧹 Limpar</button>
+                    <button type="button" class="btn btn-success fw-bold" id="btnDownloadPng">💾 Download PNG</button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- RODAPÉ FIXO (FOOTER) -->
+    <div id="footer-placeholder"><%- include('../partials/footer') %></div>
+
+    <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
+    <script src="/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        if (typeof bootstrap === 'undefined') {
+            alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
+            console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
+            document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
+        }
+    </script>
+
+    <!-- MOTOR DE IA TURBO (MÓDULO EXTERNO) -->
+    <script type="module" src="/js/remover-fundo.js"></script>
+
+</body>
+</html>

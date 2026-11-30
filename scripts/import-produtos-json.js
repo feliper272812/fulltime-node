@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
-const { normalizarProduto, dataHoraParaMySQL } = require('../produtos-utils');
-const { CREATE_TABLE_PRODUTOS_SQL } = require('../produtos-schema');
+const { normalizarProduto, dataHoraParaMySQL } = require('../private/js/produtos-utils');
+const { CREATE_TABLE_PRODUTOS_SQL } = require('../private/js/produtos-schema');
 
 const DB_NAME = 'fulltime_db';
 const dbConfig = {

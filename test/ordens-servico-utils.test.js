@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizarOrdemServico } = require('../ordens-servico-utils');
+const { normalizarOrdemServico } = require('../private/js/ordens-servico-utils');
 
 test('normalizes service order fields and calculates total on the server', () => {
   const ordem = normalizarOrdemServico({

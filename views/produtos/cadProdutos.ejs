@@ -1,0 +1,268 @@
+<!-- =========================================================
+  ARQUIVO: views/produtos/cadProdutos.ejs
+
+  FORMULÁRIO DE CADASTRO DE PRODUTOS COM SUPORTE A LEITOR USB
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos</title>
+
+    <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
+    <script src="/js/color-modes.js"></script>
+
+    <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
+    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let cssCarregado = false;
+            for (let i = 0; i < document.styleSheets.length; i++) {
+                try {
+                    let sheet = document.styleSheets[i];
+                    if (sheet.href && sheet.href.indexOf("bootstrap.min.css") !== -1) {
+                        if (sheet.cssRules && sheet.cssRules.length > 0) {
+                            cssCarregado = true;
+                            break;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (!cssCarregado) {
+                alert('bootstrap.min.css local não carregou. Usando CDN como reserva.');
+                console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
+
+                let cdn = document.createElement("link");
+                cdn.rel = "stylesheet";
+                cdn.href = "https://jsdelivr.net";
+                cdn.integrity = "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH";
+                cdn.crossOrigin = "anonymous";
+                document.head.appendChild(cdn);
+            }
+        });
+    </script>
+
+    <style>
+        html, body { min-height: 100%; overflow-y: auto; }
+        body { background-color: #f5f7fb; transition: background-color 0.3s ease; padding-top: 41px; padding-bottom: 40px; }
+        [data-bs-theme="dark"] body { background-color: #121212; }
+        .card-custom { border-radius: 16px; box-shadow: 0 0 25px rgba(0,0,0,0.08); }
+        .titulo-secao { color: var(--bs-success); font-weight: bold; margin-bottom: 20px; }
+        .form-label { font-weight: 600; }
+        .btn-bd-primary {
+            --bd-violet-bg: #712cf9; --bs-btn-font-weight: 600; --bs-btn-color: var(--bs-white);
+            --bs-btn-bg: var(--bd-violet-bg); --bs-btn-border-color: var(--bd-violet-bg);
+        }
+        .preview-image {
+            width: 320px; height: 320px; border: 2px solid #198754; border-radius: 12px;
+            background: #ffffff; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; margin: auto; box-shadow: 0 4px 18px rgba(0,0,0,.15); transition: .30s;
+        }
+        .preview-image:hover { transform: scale(1.02); }
+        .preview-image img { width: 100%; height: 100%; object-fit: contain; }
+        #previewImagemPlaceholder { color: #999; font-size: 18px; text-align: center; }
+        .colunaFormulario { width: 70%; } .colunaImagem { width: 30%; }
+        @media (max-width: 992px) {
+            .colunaFormulario { width: 100%; } .colunaImagem { width: 100%; margin-top: 30px; }
+            .preview-image { width: 260px; height: 260px; }
+        }
+    </style>
+</head>
+<body>
+
+  <header>
+    <%- include('../partials/navbar') %>
+    <div id="area-impressao-cupom"></div>
+  </header>
+
+  <div class="card card-custom border-0 mt-3">
+      <div class="card-header bg-success text-white">
+          <h3 class="mb-0 text-center">Cadastro de Produtos</h3>
+      </div>
+
+      <!-- BARRA DE BOTÕES GERENCIAIS UNIFICADA -->
+      <div class="sticky-top bg-body pt-2 pb-2 mb-3 border-bottom" style="z-index: 1020;">
+          <div class="d-flex flex-wrap align-items-center gap-1">&nbsp;
+              <button type="button" class="btn btn-sm btn-primary" onclick="novoProduto()">➕ Novo</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="salvarProduto(event)">💾 Salvar</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="limparFormulario()">🧹 Limpar</button>
+              <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
+              <a class="btn btn-sm btn-outline-success" href="/produtos">📋 Tabela</a>
+              <span id="badgeTotalProdutosForm" class="badge bg-dark text-white p-2" style="font-size: 0.82rem; border-radius: 4px;">Total de produtos: <%= totalProdutos %></span>
+              <div class="vr mx-2"></div>
+              <div class="input-group input-group-sm ms-auto" style="max-width:380px">
+                  <input id="inputCodigo" class="form-control" placeholder="Pesquisar produto...">
+                  <button type="button" class="btn btn-outline-success" onclick="pesquisarCodigo()">🔍</button>&nbsp;&nbsp;
+              </div>
+          </div>
+      </div>
+      <div class="card-body">
+          <% if (mensagem) { %><div class="alert alert-danger" role="alert"><%= mensagem %></div><% } %>
+
+          <form id="cadProdutos" method="post" action="<%= produto.id ? `/produtos/${produto.id}` : '/produtos' %>" data-edit-id="<%= produto.id || '' %>" onsubmit="return confirmarSalvarProduto(event);">
+              <input type="hidden" name="id" value="<%= produto.id || '' %>">
+              <input type="hidden" name="dataCadastro" value="<%= produto.dataCadastro || '' %>">
+              <input type="hidden" name="imagemBase64" id="imagemBase64" value="<%= produto.imagemBase64 || '' %>">
+              <input type="hidden" name="imagemNome" id="imagemNome" value="<%= produto.imagemNome || '' %>">
+              <input type="hidden" name="local" id="localImagem" value="<%= produto.local || '' %>">
+              <input type="hidden" name="nomeArquivoImagem" id="nomeArquivoImagemHidden" value="<%= produto.nomeArquivoImagem || '' %>">
+              <div class="row g-4">
+                  <!-- COLUNA DA ESQUERDA: FORMULÁRIO DE DADOS (70%) -->
+                  <div class="col-lg-8 colunaFormulario">
+                      <h5 class="titulo-secao mb-3">Dados do Produto</h5>
+                      <div class="row">
+                          <div class="col-md-2 mb-3"><label class="form-label">ID</label><input type="text" id="produtoId" class="form-control bg-body-secondary text-muted" placeholder="(auto)" value="<%= produto.id || '' %>" readonly></div>
+                          <div class="col-md-7 mb-3"><label class="form-label">Nome do Produto</label><input type="text" id="nome" name="nome" class="form-control" placeholder="Nome" maxlength="255" value="<%= produto.nome || '' %>" required></div>
+                          <div class="col-md-3 mb-3"><label class="form-label">Código</label><input type="text" id="codigo" name="codigo" class="form-control" placeholder="0001" maxlength="60" value="<%= produto.codigo || '' %>" required></div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-5 mb-3">
+                              <label class="form-label">Código de Barras</label>
+                              <div class="input-group">
+                                  <input type="text" id="codigoBarras" name="codigoBarras" class="form-control" placeholder="789..." maxlength="100" value="<%= produto.codigoBarras || '' %>">
+                                  <button type="button" id="btnLeitorUSB" class="btn btn-success" onclick="ativarLeitorUSB()" title="Usar leitor de código de barras USB">🔌 Leitor USB</button>
+                                  <button type="button" class="btn btn-outline-success" onclick="abrirScanner()" title="Escanear código de barras com a câmera">📷 Câmera</button>
+                              </div>
+                          </div>
+                          <div class="col-md-4 mb-3"><label class="form-label">SKU</label><input type="text" id="sku" name="sku" class="form-control" placeholder="SKU-001" maxlength="100" value="<%= produto.sku || '' %>"></div>
+                          <div class="col-md-3 mb-3"><label class="form-label">Status</label><select class="form-select" id="status" name="status"><option value="Ativo" <%= produto.status === 'Ativo' ? 'selected' : '' %>>Ativo</option><option value="Inativo" <%= produto.status === 'Inativo' ? 'selected' : '' %>>Inativo</option></select></div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-4 mb-3"><label class="form-label">Marca</label><input type="text" id="marca" name="marca" class="form-control" placeholder="Marca" maxlength="150" value="<%= produto.marca || '' %>"></div>
+                          <div class="col-md-5 mb-3"><label class="form-label">Categoria</label><select class="form-select" id="categoria" name="categoria"><% if (produto.categoria && !['Selecione', 'Informática', 'Eletrônicos', 'Periféricos'].includes(produto.categoria)) { %><option value="<%= produto.categoria %>" selected><%= produto.categoria %></option><% } %><option value="Selecione" <%= !produto.categoria || produto.categoria === 'Selecione' ? 'selected' : '' %>>Selecione</option><option value="Informática" <%= produto.categoria === 'Informática' ? 'selected' : '' %>>Informática</option><option value="Eletrônicos" <%= produto.categoria === 'Eletrônicos' ? 'selected' : '' %>>Eletrônicos</option><option value="Periféricos" <%= produto.categoria === 'Periféricos' ? 'selected' : '' %>>Periféricos</option></select></div>
+                          <div class="col-md-3 mb-3"><label class="form-label">Unidade</label><select class="form-select" id="unidade" name="unidade"><% if (produto.unidade && !['UN', 'KG', 'CX'].includes(produto.unidade)) { %><option value="<%= produto.unidade %>" selected><%= produto.unidade %></option><% } %><option value="UN" <%= produto.unidade === 'UN' ? 'selected' : '' %>>UN</option><option value="KG" <%= produto.unidade === 'KG' ? 'selected' : '' %>>KG</option><option value="CX" <%= produto.unidade === 'CX' ? 'selected' : '' %>>CX</option></select></div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-6 mb-3"><label class="form-label">NCM</label><input type="text" id="ncm" name="ncm" class="form-control" placeholder="0000.00.00" maxlength="20" value="<%= produto.ncm || '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">CEST</label><input type="text" id="cest" name="cest" class="form-control" placeholder="00.000.00" maxlength="20" value="<%= produto.cest || '' %>"></div>
+                      </div>
+
+                      <h5 class="titulo-secao mt-3 mb-3">Preços e Estoque</h5>
+                      <div class="row">
+                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Custo</label><input type="number" id="precoCusto" name="precoCusto" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produto.precoCusto ?? '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Venda</label><input type="number" id="precoVenda" name="precoVenda" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produto.precoVenda ?? '' %>"></div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Atual</label><input type="number" id="estoque" name="estoque" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produto.estoque ?? '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Mínimo</label><input type="number" id="estoqueMinimo" name="estoqueMinimo" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produto.estoqueMinimo ?? '' %>"></div>
+                      </div>
+                  </div>
+
+                  <!-- COLUNA DA DIREITA: CONTAINER DE IMAGEM MÍDIA (30%) -->
+                  <div class="col-lg-4 colunaImagem">
+                      <div class="card shadow-sm border-success h-100 d-flex flex-column justify-content-between">
+                          <div class="card-header bg-success text-white text-center"><strong>Imagem do Produto</strong></div>
+                          <div class="card-body text-center d-flex flex-column justify-content-center">
+                              <div class="preview-image" id="previewImagemProduto">
+                                  <span id="previewImagemPlaceholder" class="<%= produto.imagemSrc ? 'd-none' : '' %>">Nenhuma imagem</span>
+                                  <img id="previewImagemTag" class="<%= produto.imagemSrc ? '' : 'd-none' %>" src="<%= produto.imagemSrc || '' %>" alt="Imagem do Produto">
+                              </div>
+                              <button class="btn btn-success w-100 mt-3" type="button" onclick="document.getElementById('inputImagemProduto').click();">📷 Selecionar Imagem</button>
+                              <input type="file" id="inputImagemProduto" accept="image/*" class="d-none" onchange="handleImagemSelecionada(event)">
+                              <button class="btn btn-outline-success w-100 mt-2" type="button" onclick="abrirCamera()">📸 Usar Câmera</button>
+                              <div id="nomeArquivoImagem" class="small text-secondary mt-2 text-truncate"><%= produto.imagemNome || produto.nomeArquivoImagem || 'Nenhuma imagem selecionada' %></div>
+                              <button id="btnRemoverImagem" type="button" class="btn btn-outline-danger w-100 mt-2 d-none" onclick="removerImagem()">Remover Imagem</button>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <!-- CAMPO DE DESCRIÇÃO -->
+              <div class="row mt-2">
+                  <div class="col-lg-8">
+                      <h5 class="titulo-secao mb-3">Descrição</h5>
+                      <div class="mb-4">
+                          <textarea id="descricao" name="descricao" class="form-control" rows="4" maxlength="10000" placeholder="Detalhes técnicos adicionais..."><%= produto.descricao || '' %></textarea>
+                      </div>
+                  </div>
+              </div>
+          </form>
+      </div>
+  </div>
+
+  <!-- MODAL DA CÂMERA -->
+  <div class="modal fade" id="modalCamera" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+              <div class="modal-header bg-success text-white">
+                  <h5 class="modal-title">Capturar Foto do Produto</h5>
+                  <button type="button" class="btn-close btn-close-white" onclick="pararCamera()" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body text-center">
+                  <video id="videoCamera" autoplay playsinline style="width:100%; max-height:360px; background:#000;" class="rounded"></video>
+                  <div id="erroCameraMsg" class="alert alert-danger d-none mt-2"></div>
+              </div>
+              <div class="modal-footer justify-content-between">
+                  <button type="button" class="btn btn-secondary" onclick="pararCamera()" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="button" class="btn btn-success" onclick="capturarFoto()">Tirar Foto</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- MODAL DO SCANNER DE CÓDIGO DE BARRAS -->
+  <div class="modal fade" id="modalScanner" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+              <div class="modal-header bg-success text-white">
+                  <h5 class="modal-title">Escanear Código de Barras</h5>
+                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body text-center bg-dark">
+                  <div id="leitorScanner" class="w-100 rounded overflow-hidden"></div>
+                  <div id="erroScannerMsg" class="alert alert-danger d-none mt-2"></div>
+                  <p class="small text-light mt-2 mb-0">Aponte a câmera para o código de barras do produto.</p>
+              </div>
+              <div class="modal-footer justify-content-center">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- MODAL DE EXIBIÇÃO DOS RESULTADOS DA BUSCA -->
+  <div class="modal fade" id="modalPesquisaProduto" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+              <div class="modal-header bg-success text-white">
+                  <h5 class="modal-title">Busca</h5>
+                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body" id="modalPesquisaProdutoBody"></div>
+          </div>
+      </div>
+  </div>
+
+  <!-- RODAPÉ FIXO (FOOTER) -->
+  <%- include('../partials/footer') %>
+
+  <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
+  <script src="/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+      if (typeof bootstrap === 'undefined') {
+          alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
+          console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
+          document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
+      }
+  </script>
+
+  <!-- SCRIPT EXTERNO DE CADASTRO DE PRODUTOS -->
+  <script src="/js/cadProdutos.js"></script>
+
+</body>
+</html>

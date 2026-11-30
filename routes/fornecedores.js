@@ -1,0 +1,303 @@
+/* =========================================================
+   ARQUIVO: routes/fornecedores.js
+   Rotas de CRUD e exportação CSV de Fornecedores
+   Autor: Felipe Rodrigues - FullTime Technology
+========================================================= */
+
+const express = require('express');
+const mysql = require('mysql2/promise');
+const {
+  normalizarFornecedor,
+  normalizarCNPJ: normalizarCNPJFornecedor,
+  validarCNPJ: validarCNPJFornecedor,
+  formatarCNPJ: formatarCNPJFornecedor,
+  dataHoraParaMySQL: dataHoraFornecedorParaMySQL,
+  dataHoraDoMySQL: dataHoraFornecedorDoMySQL,
+  formatarDataBR: formatarDataBRFornecedor
+} = require('../private/js/fornecedores-utils');
+const {
+  dbConfig,
+  DB_NAME,
+  exigirAutenticacao,
+  idValido,
+  escaparCampoCSV
+} = require('../private/js/shared');
+
+const router = express.Router();
+
+const ESTADOS_BR = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS',
+  'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC',
+  'SP', 'SE', 'TO'
+];
+
+async function inserirFornecedor(conn, fornecedor) {
+  const colunas = [
+    'razao_social', 'cnpj', 'nome_fantasia', 'ie', 'data_abertura', 'porte',
+    'regime_tributario', 'nome_responsavel', 'cargo', 'telefone', 'celular',
+    'email', 'cep', 'rua', 'numero', 'bairro', 'cidade', 'estado', 'observacoes',
+    'data_cadastro', 'data_alteracao'
+  ];
+  const valores = [
+    fornecedor.razaoSocial, fornecedor.cnpj, fornecedor.nomeFantasia || null,
+    fornecedor.ie || null, fornecedor.dataAbertura, fornecedor.porte || null,
+    fornecedor.regimeTributario || null, fornecedor.nomeResponsavel || null,
+    fornecedor.cargo || null, fornecedor.telefone || null, fornecedor.celular || null,
+    fornecedor.email || null, fornecedor.cep || null, fornecedor.rua || null,
+    fornecedor.numero || null, fornecedor.bairro || null, fornecedor.cidade || null,
+    fornecedor.estado || null, fornecedor.observacoes || null,
+    dataHoraFornecedorParaMySQL(fornecedor.dataCadastro),
+    dataHoraFornecedorParaMySQL(fornecedor.dataAlteracao)
+  ];
+
+  const placeholders = colunas.map(() => '?').join(', ');
+  await conn.execute(
+    `INSERT INTO fornecedores (${colunas.join(', ')}) VALUES (${placeholders})`,
+    valores
+  );
+}
+
+function fornecedorParaView(registro) {
+  return {
+    id: registro.id,
+    razaoSocial: registro.razao_social,
+    cnpj: formatarCNPJFornecedor(registro.cnpj),
+    cnpjValido: validarCNPJFornecedor(registro.cnpj),
+    nomeFantasia: registro.nome_fantasia || '',
+    ie: registro.ie || '',
+    dataAbertura: registro.data_abertura ? String(registro.data_abertura).slice(0, 10) : '',
+    porte: registro.porte || '',
+    regimeTributario: registro.regime_tributario || '',
+    nomeResponsavel: registro.nome_responsavel || '',
+    cargo: registro.cargo || '',
+    telefone: registro.telefone || '',
+    celular: registro.celular || '',
+    email: registro.email || '',
+    cep: registro.cep || '',
+    rua: registro.rua || '',
+    numero: registro.numero || '',
+    bairro: registro.bairro || '',
+    cidade: registro.cidade || '',
+    estado: registro.estado || '',
+    observacoes: registro.observacoes || '',
+    dataCadastro: dataHoraFornecedorDoMySQL(registro.data_cadastro),
+    dataAlteracao: dataHoraFornecedorDoMySQL(registro.data_alteracao)
+  };
+}
+
+async function consultarFornecedores(conn, busca) {
+  const filtro = `%${busca}%`;
+  const cnpjBusca = normalizarCNPJFornecedor(busca) || busca;
+  const [registros] = await conn.execute(
+    `SELECT id, razao_social, cnpj, nome_fantasia, ie, data_abertura, porte,
+            regime_tributario, nome_responsavel, cargo, telefone, celular, email,
+            cep, rua, numero, bairro, cidade, estado, observacoes,
+            data_cadastro, data_alteracao
+     FROM fornecedores
+     WHERE razao_social LIKE ?
+        OR cnpj LIKE ?
+        OR nome_fantasia LIKE ?
+        OR email LIKE ?
+        OR rua LIKE ?
+        OR DATE_FORMAT(data_abertura, '%d/%m/%Y') LIKE ?
+     ORDER BY id DESC`,
+    [filtro, `%${cnpjBusca}%`, filtro, filtro, filtro, filtro]
+  );
+  return registros.map(fornecedorParaView);
+}
+
+function renderizarFormularioFornecedor(res, fornecedor, mensagem, status = 200) {
+  const cnpj = typeof fornecedor.cnpj === 'string' ? fornecedor.cnpj : '';
+  return res.status(status).render('fornecedores/cadFornecedores', {
+    fornecedor: {
+      ...fornecedor,
+      cnpjValido: typeof fornecedor.cnpjValido === 'boolean'
+        ? fornecedor.cnpjValido
+        : validarCNPJFornecedor(cnpj),
+      cnpj: formatarCNPJFornecedor(cnpj)
+    },
+    busca: '',
+    mensagem,
+    estados: ESTADOS_BR
+  });
+}
+router.get('/', exigirAutenticacao, async (req, res) => {
+  let conn;
+  const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  try {
+    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    const fornecedores = await consultarFornecedores(conn, busca);
+    const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
+    res.render('fornecedores/tabFornecedores', {
+      fornecedores,
+      busca,
+      mensagem,
+      formatarDataBR: formatarDataBRFornecedor
+    });
+  } catch (err) {
+    req.log.error({ err }, 'Erro MySQL na rota /fornecedores');
+    res.status(500).send('Não foi possível carregar os fornecedores.');
+  } finally {
+    if (conn) await conn.end();
+  }
+});
+
+router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
+  let conn;
+  try {
+    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    const fornecedores = await consultarFornecedores(conn, '');
+    const cabecalho = [
+      'ID', 'Razão Social', 'CNPJ', 'Nome Fantasia', 'Inscrição Estadual',
+      'Data de Abertura', 'Porte', 'Regime Tributário', 'Responsável', 'Cargo',
+      'Telefone', 'Celular', 'Email', 'CEP', 'Rua', 'Número', 'Bairro', 'Cidade',
+      'Estado', 'Observações', 'Cadastro', 'Alteração'
+    ];
+    const linhas = [
+      cabecalho.map(escaparCampoCSV).join(';'),
+      ...fornecedores.map(fornecedor => [
+        fornecedor.id, fornecedor.razaoSocial, fornecedor.cnpj, fornecedor.nomeFantasia,
+        fornecedor.ie, fornecedor.dataAbertura, fornecedor.porte,
+        fornecedor.regimeTributario, fornecedor.nomeResponsavel, fornecedor.cargo,
+        fornecedor.telefone, fornecedor.celular, fornecedor.email, fornecedor.cep,
+        fornecedor.rua, fornecedor.numero, fornecedor.bairro, fornecedor.cidade,
+        fornecedor.estado, fornecedor.observacoes, fornecedor.dataCadastro,
+        fornecedor.dataAlteracao
+      ].map(escaparCampoCSV).join(';'))
+    ];
+    const data = new Date().toISOString().slice(0, 10);
+    res.attachment(`fornecedores_${data}.csv`);
+    res.type('text/csv; charset=utf-8').send(`\uFEFF${linhas.join('\r\n')}`);
+  } catch (err) {
+    req.log.error({ err }, 'Erro MySQL ao exportar fornecedores');
+    res.status(500).send('Não foi possível exportar os fornecedores.');
+  } finally {
+    if (conn) await conn.end();
+  }
+});
+
+router.get('/novo', exigirAutenticacao, (req, res) => {
+  renderizarFormularioFornecedor(res, {
+    id: null, razaoSocial: '', cnpj: '', cnpjValido: true, nomeFantasia: '',
+    ie: '', dataAbertura: '', porte: '', regimeTributario: '',
+    nomeResponsavel: '', cargo: '', telefone: '', celular: '', email: '',
+    cep: '', rua: '', numero: '', bairro: '', cidade: '', estado: '',
+    observacoes: ''
+  }, '');
+});
+
+router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).send('ID de fornecedor inválido.');
+
+  let conn;
+  try {
+    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    const [registros] = await conn.execute(
+      'SELECT * FROM fornecedores WHERE id = ? LIMIT 1',
+      [id]
+    );
+    const registro = registros.at(0);
+    if (!registro) return res.status(404).send('Fornecedor não encontrado.');
+    renderizarFormularioFornecedor(res, fornecedorParaView(registro), '');
+  } catch (err) {
+    req.log.error({ err }, 'Erro MySQL ao carregar edição de fornecedor');
+    res.status(500).send('Não foi possível carregar o fornecedor.');
+  } finally {
+    if (conn) await conn.end();
+  }
+});
+
+router.post('/', exigirAutenticacao, async (req, res) => {
+  let fornecedor;
+  try {
+    fornecedor = normalizarFornecedor(req.body);
+  } catch (err) {
+    return renderizarFormularioFornecedor(res, req.body || {}, err.message, 400);
+  }
+
+  let conn;
+  try {
+    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    await inserirFornecedor(conn, fornecedor);
+    return res.redirect('/fornecedores?mensagem=Fornecedor%20cadastrado%20com%20sucesso');
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return renderizarFormularioFornecedor(res, fornecedor, 'Já existe um fornecedor cadastrado com esse CNPJ.', 409);
+    }
+    req.log.error({ err }, 'Erro MySQL ao criar fornecedor');
+    return renderizarFormularioFornecedor(res, fornecedor, 'Não foi possível salvar o fornecedor.', 500);
+  } finally {
+    if (conn) await conn.end();
+  }
+});
+
+router.post('/:id', exigirAutenticacao, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).send('ID de fornecedor inválido.');
+
+  let fornecedor;
+  try {
+    fornecedor = normalizarFornecedor(req.body);
+  } catch (err) {
+    return renderizarFormularioFornecedor(res, { ...(req.body || {}), id }, err.message, 400);
+  }
+
+  let conn;
+  try {
+    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    const [existentes] = await conn.execute(
+      'SELECT id FROM fornecedores WHERE id = ? LIMIT 1',
+      [id]
+    );
+    if (existentes.length === 0) return res.status(404).send('Fornecedor não encontrado.');
+
+    await conn.execute(
+      `UPDATE fornecedores
+       SET razao_social = ?, cnpj = ?, nome_fantasia = ?, ie = ?, data_abertura = ?,
+           porte = ?, regime_tributario = ?, nome_responsavel = ?, cargo = ?,
+           telefone = ?, celular = ?, email = ?, cep = ?, rua = ?, numero = ?,
+           bairro = ?, cidade = ?, estado = ?, observacoes = ?, data_alteracao = ?
+       WHERE id = ?`,
+      [
+        fornecedor.razaoSocial, fornecedor.cnpj, fornecedor.nomeFantasia || null,
+        fornecedor.ie || null, fornecedor.dataAbertura, fornecedor.porte || null,
+        fornecedor.regimeTributario || null, fornecedor.nomeResponsavel || null,
+        fornecedor.cargo || null, fornecedor.telefone || null, fornecedor.celular || null,
+        fornecedor.email || null, fornecedor.cep || null, fornecedor.rua || null,
+        fornecedor.numero || null, fornecedor.bairro || null, fornecedor.cidade || null,
+        fornecedor.estado || null, fornecedor.observacoes || null,
+        dataHoraFornecedorParaMySQL(new Date().toISOString()), id
+      ]
+    );
+    return res.redirect('/fornecedores?mensagem=Fornecedor%20atualizado%20com%20sucesso');
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return renderizarFormularioFornecedor(res, { ...fornecedor, id }, 'Já existe outro fornecedor cadastrado com esse CNPJ.', 409);
+    }
+    req.log.error({ err }, 'Erro MySQL ao atualizar fornecedor');
+    return renderizarFormularioFornecedor(res, { ...(req.body || {}), id }, 'Não foi possível atualizar o fornecedor.', 500);
+  } finally {
+    if (conn) await conn.end();
+  }
+});
+
+router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).send('ID de fornecedor inválido.');
+
+  let conn;
+  try {
+    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    const [resultado] = await conn.execute('DELETE FROM fornecedores WHERE id = ?', [id]);
+    if (resultado.affectedRows === 0) return res.status(404).send('Fornecedor não encontrado.');
+    return res.redirect('/fornecedores?mensagem=Fornecedor%20exclu%C3%ADdo%20com%20sucesso');
+  } catch (err) {
+    req.log.error({ err }, 'Erro MySQL ao excluir fornecedor');
+    return res.status(500).send('Não foi possível excluir o fornecedor.');
+  } finally {
+    if (conn) await conn.end();
+  }
+});
+
+module.exports = router;

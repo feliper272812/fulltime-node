@@ -5,11 +5,11 @@ const {
   normalizarEdicao,
   normalizarMateria,
   selecionarEdicoesMaisRecentes
-} = require('../news-utils');
+} = require('../private/js/news-utils');
 const {
   CREATE_TABLE_EDICOES_SQL,
   CREATE_TABLE_MATERIAS_SQL
-} = require('../news-schema');
+} = require('../private/js/news-schema');
 
 const DB_NAME = 'fulltime_db';
 const dbConfig = {

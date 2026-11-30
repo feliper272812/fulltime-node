@@ -1,0 +1,283 @@
+<!-- =========================================================
+ARQUIVO: jsonreader5.ejs
+
+EDITOR JSON HIERÁRQUICO
+
+  Tecnologias:
+  - HTML5
+  - CSS3
+  - Bootstrap 5.3
+
+  Tema:
+  - Light
+  - Dark
+  - Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology
+========================================================= -->
+
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor JSON</title>
+
+    <!-- FALLBACKS (definidos ANTES de serem usados pelos onerror abaixo) -->
+    <script>
+      const carregarFallbackTema = () => {
+        alert('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
+        console.warn('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
+
+        const cdnScript = document.createElement('script');
+        cdnScript.src = 'https://getbootstrap.com';
+        document.head.appendChild(cdnScript);
+      };
+
+      const carregarFallbackCss = (link) => {
+        link.onerror = null;
+        alert('bootstrap.min.css local não carregou. Usando CDN como reserva.');
+        console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
+
+        link.integrity = 'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
+        link.crossOrigin = 'anonymous';
+        link.href = 'https://jsdelivr.net';
+      };
+    </script>
+
+    <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
+    <script src="/js/color-modes.js" onerror="carregarFallbackTema()"></script>
+
+    <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
+    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet" onerror="carregarFallbackCss(this)">
+
+    <style>
+        :root{
+            --gap-vertical: 2px;
+            --nav-h: 58px;
+            --footer-h: 38px;
+            --transition-speed: .30s;
+        }
+        html, body{
+            height: 100% !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+        }
+        body{
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            padding: var(--nav-h) 0 var(--footer-h) 0 !important;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-wrapper{
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: var(--gap-vertical) 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .card-custom{
+            border-radius: 0;
+            box-shadow: 0 0 25px rgba(0,0,0,0.3);
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .card-custom .card-body-toolbar{
+            flex: 0 0 auto;
+        }
+        .card-custom .card-body-scroll{
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+        }
+        .toolbar{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .json-node{
+            margin-left: 18px;
+            margin-top: 16px;
+            padding-left: 16px;
+            border-left: 4px solid var(--bs-success);
+            position: relative;
+        }
+        .node-header{
+            background: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all var(--transition-speed);
+            backdrop-filter: blur(8px);
+        }
+        [data-bs-theme="dark"] .node-header{
+            background: rgba(33,37,41,.85);
+        }
+        [data-bs-theme="light"] .node-header{
+            background: rgba(255,255,255,.92);
+        }
+        .node-title{
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--bs-secondary-color);
+        }
+        .main-wrapper .form-label{
+            font-weight: 600;
+            color: var(--bs-body-color);
+        }
+        .main-wrapper .form-control,
+        .main-wrapper .form-select{
+            background: var(--bs-body-bg) !important;
+            color: var(--bs-body-color) !important;
+            border: 1px solid var(--bs-border-color);
+            transition: all var(--transition-speed);
+            border-radius: 10px;
+        }
+        .main-wrapper .form-control:focus,
+        .main-wrapper .form-select:focus{
+            background: var(--bs-body-bg) !important;
+            color: var(--bs-body-color) !important;
+            border-color: var(--bs-success);
+            box-shadow: 0 0 0 .25rem rgba(var(--bs-success-rgb), .20);
+        }
+        .main-wrapper .form-control:disabled{
+            background: var(--bs-secondary-bg) !important;
+            color: var(--bs-secondary-color) !important;
+            opacity: 1;
+        }
+        textarea{
+            font-family: Consolas, monospace;
+            resize: vertical;
+        }
+        #preview{
+            min-height: 320px;
+            background: var(--bs-secondary-bg) !important;
+            color: var(--bs-body-color) !important;
+        }
+        .main-wrapper .btn{
+            transition: all .2s ease;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .main-wrapper .btn:hover{
+            transform: translateY(-1px);
+        }
+        .main-wrapper .alert{
+            border-radius: 12px;
+            border: 1px solid rgba(var(--bs-info-rgb), .30);
+        }
+        .badge-level{
+            font-size: 11px;
+        }
+        ::-webkit-scrollbar{
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track{
+            background: var(--bs-secondary-bg);
+        }
+        ::-webkit-scrollbar-thumb{
+            background: var(--bs-secondary-color);
+            border-radius: 20px;
+        }
+        ::-webkit-scrollbar-thumb:hover{
+            background: var(--bs-success);
+        }
+        #fileInput::file-selector-button {
+            background-color: var(--bs-primary);
+            color: #fff;
+            border-color: var(--bs-primary);
+            transition: background-color 0.15s ease-in-out;
+        }
+        #fileInput:hover::file-selector-button {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="nav-sistema-placeholder"><%- include('../partials/nav-sistema') %></div>
+
+    <main class="main-wrapper">
+        <div class="card card-custom border-0">
+
+            <!-- HEADER -->
+            <div class="card-header bg-success text-white text-center py-2">
+                <h4 class="mb-0">🗂️ Editor JSON Hierárquico</h4>
+            </div>
+
+            <!-- TOOLBAR -->
+            <div class="card-body card-body-toolbar py-2 border-bottom">
+                <div class="toolbar">
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        class="form-control form-control-sm"
+                        accept=".json"
+                        style="max-width:320px;">
+
+                    <div class="vr"></div>
+
+                    <button class="btn btn-sm btn-success" id="btnNovo">
+                        🆕 Novo JSON
+                    </button>
+
+                    <button class="btn btn-sm btn-success" id="btnAdicionarRaiz">
+                        ➕ Adicionar Campo Raiz
+                    </button>
+
+                    <button class="btn btn-sm btn-warning" id="btnExportar">
+                        ⬇ Exportar JSON
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- EDITOR + PREVIEW (área com rolagem) -->
+            <div class="card-body card-body-scroll p-3">
+
+                <!-- EDITOR -->
+                <div id="editor"></div>
+
+                <!-- PREVIEW -->
+                <div class="mt-4">
+                    <label class="form-label">Preview JSON</label>
+                    <textarea
+                        id="preview"
+                        class="form-control"
+                        readonly></textarea>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- RODAPÉ FIXO (FOOTER) -->
+    <div id="footer-placeholder"><%- include('../partials/footer') %></div>
+
+    <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
+    <script src="/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        if (typeof bootstrap === 'undefined') {
+            alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
+            console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
+            document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
+        }
+    </script>
+
+    <!-- SCRIPT EXTERNO DO EDITOR JSON HIERÁRQUICO -->
+    <script src="/js/jsonreader5.js"></script>
+
+</body>
+</html>

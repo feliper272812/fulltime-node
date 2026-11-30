@@ -5,7 +5,7 @@ const {
   normalizarMateria,
   selecionarEdicoesMaisRecentes,
   sugerirPosicaoMateria
-} = require('../news-utils');
+} = require('../private/js/news-utils');
 
 test('normalizes edition status and preserves valid dates and identifiers', () => {
   const edicao = normalizarEdicao({

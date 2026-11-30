@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
-const { normalizarOrdemServico, dataHoraParaMySQL } = require('../ordens-servico-utils');
-const { CREATE_TABLE_ORDENS_SERVICO_SQL } = require('../ordens-servico-schema');
+const { normalizarOrdemServico, dataHoraParaMySQL } = require('../private/js/ordens-servico-utils');
+const { CREATE_TABLE_ORDENS_SERVICO_SQL } = require('../private/js/ordens-servico-schema');
 
 const DB_NAME = 'fulltime_db';
 const dbConfig = {

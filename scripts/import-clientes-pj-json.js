@@ -5,8 +5,8 @@ const {
   normalizarClientePJ,
   normalizarCNPJ,
   dataHoraParaMySQL
-} = require('../clientes-pj-utils');
-const { CREATE_TABLE_CLIENTES_PJ_SQL } = require('../clientes-pj-schema');
+} = require('../private/js/clientes-pj-utils');
+const { CREATE_TABLE_CLIENTES_PJ_SQL } = require('../private/js/clientes-pj-schema');
 
 const DB_NAME = 'fulltime_db';
 const dbConfig = {

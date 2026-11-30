@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizarOrcamento } = require('../orcamentos-utils');
+const { normalizarOrcamento } = require('../private/js/orcamentos-utils');
 
 test('normalizes quotation items and calculates total on the server', () => {
   const orcamento = normalizarOrcamento({

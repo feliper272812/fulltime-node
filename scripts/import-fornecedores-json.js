@@ -7,8 +7,8 @@ const {
   normalizarCNPJ,
   validarCNPJ,
   dataHoraParaMySQL
-} = require('../fornecedores-utils');
-const { CREATE_TABLE_FORNECEDORES_SQL } = require('../fornecedores-schema');
+} = require('../private/js/fornecedores-utils');
+const { CREATE_TABLE_FORNECEDORES_SQL } = require('../private/js/fornecedores-schema');
 
 const DB_NAME = 'fulltime_db';
 const dbConfig = {

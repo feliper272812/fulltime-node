@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const path = require('node:path');
-const { registerNewsRoutes } = require('../news-routes');
+const { registerNewsRoutes } = require('../routes/news');
 
 test('renders the MySQL edition in the newspaper preview and redirects legacy preview links', async t => {
   const edicao = {

@@ -5,7 +5,7 @@ const {
   normalizarClientePF,
   formatarCPF,
   formatarDataBR
-} = require('../clientes-pf-utils');
+} = require('../private/js/clientes-pf-utils');
 
 test('validates CPF and normalizes client input for MySQL', () => {
   assert.equal(validarCPF('529.982.247-25'), true);

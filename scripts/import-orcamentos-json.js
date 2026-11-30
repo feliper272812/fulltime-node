@@ -1,11 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
-const { normalizarOrcamento, dataHoraParaMySQL } = require('../orcamentos-utils');
+const { normalizarOrcamento, dataHoraParaMySQL } = require('../private/js/orcamentos-utils');
 const {
   CREATE_TABLE_ORCAMENTOS_SQL,
   CREATE_TABLE_ORCAMENTO_ITENS_SQL
-} = require('../orcamentos-schema');
+} = require('../private/js/orcamentos-schema');
 
 const DB_NAME = 'fulltime_db';
 const dbConfig = {

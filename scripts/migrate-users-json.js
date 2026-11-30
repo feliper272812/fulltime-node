@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { hashPassword, isPasswordHash } = require('../password-utils');
+const { hashPassword, isPasswordHash } = require('../private/js/password-utils');
 
 async function migrarArquivoUsuarios() {
   const caminho = path.join(__dirname, '..', 'data', 'cadUsuarios.json');

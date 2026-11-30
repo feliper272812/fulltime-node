@@ -66,6 +66,47 @@
         const requestId = ++previewRequest;
         previewTimer = window.setTimeout(() => renderPreview(requestId), 250);
     }
+        async function renderMermaidDiagrams() {
+        const allCodeBlocks = Array.from(preview.querySelectorAll('pre > code'));
+        const mermaidBlocks = allCodeBlocks.filter(codeEl =>
+            codeEl.classList.contains('language-mermaid') ||
+            /^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|mindmap)\b/.test(codeEl.textContent)
+        );
+        if (!mermaidBlocks.length) return;
+
+        if (!window.mermaid) {
+            await new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://jsdelivr.net';
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            }).catch(() => {});
+        }
+        if (!window.mermaid) return;
+
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        window.mermaid.initialize({
+            startOnLoad: false,
+            theme: isDark ? 'dark' : 'default'
+        });
+
+        const nodes = [];
+        for (const codeEl of mermaidBlocks) {
+            const pre = codeEl.parentElement;
+            const diagramDiv = document.createElement('div');
+            diagramDiv.className = 'mermaid text-center my-3 overflow-auto';
+            diagramDiv.textContent = codeEl.textContent;
+            pre.replaceWith(diagramDiv);
+            nodes.push(diagramDiv);
+        }
+
+        try {
+            await window.mermaid.run({ nodes });
+        } catch (err) {
+            console.warn('Falha ao renderizar diagrama Mermaid:', err);
+        }
+    }
 
     async function renderPreview(requestId) {
         try {
@@ -80,6 +121,7 @@
                 throw new Error(result.mensagem || 'Não foi possível atualizar a pré-visualização.');
             }
             preview.innerHTML = result.html;
+            await renderMermaidDiagrams();
         } catch (error) {
             if (requestId === previewRequest) {
                 preview.textContent = error.message;
@@ -101,7 +143,6 @@
         setSaveStatus('');
         queuePreview();
     }
-
     async function saveFile() {
         if (!currentFile || saveButton.disabled) return;
         const fileName = currentFile;
@@ -194,7 +235,7 @@
     });
 
     document.getElementById('upload-and-insert-image').addEventListener('click', () => {
-        const file = imageInput.files[0];
+        const file = imageInput.files.at(0);
         if (!file) {
             imageStatus.textContent = 'Selecione uma imagem primeiro.';
             return;
@@ -230,6 +271,10 @@
         };
         reader.readAsDataURL(file);
     });
+
+    new MutationObserver(() => {
+        if (preview.querySelector('.mermaid')) queuePreview();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
 
     resetEditorPosition();
     queuePreview();

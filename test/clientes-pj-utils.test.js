@@ -5,7 +5,7 @@ const {
   normalizarClientePJ,
   formatarCNPJ,
   formatarDataBR
-} = require('../clientes-pj-utils');
+} = require('../private/js/clientes-pj-utils');
 
 test('validates numeric and alphanumeric CNPJs', () => {
   assert.equal(validarCNPJ('11.222.333/0001-81'), true);

@@ -5,7 +5,7 @@ const {
   gerarCNPJFicticio,
   validarCNPJ,
   formatarCNPJ
-} = require('../fornecedores-utils');
+} = require('../private/js/fornecedores-utils');
 
 test('normalizes supplier data and accepts a valid CNPJ', () => {
   const fornecedor = normalizarFornecedor({
