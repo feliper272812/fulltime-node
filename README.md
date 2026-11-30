@@ -1,0 +1,153 @@
+# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
+
+Sistema web completo e portável projetado para execução direta em pendrive ou drive local sem necessidade de privilégios de administrador, utilizando proxy reverso e balanceamento de carga com **NGINX**, múltiplas instâncias **Node.js/Express (EJS)** em arquitetura modular e persistência em **MySQL**.
+
+---
+
+O **Sistema FullTime-Node** é uma aplicação não bloqueante e escalável baseada nos loops de eventos do **NGINX** e do **Node.js**.
+
+O **NGINX** atua como Proxy Reverso e o **Node.js** como Servidor Web. Ambos são orientados a eventos, assíncronos e não bloqueantes: cada requisição HTTP recebida gera um callback assíncrono e libera o sistema imediatamente para a próxima requisição. Desta forma, a disponibilidade é altíssima, pois o sistema continua recebendo e processando outras requisições simultaneamente e encaminha cada resposta à sua origem assim que concluída.
+
+O Proxy Reverso NGINX foi configurado para distribuir o tráfego entre **4 instâncias** do servidor Node.js (`server.js`), que escutam respectivamente nas portas TCP **3001, 3002, 3003 e 3004**. Assim, quando uma instância está ocupada, outra responde imediatamente à próxima requisição. Como os servidores são virtuais e gerenciados pelo proxy reverso, novas instâncias podem ser adicionadas facilmente, promovendo alta escalabilidade e balanceamento de carga (*Round-Robin*).
+
+---
+
+## 🔄 Loop de Eventos do Node.js
+
+![Diagrama Event Loop](ReadMe/EventLoop.jpg)
+
+---
+
+## 🏗️ Diagrama de Arquitetura (Proxy Reverso e Balanceamento)
+
+```mermaid
+flowchart TD
+    Cliente(["🌐 Navegador do Usuário<br/>http://localhost:8080"])
+
+    subgraph AmbientePortavel["💾 Ambiente Portável (/dev - Sem Admin)"]
+        NGINX["🛡️ NGINX (Proxy Reverso & Load Balancer)<br/>/dev/nginx | Porta: 8080 | Round-Robin"]
+
+        subgraph ClusterNode["⚙️ Cluster Backend: fulltime-node (Node.js + Express + EJS)"]
+            N1["🟢 Instância Node 1<br/>127.0.0.1:3001"]
+            N2["🟢 Instância Node 2<br/>127.0.0.1:3002"]
+            N3["🟢 Instância Node 3<br/>127.0.0.1:3003"]
+            N4["🟢 Instância Node 4<br/>127.0.0.1:3004"]
+        end
+
+        DB[("🗄️ MySQL Portável<br/>/dev/mysql | 127.0.0.1:3306<br/>(mysql2/promise)")]
+    end
+
+    Cliente <-->|"HTTP / WebSockets"| NGINX
+    NGINX <-->|"proxy_pass"| N1
+    NGINX <-->|"proxy_pass"| N2
+    NGINX <-->|"proxy_pass"| N3
+    NGINX <-->|"proxy_pass"| N4
+
+    N1 <-->|"TCP / SQL"| DB
+    N2 <-->|"TCP / SQL"| DB
+    N3 <-->|"TCP / SQL"| DB
+    N4 <-->|"TCP / SQL"| DB
+
+    style NGINX fill:#009639,stroke:#004d1d,color:#fff,stroke-width:2px
+    style N1 fill:#339933,stroke:#1b5e20,color:#fff
+    style N2 fill:#339933,stroke:#1b5e20,color:#fff
+    style N3 fill:#339933,stroke:#1b5e20,color:#fff
+    style N4 fill:#339933,stroke:#1b5e20,color:#fff
+    style DB fill:#00758F,stroke:#003b49,color:#fff,stroke-width:2px
+```
+---
+
+## 📁 Estrutura de Diretórios do Ambiente
+
+```text
+/dev/
+├── nginx/                         # Binários portáveis do NGINX
+│   ├── conf/
+│   │   └── nginx.conf             # Configuração de upstream (4 portas) e proxy reverso
+│   ├── logs/                      # Logs de acesso e erros do proxy
+│   └── nginx.exe                  # Executável principal
+│
+├── nodejs/                        # Binários portáveis do Node.js
+│   ├── node.exe                   # Runtime Node.js
+│   └── npm.cmd                    # Gerenciador de pacotes
+│
+├── mysql/                         # Binários e dados do MySQL Portável
+│   ├── bin/
+│   │   ├── mysqld.exe             # Servidor MySQL
+│   │   └── mysql.exe              # Cliente CLI
+│   └── data/                      # Arquivos do banco de dados
+│
+├── fulltime-node/                 # Aplicação Web Principal (Arquitetura Modular)
+│   ├── routes/                    # Controladores e rotas Express por domínio
+│   │   ├── index.js               # Autenticação, página inicial, PDV e ferramentas
+│   │   ├── usuarios.js            # CRUD de usuários e upload/webcam de perfil
+│   │   ├── clientes.js            # CRUD e CSV de Clientes PF e PJ
+│   │   ├── fornecedores.js        # CRUD e CSV de Fornecedores
+│   │   ├── produtos.js            # CRUD, API e CSV de Produtos
+│   │   ├── orcamentos.js          # CRUD, API, CSV e JSON de Orçamentos
+│   │   ├── ordens-servico.js      # CRUD e CSV de Ordens de Serviço
+│   │   ├── news.js                # Edições e matérias (Constantino News)
+│   │   └── markdown-editor.js     # Editor integrado de documentação Markdown
+│   │
+│   ├── private/
+│   │   └── js/                    # Lógica de servidor, validações, schemas SQL e helpers
+│   │       ├── shared.js          # Configuração MySQL, autenticação e CSV
+│   │       ├── password-utils.js  # Hash e verificação segura de senhas
+│   │       └── *-utils.js / *-schema.js # Validações de domínio e DDL das tabelas
+│   │
+│   ├── public/                    # Arquivos estáticos servidos pelo Express
+│   │   ├── css/                   # Bootstrap 5.3 e estilos locais
+│   │   ├── js/                    # Scripts de frontend separados por tela e bibliotecas locais
+│   │   └── images/                # Logotipos, ícones e imagens de produtos/matérias
+│   │
+│   ├── views/                     # Templates dinâmicos EJS organizados por módulo
+│   │   ├── partials/              # Componentes reutilizáveis (navbar, footer, etc.)
+│   │   ├── index/                 # Páginas iniciais, retaguarda, PDV e ferramentas
+│   │   ├── usuarios/              # Listagem e formulário de usuários
+│   │   ├── clientes/              # Listagem e formulários de Clientes PF e PJ
+│   │   ├── fornecedores/          # Listagem e formulário de fornecedores
+│   │   ├── produtos/              # Listagem e formulário de produtos
+│   │   ├── orcamentos/            # Listagem e formulário de orçamentos
+│   │   ├── ordens-servico/        # Listagem e formulário de ordens de serviço
+│   │   ├── news/                  # Edições, matérias, grade e preview PDF do jornal
+│   │   └── markdown-editor/       # Interface do editor Markdown
+│   │
+│   ├── data/                      # Arquivos JSON legados e backups de migração
+│   ├── scripts/                   # Scripts CLI de importação/migração JSON → MySQL
+│   ├── test/                      # Suíte de testes automatizados (node --test)
+│   ├── logs/                      # Logs diários estruturados por instância (Pino)
+│   ├── ReadMe/                    # Documentação e recursos visuais
+│   │   ├── README.md              # Documentação principal da arquitetura
+│   │   └── EventLoop.jpg          # Diagrama do Loop de Eventos do Node.js
+│   ├── server.js                  # Núcleo Express, sessão, middlewares e init do MySQL
+│   └── package.json               # Dependências e scripts NPM
+│
+├── iniciar_ambiente.bat           # Sobe MySQL, 4 instâncias Node.js e NGINX
+└── parar_ambiente.bat             # Encerra todos os serviços com segurança
+```
+
+---
+
+## 🔄 Fluxo de Funcionamento
+
+1. **Entrada Única (`/dev/nginx` — Porta `8080`):**
+   * O usuário acessa `http://localhost:8080`.
+   * Como não há exigência de privilégios de administrador, o NGINX escuta na porta `8080` (acima de `1024`) e atua como proxy reverso.
+   * Distribui as requisições recebidas entre as 4 instâncias do `fulltime-node` via bloco `upstream`.
+2. **Camada de Aplicação (`/dev/fulltime-node` — Portas `3001` a `3004`):**
+   * Executada utilizando o binário portável `/dev/nodejs/node.exe`.
+   * Quatro processos independentes do `server.js` rodam simultaneamente nas portas `3001`, `3002`, `3003` e `3004`, delegando as requisições para os módulos especializados em `routes/`.
+3. **Camada de Dados (`/dev/mysql` — Porta `3306`):**
+   * Todas as 4 instâncias compartilham o mesmo banco MySQL portável (`/dev/mysql/bin/mysqld.exe`), criando e migrando automaticamente as tabelas na inicialização e garantindo consistência independentemente de qual instância atendeu a requisição.
+
+---
+
+## 🚀 Como Executar
+
+1. Execute o script **`iniciar_ambiente.bat`** em `/dev/` para iniciar:
+   * O servidor **MySQL Portável** (`/dev/mysql/bin/mysqld.exe` na porta `3306`)
+   * As **4 instâncias do Node.js** (`/dev/nodejs/node.exe` rodando `fulltime-node/server.js` nas portas `3001` a `3004`)
+   * O **NGINX** (`/dev/nginx/nginx.exe` na porta `8080`)
+2. Acesse no navegador: **`http://localhost:8080`**
+3. Para validar os testes automatizados: execute **`npm test`** dentro de `/dev/fulltime-node`.
+4. Ao finalizar o trabalho, execute **`parar_ambiente.bat`** para encerrar os processos com segurança.
