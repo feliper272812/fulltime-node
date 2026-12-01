@@ -203,6 +203,15 @@ async function inicializarBanco() {
     `);
 
     await migrarSenhasUsuarios(conn);
+
+    const [colunasPerfil] = await conn.query("SHOW COLUMNS FROM usuarios LIKE 'perfil'");
+    if (colunasPerfil.length === 0) {
+      await conn.query("ALTER TABLE usuarios ADD COLUMN perfil VARCHAR(20) NOT NULL DEFAULT 'operador' AFTER departamento");
+    }
+    const [admins] = await conn.query("SELECT COUNT(*) AS total FROM usuarios WHERE perfil = 'admin'");
+    if (admins.at(0) && Number(admins.at(0).total) === 0) {
+      await conn.query("UPDATE usuarios SET perfil = 'admin' ORDER BY id ASC LIMIT 1");
+    }
     await conn.query(`
       CREATE TABLE IF NOT EXISTS clientes_pf (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -299,6 +308,7 @@ iniciarServidor().catch((err) => {
   logger.fatal({ err }, 'Falha crítica ao iniciar o servidor ou o banco MySQL.');
   process.exitCode = 1;
 });
+
 
 
 

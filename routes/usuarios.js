@@ -1,24 +1,31 @@
-/* =========================================================
+﻿/* =========================================================
    ARQUIVO: routes/usuarios.js
-   Rotas de CRUD e exportação CSV de Usuários
+   Rotas de CRUD, controle de perfil e exportação CSV de Usuários
    Autor: Felipe Rodrigues - FullTime Technology
 ========================================================= */
 
 const express = require('express');
-const mysql = require('mysql2/promise');
 const { hashPassword } = require('../private/js/password-utils');
 const {
-  dbConfig,
-  DB_NAME,
   exigirAutenticacao,
+  exigirPerfil,
+  obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
 
 const router = express.Router();
+const PERFIS_VALIDOS = new Set(['admin', 'operador', 'consulta']);
+
+router.use(exigirAutenticacao, exigirPerfil('admin'));
 
 function textoFormulario(valor) {
   return typeof valor === 'string' ? valor.trim() : '';
+}
+
+function perfilFormulario(valor) {
+  const perfil = textoFormulario(valor).toLowerCase();
+  return PERFIS_VALIDOS.has(perfil) ? perfil : 'operador';
 }
 
 function imagemFormulario(valor) {
@@ -30,20 +37,20 @@ function imagemFormulario(valor) {
 async function consultarUsuarios(conn, busca) {
   const filtro = `%${busca}%`;
   const [usuarios] = await conn.execute(
-    `SELECT id, usuario, departamento
+    `SELECT id, usuario, departamento, perfil
      FROM usuarios
-     WHERE usuario LIKE ? OR departamento LIKE ?
+     WHERE usuario LIKE ? OR departamento LIKE ? OR perfil LIKE ?
      ORDER BY id DESC`,
-    [filtro, filtro]
+    [filtro, filtro, filtro]
   );
   return usuarios;
 }
 
-router.get('/', exigirAutenticacao, async (req, res) => {
+router.get('/', async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const usuarios = await consultarUsuarios(conn, busca);
     const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
     res.render('usuarios/usuarios-index', { usuarios, busca, mensagem });
@@ -55,15 +62,15 @@ router.get('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
+router.get('/exportar.csv', async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const usuarios = await consultarUsuarios(conn, busca);
     const linhas = [
-      ['ID', 'Usuário', 'Departamento'].map(escaparCampoCSV).join(';'),
-      ...usuarios.map(item => [item.id, item.usuario, item.departamento].map(escaparCampoCSV).join(';'))
+      ['ID', 'Usuário', 'Departamento', 'Perfil'].map(escaparCampoCSV).join(';'),
+      ...usuarios.map(item => [item.id, item.usuario, item.departamento, item.perfil || 'operador'].map(escaparCampoCSV).join(';'))
     ];
     const data = new Date().toISOString().slice(0, 10);
     res.attachment(`usuarios_${data}.csv`);
@@ -76,23 +83,23 @@ router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/novo', exigirAutenticacao, (req, res) => {
+router.get('/novo', (req, res) => {
   res.render('usuarios/usuarios-form', {
-    usuario: { id: null, usuario: '', departamento: '', imagem: null },
+    usuario: { id: null, usuario: '', departamento: '', perfil: 'operador', imagem: null },
     busca: '',
     mensagem: ''
   });
 });
 
-router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
+router.get('/:id/editar', async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de usuário inválido.');
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [usuarios] = await conn.execute(
-      'SELECT id, usuario, departamento, imagem FROM usuarios WHERE id = ? LIMIT 1',
+      'SELECT id, usuario, departamento, perfil, imagem FROM usuarios WHERE id = ? LIMIT 1',
       [id]
     );
     const usuarioEncontrado = usuarios.at(0);
@@ -105,12 +112,14 @@ router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
     if (conn) await conn.end();
   }
 });
-router.post('/', exigirAutenticacao, async (req, res) => {
+
+router.post('/', async (req, res) => {
   const dados = {
     id: null,
     usuario: textoFormulario(req.body.usuario),
     senha: textoFormulario(req.body.senha),
     departamento: textoFormulario(req.body.departamento),
+    perfil: perfilFormulario(req.body.perfil),
     imagem: imagemFormulario(req.body.imagem)
   };
   const mensagem = !dados.usuario ? 'Informe o usuário.'
@@ -125,10 +134,10 @@ router.post('/', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     await conn.execute(
-      'INSERT INTO usuarios (usuario, senha_hash, departamento, imagem) VALUES (?, ?, ?, ?)',
-      [dados.usuario, await hashPassword(dados.senha), dados.departamento, dados.imagem]
+      'INSERT INTO usuarios (usuario, senha_hash, departamento, perfil, imagem) VALUES (?, ?, ?, ?, ?)',
+      [dados.usuario, await hashPassword(dados.senha), dados.departamento, dados.perfil, dados.imagem]
     );
     res.redirect('/usuarios?mensagem=Usu%C3%A1rio%20cadastrado%20com%20sucesso');
   } catch (err) {
@@ -150,7 +159,7 @@ router.post('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id', exigirAutenticacao, async (req, res) => {
+router.post('/:id', async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de usuário inválido.');
 
@@ -159,8 +168,18 @@ router.post('/:id', exigirAutenticacao, async (req, res) => {
     usuario: textoFormulario(req.body.usuario),
     senha: textoFormulario(req.body.senha),
     departamento: textoFormulario(req.body.departamento),
+    perfil: perfilFormulario(req.body.perfil),
     imagem: imagemFormulario(req.body.imagem)
   };
+
+  if (Number(req.session.usuario.id) === id && dados.perfil !== 'admin') {
+    return res.status(400).render('usuarios/usuarios-form', {
+      usuario: { ...dados, senha: '' },
+      busca: '',
+      mensagem: 'Não é permitido remover o perfil Administrador do usuário atualmente logado.'
+    });
+  }
+
   const mensagem = !dados.usuario ? 'Informe o usuário.'
     : !dados.departamento ? 'Informe o departamento.'
       : dados.imagem === false ? 'A imagem enviada não é válida.' : '';
@@ -172,19 +191,19 @@ router.post('/:id', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [existentes] = await conn.execute('SELECT id FROM usuarios WHERE id = ? LIMIT 1', [id]);
     if (existentes.length === 0) return res.status(404).send('Usuário não encontrado.');
 
     if (dados.senha) {
       await conn.execute(
-        'UPDATE usuarios SET usuario = ?, senha_hash = ?, departamento = ?, imagem = ? WHERE id = ?',
-        [dados.usuario, await hashPassword(dados.senha), dados.departamento, dados.imagem, id]
+        'UPDATE usuarios SET usuario = ?, senha_hash = ?, departamento = ?, perfil = ?, imagem = ? WHERE id = ?',
+        [dados.usuario, await hashPassword(dados.senha), dados.departamento, dados.perfil, dados.imagem, id]
       );
     } else {
       await conn.execute(
-        'UPDATE usuarios SET usuario = ?, departamento = ?, imagem = ? WHERE id = ?',
-        [dados.usuario, dados.departamento, dados.imagem, id]
+        'UPDATE usuarios SET usuario = ?, departamento = ?, perfil = ?, imagem = ? WHERE id = ?',
+        [dados.usuario, dados.departamento, dados.perfil, dados.imagem, id]
       );
     }
     res.redirect('/usuarios?mensagem=Usu%C3%A1rio%20atualizado%20com%20sucesso');
@@ -207,7 +226,7 @@ router.post('/:id', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
+router.post('/:id/excluir', async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de usuário inválido.');
   if (Number(req.session.usuario.id) === id) {
@@ -216,7 +235,7 @@ router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [resultado] = await conn.execute('DELETE FROM usuarios WHERE id = ?', [id]);
     if (resultado.affectedRows === 0) return res.status(404).send('Usuário não encontrado.');
     res.redirect('/usuarios?mensagem=Usu%C3%A1rio%20exclu%C3%ADdo%20com%20sucesso');

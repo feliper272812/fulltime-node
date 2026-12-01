@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    ARQUIVO: routes/produtos.js
    Rotas de CRUD, exportação CSV e API de Produtos
    Autor: Felipe Rodrigues - FullTime Technology
@@ -17,7 +17,7 @@ const {
 const {
   dbConfig,
   DB_NAME,
-  exigirAutenticacao,
+  exigirAutenticacao, obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
@@ -121,7 +121,7 @@ router.get('/produtos', exigirAutenticacao, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const produtos = await consultarProdutos(conn, busca);
     res.render('produtos/tabProdutos', {
       produtos,
@@ -141,7 +141,7 @@ router.get('/produtos', exigirAutenticacao, async (req, res) => {
 router.get('/produtos/exportar.csv', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const produtos = await consultarProdutos(conn);
     const cabecalho = [
       'ID', 'Nome', 'Código', 'Código de Barras', 'SKU', 'Marca', 'Categoria',
@@ -171,7 +171,7 @@ router.get('/produtos/exportar.csv', exigirAutenticacao, async (req, res) => {
 router.get('/produtos/novo', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const totalProdutos = await contarProdutos(conn);
     const produto = { codigoBarras: typeof req.query.codigoBarras === 'string' ? req.query.codigoBarras : '' };
     return renderizarFormularioProduto(res, produto, '', 200, totalProdutos);
@@ -189,7 +189,7 @@ router.get('/produtos/:id/editar', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const [registros] = await conn.execute('SELECT * FROM produtos WHERE id = ? LIMIT 1', [id]);
     const registro = registros.at(0);
     if (!registro) return res.status(404).send('Produto não encontrado.');
@@ -213,7 +213,7 @@ router.post('/produtos', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     await conn.execute(
       `INSERT INTO produtos (
         codigo, codigo_barras, sku, nome, marca, categoria, unidade, ncm, cest,
@@ -256,7 +256,7 @@ router.post('/produtos/:id', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [existentes] = await conn.execute('SELECT id FROM produtos WHERE id = ? LIMIT 1', [id]);
     if (existentes.length === 0) return res.status(404).send('Produto não encontrado.');
 
@@ -294,7 +294,7 @@ router.post('/produtos/:id/excluir', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [resultado] = await conn.execute('DELETE FROM produtos WHERE id = ?', [id]);
     if (resultado.affectedRows === 0) return res.status(404).send('Produto não encontrado.');
     return res.redirect('/produtos?mensagem=Produto%20exclu%C3%ADdo%20com%20sucesso');
@@ -310,7 +310,7 @@ router.get('/api/produtos', exigirAutenticacao, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const produtos = await consultarProdutos(conn, busca, true);
     res.json(produtos);
   } catch (err) {
@@ -322,3 +322,4 @@ router.get('/api/produtos', exigirAutenticacao, async (req, res) => {
 });
 
 module.exports = router;
+

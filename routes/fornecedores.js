@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    ARQUIVO: routes/fornecedores.js
    Rotas de CRUD e exportação CSV de Fornecedores
    Autor: Felipe Rodrigues - FullTime Technology
@@ -18,7 +18,7 @@ const {
 const {
   dbConfig,
   DB_NAME,
-  exigirAutenticacao,
+  exigirAutenticacao, obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
@@ -125,7 +125,7 @@ router.get('/', exigirAutenticacao, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const fornecedores = await consultarFornecedores(conn, busca);
     const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
     res.render('fornecedores/tabFornecedores', {
@@ -145,7 +145,7 @@ router.get('/', exigirAutenticacao, async (req, res) => {
 router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const fornecedores = await consultarFornecedores(conn, '');
     const cabecalho = [
       'ID', 'Razão Social', 'CNPJ', 'Nome Fantasia', 'Inscrição Estadual',
@@ -192,7 +192,7 @@ router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const [registros] = await conn.execute(
       'SELECT * FROM fornecedores WHERE id = ? LIMIT 1',
       [id]
@@ -218,7 +218,7 @@ router.post('/', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     await inserirFornecedor(conn, fornecedor);
     return res.redirect('/fornecedores?mensagem=Fornecedor%20cadastrado%20com%20sucesso');
   } catch (err) {
@@ -245,7 +245,7 @@ router.post('/:id', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [existentes] = await conn.execute(
       'SELECT id FROM fornecedores WHERE id = ? LIMIT 1',
       [id]
@@ -288,7 +288,7 @@ router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [resultado] = await conn.execute('DELETE FROM fornecedores WHERE id = ?', [id]);
     if (resultado.affectedRows === 0) return res.status(404).send('Fornecedor não encontrado.');
     return res.redirect('/fornecedores?mensagem=Fornecedor%20exclu%C3%ADdo%20com%20sucesso');
@@ -301,3 +301,4 @@ router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
 });
 
 module.exports = router;
+

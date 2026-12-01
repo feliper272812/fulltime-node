@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    ARQUIVO: routes/orcamentos.js
    Rotas de CRUD, exportação CSV/JSON e API de Orçamentos
    Autor: Felipe Rodrigues - FullTime Technology
@@ -18,7 +18,7 @@ const {
 const {
   dbConfig,
   DB_NAME,
-  exigirAutenticacao,
+  exigirAutenticacao, obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
@@ -116,7 +116,7 @@ router.get('/orcamentos', exigirAutenticacao, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const orcamentos = await consultarOrcamentos(conn, busca);
     res.render('orcamentos/tabOrcamentos', {
       orcamentos,
@@ -136,7 +136,7 @@ router.get('/orcamentos', exigirAutenticacao, async (req, res) => {
 router.get('/orcamentos/exportar.json', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const [registros] = await conn.query(
       `SELECT id, cliente, valor_total, data_cadastro, data_alteracao
        FROM orcamentos ORDER BY id`
@@ -175,7 +175,7 @@ router.get('/orcamentos/exportar.json', exigirAutenticacao, async (req, res) => 
 router.get('/orcamentos/exportar.csv', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const orcamentos = await consultarOrcamentos(conn);
     const cabecalho = ['ID', 'Cliente', 'Quantidade de Itens', 'Valor Total', 'Cadastro', 'Alteração'];
     const linhas = [
@@ -198,7 +198,7 @@ router.get('/orcamentos/exportar.csv', exigirAutenticacao, async (req, res) => {
 router.get('/orcamentos/novo', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     return renderizarFormularioOrcamento(res, null, '', 200, await contarOrcamentos(conn));
   } catch (err) {
     req.log.error({ err }, 'Erro MySQL ao abrir cadastro de orçamento');
@@ -214,7 +214,7 @@ router.get('/orcamentos/:id/editar', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const orcamento = await consultarOrcamento(conn, id);
     if (!orcamento) return res.status(404).send('Orçamento não encontrado.');
     return renderizarFormularioOrcamento(res, orcamento, '', 200, await contarOrcamentos(conn));
@@ -237,7 +237,7 @@ router.post('/orcamentos', exigirAutenticacao, async (req, res) => {
   let conn;
   let transacaoIniciada = false;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     await conn.beginTransaction();
     transacaoIniciada = true;
     const [resultado] = await conn.execute(
@@ -272,7 +272,7 @@ router.post('/orcamentos/:id', exigirAutenticacao, async (req, res) => {
   let conn;
   let transacaoIniciada = false;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const [existentes] = await conn.execute(
       'SELECT data_cadastro FROM orcamentos WHERE id = ? LIMIT 1',
       [id]
@@ -327,7 +327,7 @@ router.post('/orcamentos/:id/excluir', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [resultado] = await conn.execute('DELETE FROM orcamentos WHERE id = ?', [id]);
     if (resultado.affectedRows === 0) return res.status(404).send('Orçamento não encontrado.');
     return res.redirect('/orcamentos?mensagem=Or%C3%A7amento%20exclu%C3%ADdo%20com%20sucesso');
@@ -343,7 +343,7 @@ router.get('/api/orcamentos', exigirAutenticacao, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const orcamentos = await consultarOrcamentos(conn, busca);
     res.json(orcamentos);
   } catch (err) {
@@ -355,3 +355,4 @@ router.get('/api/orcamentos', exigirAutenticacao, async (req, res) => {
 });
 
 module.exports = router;
+

@@ -32,7 +32,7 @@
                 <% } else { %>
                     <div class="table-responsive">
                         <table class="table table-striped table-hover table-sm align-middle mb-0">
-                            <thead><tr><th>ID</th><th>Ações</th><th>Usuário</th><th>Departamento</th></tr></thead>
+                            <thead><tr><th>ID</th><th>Ações</th><th>Usuário</th><th>Departamento</th><th>Perfil</th></tr></thead>
                             <tbody>
                                 <% usuarios.forEach(item => { %>
                                     <tr>
@@ -49,6 +49,16 @@
                                         </td>
                                         <td><%= item.usuario %></td>
                                         <td><%= item.departamento || 'Geral' %></td>
+                                        <td>
+                                            <% const p = (item.perfil || 'operador').toLowerCase(); %>
+                                            <% if (p === 'admin') { %>
+                                                <span class="badge bg-danger">Administrador</span>
+                                            <% } else if (p === 'consulta') { %>
+                                                <span class="badge bg-info text-dark">Consulta</span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary">Operador</span>
+                                            <% } %>
+                                        </td>
                                     </tr>
                                 <% }) %>
                             </tbody>
@@ -62,5 +72,6 @@
     <%- include('../partials/scripts') %>
 </body>
 </html>
+
 
 

@@ -66,9 +66,21 @@
                                     <input type="password" id="senha" name="senha" class="form-control" placeholder="<%= usuario.id ? 'Deixe em branco para manter a senha atual' : 'Digite a senha de acesso' %>" autocomplete="new-password" maxlength="255" <%= usuario.id ? '' : 'required' %>>
                                     <div class="form-text">A senha não é exibida. Ao editar, deixe em branco para mantê-la ou informe uma nova.</div>
                                 </div>
-                                <div class="col-md-6 mb-3">
+                                                                <div class="col-md-6 mb-3">
                                     <label for="departamento" class="form-label">Departamento</label>
                                     <input type="text" id="departamento" name="departamento" class="form-control" placeholder="Departamento / setor" value="<%= usuario.departamento || '' %>" required maxlength="100">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="perfil" class="form-label">Perfil de Acesso</label>
+                                    <% const perfilAtual = (usuario.perfil || 'operador').toLowerCase(); %>
+                                    <select id="perfil" name="perfil" class="form-select" required>
+                                        <option value="operador" <%= perfilAtual === 'operador' ? 'selected' : '' %>>Operador (Operação e Cadastros)</option>
+                                        <option value="consulta" <%= perfilAtual === 'consulta' ? 'selected' : '' %>>Consulta (Somente Leitura)</option>
+                                        <option value="admin" <%= perfilAtual === 'admin' ? 'selected' : '' %>>Administrador (Acesso Total)</option>
+                                    </select>
+                                    <div class="form-text">Apenas usuários com perfil Administrador podem gerenciar contas e permissões.</div>
                                 </div>
                             </div>
                         </div>
@@ -111,5 +123,6 @@
     <script src="/js/usuarios-form.js"></script>
 </body>
 </html>
+
 
 

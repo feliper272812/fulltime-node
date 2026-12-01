@@ -7,7 +7,7 @@
 const express = require('express');
 const mysql = require('mysql2/promise');
 const { hashPassword, verifyPassword, isPasswordHash } = require('../private/js/password-utils');
-const { dbConfig, DB_NAME, exigirAutenticacao } = require('../private/js/shared');
+const { dbConfig, DB_NAME, exigirAutenticacao, obterConexao } = require('../private/js/shared');
 
 const router = express.Router();
 
@@ -50,7 +50,7 @@ router.get('/', async (req, res) => {
   let dbConectado = false;
 
   try {
-    const conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    const conn = await obterConexao();
     const [rows] = await conn.query('SELECT COUNT(*) AS total FROM usuarios');
     const registroTotal = rows.at(0);
     totalUsuarios = registroTotal ? (registroTotal.total || 0) : 0;
@@ -76,9 +76,9 @@ router.post('/login', async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [rows] = await conn.execute(
-      'SELECT id, usuario, departamento, imagem, senha_hash FROM usuarios WHERE usuario = ? LIMIT 1',
+      'SELECT id, usuario, departamento, perfil, imagem, senha_hash FROM usuarios WHERE usuario = ? LIMIT 1',
       [usuario.trim()]
     );
 
@@ -94,6 +94,7 @@ router.post('/login', async (req, res) => {
       id: user.id,
       usuario: user.usuario,
       departamento: user.departamento,
+      perfil: user.perfil || 'operador',
       imagem: user.imagem
     };
 
@@ -112,19 +113,26 @@ router.post('/login', async (req, res) => {
     if (conn) await conn.end();
   }
 });
-// Rota para importar usuários de um arquivo JSON selecionado pelo usuário
-router.post('/importar-usuarios', async (req, res) => {
+// Rota protegida para importação inicial controlada de usuários
+router.post('/importar-usuarios', exigirAutenticacao, async (req, res) => {
+  if (process.env.ALLOW_USER_IMPORT !== 'true') {
+    return res.status(403).json({
+      sucesso: false,
+      mensagem: 'Importação de usuários desabilitada em execução normal.'
+    });
+  }
+
   let conn;
   try {
     let { usuarios } = req.body;
     if (!usuarios) {
-      return res.status(400).json({ sucesso: false, mensagem: 'Nenhum dado JSON enviado.' });
+      return res.status(400).json({ sucesso: false, mensagem: 'Nenhum dado enviado para importação.' });
     }
     if (!Array.isArray(usuarios)) {
       usuarios = [usuarios];
     }
 
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [existentes] = await conn.query('SELECT COUNT(*) AS total FROM usuarios');
     const regExistentes = existentes.at(0);
     if (regExistentes && Number(regExistentes.total) > 0) {
@@ -144,9 +152,10 @@ router.post('/importar-usuarios', async (req, res) => {
       totalUsuarios: regContagem ? regContagem.total : 0
     });
   } catch (err) {
+    req.log.error({ err }, 'Erro na importação controlada de usuários');
     return res.status(500).json({
       sucesso: false,
-      mensagem: 'Erro ao importar JSON para o MySQL: ' + err.message
+      mensagem: 'Erro interno ao importar usuários para o MySQL.'
     });
   } finally {
     if (conn) await conn.end();
@@ -183,3 +192,6 @@ router.get('/sistema', exigirAutenticacao, (req, res) => {
 });
 
 module.exports = router;
+
+
+

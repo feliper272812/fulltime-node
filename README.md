@@ -1,5 +1,28 @@
 ﻿# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
 
+## 🚀 Instalação do Zero (Sem Conta GitHub)
+
+Qualquer pessoa pode baixar e executar o sistema em uma máquina nova sem precisar de conta no GitHub e sem criar pastas previamente:
+
+### 1. Baixar o projeto
+* **Via Git (recomendado):** Abra o terminal na pasta pai desejada (ex: `D:\dev` ou `C:\Projetos`) e execute:
+  ```powershell
+  git clone https://github.com fulltime-node
+  cd fulltime-node
+  ```
+  *(O `git clone` cria a pasta `fulltime-node` automaticamente e baixa todo o código sem exigir login).*
+* **Sem Git instalado (via navegador):** Acesse o repositório no GitHub, clique em **`<> Code` → `Download ZIP`** e extraia o conteúdo como `fulltime-node` dentro da pasta desejada (`D:\dev\fulltime-node` ou `C:\Projetos\fulltime-node`).
+
+### 2. Iniciar como nova instalação
+Como o arquivo `.env` não é versionado no GitHub por segurança, execute o script de inicialização com o parâmetro `novo`:
+```powershell
+.\iniciar_ambiente.bat novo
+```
+Esse comando gera automaticamente um `.env` limpo com uma nova `SESSION_SECRET` exclusiva, inicializa o banco MySQL portável, instala as dependências (`npm ci`), inicia as 4 instâncias Node.js (`3001`–`3004`) e sobe o proxy NGINX em **`http://localhost:8080`**.
+
+*(Para atualizar o código futuramente na mesma pasta, basta rodar `git pull` e iniciar normalmente com `.\iniciar_ambiente.bat`).*
+
+---
 Sistema web completo e portável projetado para execução direta em pendrive ou drive local sem necessidade de privilégios de administrador, utilizando proxy reverso e balanceamento de carga com **NGINX**, múltiplas instâncias **Node.js/Express (EJS)** em arquitetura modular e persistência em **MySQL**.
 
 ---
@@ -175,4 +198,5 @@ As sessões são armazenadas na tabela `express_sessions` do MySQL para serem co
 Por padrão, todas as instâncias usam o MySQL local (`127.0.0.1:3306`, banco `fulltime_db`). Para compartilhar o banco entre hosts, configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` com os mesmos valores em cada instância, apontando para um único servidor MySQL. `DB_NAME` aceita apenas letras, números e sublinhados. Para HTTPS, defina `SESSION_COOKIE_SECURE=true`; em HTTP local, mantenha essa opção desativada.
 
 Consulte o [manual de configuração dos hosts remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md) para formatos, valores válidos, exemplos de configuração e requisitos de rede/segurança.
+
 

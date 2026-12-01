@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    ARQUIVO: routes/ordens-servico.js
    Rotas de CRUD e exportação CSV de Ordens de Serviço (/os)
    Autor: Felipe Rodrigues - FullTime Technology
@@ -17,7 +17,7 @@ const {
 const {
   dbConfig,
   DB_NAME,
-  exigirAutenticacao,
+  exigirAutenticacao, obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
@@ -111,7 +111,7 @@ router.get('/', exigirAutenticacao, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const ordens = await consultarOrdensServico(conn, busca);
     res.render('ordens-servico/tabOrdensServico', {
       ordens,
@@ -131,7 +131,7 @@ router.get('/', exigirAutenticacao, async (req, res) => {
 router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const ordens = await consultarOrdensServico(conn);
     const cabecalho = [
       'Número da OS', 'Data de Abertura', 'Status', 'Prioridade', 'Cliente',
@@ -162,7 +162,7 @@ router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
 router.get('/novo', exigirAutenticacao, async (req, res) => {
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     return renderizarFormularioOrdemServico(res, null, '', 200, await contarOrdensServico(conn));
   } catch (err) {
     req.log.error({ err }, 'Erro MySQL ao abrir cadastro de ordem de serviço');
@@ -178,7 +178,7 @@ router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME, dateStrings: true });
+    conn = await obterConexao();
     const ordem = await consultarOrdemServico(conn, id);
     if (!ordem) return res.status(404).send('Ordem de serviço não encontrada.');
     return renderizarFormularioOrdemServico(res, ordem, '', 200, await contarOrdensServico(conn));
@@ -200,7 +200,7 @@ router.post('/', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const agora = dataHoraOrdemServicoParaMySQL(new Date().toISOString());
     await conn.execute(
       `INSERT INTO ordens_servico (
@@ -233,7 +233,7 @@ router.post('/:id', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const agora = dataHoraOrdemServicoParaMySQL(new Date().toISOString());
     const [resultado] = await conn.execute(
       `UPDATE ordens_servico SET
@@ -264,7 +264,7 @@ router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
 
   let conn;
   try {
-    conn = await mysql.createConnection({ ...dbConfig, database: DB_NAME });
+    conn = await obterConexao();
     const [resultado] = await conn.execute('DELETE FROM ordens_servico WHERE id = ?', [id]);
     if (resultado.affectedRows === 0) return res.status(404).send('Ordem de serviço não encontrada.');
     return res.redirect('/os?mensagem=Ordem%20de%20servi%C3%A7o%20exclu%C3%ADda%20com%20sucesso');
@@ -277,3 +277,4 @@ router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
 });
 
 module.exports = router;
+
