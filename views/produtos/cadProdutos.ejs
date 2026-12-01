@@ -1,4 +1,4 @@
-<!-- =========================================================
+﻿<!-- =========================================================
   ARQUIVO: views/produtos/cadProdutos.ejs
 
   FORMULÁRIO DE CADASTRO DE PRODUTOS COM SUPORTE A LEITOR USB
@@ -18,15 +18,7 @@ Tema:
 <!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Produtos</title>
-
-    <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
-    <script src="/js/color-modes.js"></script>
-
-    <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
-    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: 'Produtos' }) %>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
@@ -250,19 +242,11 @@ Tema:
   <!-- RODAPÉ FIXO (FOOTER) -->
   <%- include('../partials/footer') %>
 
-  <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
-  <script src="/js/bootstrap.bundle.min.js"></script>
-
-  <script>
-      if (typeof bootstrap === 'undefined') {
-          alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-          console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-          document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
-      }
-  </script>
+  <%- include('../partials/scripts') %>
 
   <!-- SCRIPT EXTERNO DE CADASTRO DE PRODUTOS -->
   <script src="/js/cadProdutos.js"></script>
 
 </body>
 </html>
+

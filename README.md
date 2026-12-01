@@ -170,3 +170,9 @@ flowchart TD
 3. Para validar os testes automatizados: execute **`npm test`** dentro de `/dev/fulltime-node`.
 4. Ao finalizar o trabalho, execute **`parar_ambiente.bat`** para encerrar os processos com segurança.
 
+As sessões são armazenadas na tabela `express_sessions` do MySQL para serem compartilhadas pelas quatro instâncias. O iniciador carrega o segredo persistido em `data/session-secret` uma vez e o passa às quatro instâncias; mantenha esse arquivo entre reinicializações e não o compartilhe. Também é possível configurar `SESSION_SECRET` no ambiente (mínimo de 32 bytes). Em instalações com servidores separados, configure o mesmo `SESSION_SECRET` em todos eles.
+
+Por padrão, todas as instâncias usam o MySQL local (`127.0.0.1:3306`, banco `fulltime_db`). Para compartilhar o banco entre hosts, configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` com os mesmos valores em cada instância, apontando para um único servidor MySQL. `DB_NAME` aceita apenas letras, números e sublinhados. Para HTTPS, defina `SESSION_COOKIE_SECURE=true`; em HTTP local, mantenha essa opção desativada.
+
+Consulte o [manual de configuração dos hosts remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md) para formatos, valores válidos, exemplos de configuração e requisitos de rede/segurança.
+

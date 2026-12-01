@@ -1,4 +1,4 @@
-////////////////////////////////////////////////////////////////
+﻿////////////////////////////////////////////////////////////////
 // CONFIGURAÇÕES E VARIÁVEIS GLOBAIS
 ////////////////////////////////////////////////////////////////
 const CART_STORAGE_KEY = 'PDV_CARRINHO';
@@ -17,7 +17,7 @@ let carrinho = [];
 ////////////////////////////////////////////////////////////////
 // INIT - INICIALIZAÇÃO DA APLICAÇÃO (SEM ATALHOS DE TECLADO)
 ////////////////////////////////////////////////////////////////
-document.addEventListener('DOMContentLoaded', async () => {
+async function inicializarPDV() {
   try {
     if (!await carregarProdutos()) return;
   } catch (erro) {
@@ -29,9 +29,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderizarProdutos();
   atualizarCarrinho();
 
-  const campoCodigo = document.getElementById('buscaInterna');
+  const campoCodigo = document.getElementById('buscaInterna') || document.getElementById('busca');
   if (campoCodigo) campoCodigo.focus();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', inicializarPDV);
+} else {
+  inicializarPDV();
+}
 
 ////////////////////////////////////////////////////////////////
 // PERSISTÊNCIA DE DADOS
@@ -479,3 +485,18 @@ function finalizarVenda() {
     atualizarCamposDetalhe(null);
   }
 }
+
+
+// Inicialização garantida ao carregar o PDV
+(async function () {
+  try {
+    if (!await carregarProdutos()) return;
+    carregarCarrinhoSalvo();
+    renderizarProdutos();
+    atualizarCarrinho();
+    const campoBusca = document.getElementById('busca');
+    if (campoBusca) campoBusca.focus();
+  } catch (erro) {
+    console.error('[PDV] Erro ao iniciar:', erro);
+  }
+})();

@@ -19,37 +19,7 @@
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Retaguarda | FullTime Technology</title>
-
-    <!-- FALLBACKS (definidos ANTES de serem usados pelos onerror abaixo) -->
-    <script>
-      const carregarFallbackTema = () => {
-        alert('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
-        console.warn('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
-
-        const cdnScript = document.createElement('script');
-        cdnScript.src = 'https://getbootstrap.com';
-        document.head.appendChild(cdnScript);
-      };
-
-      const carregarFallbackCss = (link) => {
-        link.onerror = null;
-        alert('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-        console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-
-        link.integrity = 'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
-        link.crossOrigin = 'anonymous';
-        link.href = 'https://jsdelivr.net';
-      };
-    </script>
-
-    <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
-    <script src="/js/color-modes.js" onerror="carregarFallbackTema()"></script>
-
-    <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
-    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet" onerror="carregarFallbackCss(this)">
+    <%- include('../partials/head', { pageTitle: 'Retaguarda | FullTime Technology' }) %>
 
     <style>
         html, body { min-height: 100%; }
@@ -80,15 +50,6 @@
     </main>
     <%- include('../partials/footer') %>
 
-    <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
-    <script src="/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-        if (typeof bootstrap === 'undefined') {
-            alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-            console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-            document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
-        }
-    </script>
+    <%- include('../partials/scripts') %>
 </body>
 </html>

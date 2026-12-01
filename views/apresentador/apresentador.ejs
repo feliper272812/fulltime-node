@@ -20,29 +20,7 @@ SISTEMA DE APRESENTAÇÃO, GRAVAÇÃO E TRANSMISSÃO P2P / SALA EM GRUPO
 <!doctype html>
 <html lang="pt-br" data-bs-theme="auto">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Apresentador</title>
-
-    <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
-    <script src="/js/color-modes.js"></script>
-
-    <!-- Controle de tema nativo imediato para evitar flash visual -->
-    <script>
-      (() => {
-        const getStoredTheme = () => localStorage.getItem('theme');
-        const getSystemTheme = () =>
-          window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        const resolveTheme = (tema) => (tema === 'auto' ? getSystemTheme() : tema);
-        document.documentElement.setAttribute(
-          'data-bs-theme',
-          resolveTheme(getStoredTheme() || 'auto'),
-        );
-      })();
-    </script>
-
-    <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
-    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet" />
+    <%- include('../partials/head', { pageTitle: 'Apresentador' }) %>
 
     <script>
       document.addEventListener('DOMContentLoaded', function () {
@@ -189,7 +167,7 @@ SISTEMA DE APRESENTAÇÃO, GRAVAÇÃO E TRANSMISSÃO P2P / SALA EM GRUPO
     </style>
   </head>
   <body>
-    <div id="nav-sistema-placeholder"><%- include('../partials/nav-sistema') %></div>
+    <%- include('../partials/nav-sistema') %>
 
     <main class="container-fluid px-3 app-shell">
       <hr class="my-1 opacity-25" />
@@ -385,21 +363,12 @@ SISTEMA DE APRESENTAÇÃO, GRAVAÇÃO E TRANSMISSÃO P2P / SALA EM GRUPO
     <video id="scr" muted playsinline hidden></video>
     <video id="cam" muted playsinline hidden></video>
 
-    <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
-    <script src="/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-      if (typeof bootstrap === 'undefined') {
-        alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-        console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-        document.write(
-          '<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>',
-        );
-      }
-    </script>
+    <%- include('../partials/scripts') %>
 
     <!-- SCRIPT EXTERNO DO APRESENTADOR -->
     <script src="/js/apresentador/apresentador.js"></script>
   </body>
 </html>
+
+
 

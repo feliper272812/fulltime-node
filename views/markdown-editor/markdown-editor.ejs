@@ -1,11 +1,7 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Editor Markdown | FullTime Technology</title>
-    <script src="/js/color-modes.js"></script>
-    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: 'Editor Markdown | FullTime Technology' }) %>
     <link href="/css/markdown-editor.css" rel="stylesheet">
 </head>
 <body>
@@ -116,10 +112,12 @@
     </div>
 
     <%- include('../partials/footer') %>
-    <script src="/js/bootstrap.bundle.min.js"></script>
+    <%- include('../partials/scripts') %>
     <script src="/js/mermaid.min.js"></script>
     <script src="/js/html-to-image.js"></script>
     <script src="/js/markdown-editor.js" defer></script>
 
 </body>
 </html>
+
+

@@ -9,11 +9,18 @@ const session = require('express-session');
 const mysql = require('mysql2/promise');
 const path = require('path');
 const fs = require('fs');
+
+// Carrega variáveis de ambiente do arquivo .env (Node.js 20.6+)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(envPath);
+}
 const pino = require('pino');
 const pinoHttp = require('pino-http');
-const { randomBytes } = require('crypto');
+const MySQLStore = require('express-mysql-session')(session);
 
 const { hashPassword, isPasswordHash } = require('./private/js/password-utils');
+const { carregarSessionSecret } = require('./private/js/session-secret');
 const { CREATE_TABLE_CLIENTES_PJ_SQL } = require('./private/js/clientes-pj-schema');
 const { CREATE_TABLE_FORNECEDORES_SQL } = require('./private/js/fornecedores-schema');
 const { CREATE_TABLE_PRODUTOS_SQL } = require('./private/js/produtos-schema');
@@ -49,7 +56,7 @@ const videoChatRoutes = require('./routes/video-chat');
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
-const sessionSecret = process.env.SESSION_SECRET || randomBytes(32).toString('hex');
+const sessionSecret = carregarSessionSecret(path.join(__dirname, 'data', 'session-secret'));
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   throw new Error(`PORT inválida: ${process.env.PORT}`);
@@ -144,38 +151,6 @@ app.use(express.json({ limit: '25mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/imagens', express.static(path.join(__dirname, 'public', 'images')));
 
-// Configuração de Sessão
-app.use(session({
-  secret: sessionSecret,
-  resave: false,
-  saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 * 8 }
-}));
-
-// Disponibiliza o usuário logado para todas as views e partials automaticamente
-app.use((req, res, next) => {
-  res.locals.usuarioLogado = req.session.usuario || null;
-  next();
-});
-
-// Registro de todas as rotas da aplicação
-registerMarkdownEditorRoutes(app, { exigirAutenticacao, projectDir: __dirname });
-registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao });
-
-app.use('/', indexRoutes);
-app.use('/usuarios', usuariosRoutes);
-app.use('/', clientesRoutes);
-app.use('/fornecedores', fornecedoresRoutes);
-app.use('/', produtosRoutes);
-app.use('/', orcamentosRoutes);
-app.use('/os', ordensServicoRoutes);
-app.use('/conversor-webm-mp4', conversorWebmMp4Routes);
-app.use('/apresentador', apresentadorRoutes);
-app.use('/pdv', pdvRoutes);
-app.use('/jsonreader5', jsonreader5Routes);
-app.use('/remover-fundo', removerFundoRoutes);
-app.use('/video-chat', videoChatRoutes);
-
 // Migração e inicialização do banco MySQL
 async function migrarSenhasUsuarios(conn) {
   let [colunas] = await conn.query('SHOW COLUMNS FROM usuarios');
@@ -264,16 +239,68 @@ async function inicializarBanco() {
   }
 }
 
-inicializarBanco()
-  .then(() => {
-    app.listen(PORT, HOST, () => {
-      logger.info(`FullTime Technology rodando em: http://${HOST}:${PORT}`);
-      logger.info(`Banco MySQL "${DB_NAME}" conectado e pronto!`);
-    });
-  })
-  .catch((err) => {
-    logger.fatal({ err }, 'Falha crítica ao iniciar o banco MySQL. Verifique se o MySQL Server Portatil está aberto.');
+async function iniciarServidor() {
+  await inicializarBanco();
+
+  const sessionMaxAge = Number(process.env.SESSION_MAX_AGE_MS) || (1000 * 60 * 60 * 8);
+
+  const sessionStore = new MySQLStore({
+    ...dbConfig,
+    database: DB_NAME,
+    expiration: sessionMaxAge,
+    connectionLimit: 5,
+    schema: { tableName: 'express_sessions' }
   });
+  await sessionStore.onReady();
+
+  app.use(session({
+    name: process.env.SESSION_NAME || 'fulltime.sid',
+    secret: process.env.SESSION_SECRET || sessionSecret,
+    store: sessionStore,
+    resave: process.env.SESSION_RESAVE === 'true',
+    saveUninitialized: process.env.SESSION_SAVE_UNINITIALIZED === 'true',
+    cookie: {
+      maxAge: sessionMaxAge,
+      httpOnly: process.env.COOKIE_HTTP_ONLY !== 'false',
+      sameSite: process.env.COOKIE_SAME_SITE || 'lax',
+      secure: (process.env.COOKIE_SECURE || process.env.SESSION_COOKIE_SECURE) === 'true'
+    }
+  }));
+
+app.use((req, res, next) => {
+    res.locals.usuarioLogado = req.session.usuario || null;
+    next();
+  });
+
+  registerMarkdownEditorRoutes(app, { exigirAutenticacao, projectDir: __dirname });
+  registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao });
+
+  app.use('/', indexRoutes);
+  app.use('/usuarios', usuariosRoutes);
+  app.use('/', clientesRoutes);
+  app.use('/fornecedores', fornecedoresRoutes);
+  app.use('/', produtosRoutes);
+  app.use('/', orcamentosRoutes);
+  app.use('/os', ordensServicoRoutes);
+  app.use('/conversor-webm-mp4', conversorWebmMp4Routes);
+  app.use('/apresentador', apresentadorRoutes);
+  app.use('/pdv', pdvRoutes);
+  app.use('/jsonreader5', jsonreader5Routes);
+  app.use('/remover-fundo', removerFundoRoutes);
+  app.use('/video-chat', videoChatRoutes);
+
+  app.listen(PORT, HOST, () => {
+    logger.info(`FullTime Technology rodando em: http://${HOST}:${PORT}`);
+    logger.info(`Banco MySQL "${DB_NAME}" conectado e pronto!`);
+  });
+}
+
+iniciarServidor().catch((err) => {
+  logger.fatal({ err }, 'Falha crítica ao iniciar o servidor ou o banco MySQL.');
+  process.exitCode = 1;
+});
+
+
 
 
 

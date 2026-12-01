@@ -1,4 +1,4 @@
-<!-- =========================================================
+﻿<!-- =========================================================
   ARQUIVO: views/news/constantinoNews.ejs
 
   JORNAL DO VEREADOR GABRIEL CONSTANTINO
@@ -32,40 +32,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>edicao-<%= dataArquivo %></title>
-
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com/css2?family=DM+Sans:wght@400;500&family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-
-  <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
-  <script src="/js/color-modes.js"></script>
-
-  <script>
-    if (!document.documentElement.hasAttribute('data-bs-theme')) {
-      console.warn('/js/color-modes.js local não carregou. O tema será definido pelo script embutido.');
-    }
-  </script>
-
-  <!-- Controle de tema nativo imediato para evitar flash visual -->
-  <script>
-      (() => {
-          const getStoredTheme = () => localStorage.getItem('theme');
-          const getSystemTheme = () => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          const resolveTheme = (tema) => tema === 'auto' ? getSystemTheme() : tema;
-          document.documentElement.setAttribute('data-bs-theme', resolveTheme(getStoredTheme() || 'auto'));
-      })();
-  </script>
-
-  <!-- Modo preview/PDF: liga cedo para não piscar o layout normal -->
-  <script>
-    if (/[?&]preview=1(&|$)/.test(window.location.search)) document.documentElement.classList.add('modo-preview');
-  </script>
-
-  <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
-  <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: `edicao-${dataArquivo}` }) %>
 
   <script>
     window.addEventListener('load', function () {
@@ -485,7 +452,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
         %>
           <div class="col-12 col-md-4 <%= coluna < 3 ? 'col-rule' : '' %>" id="col-<%= coluna %>">
             <% materiasColuna.forEach((materia, indice) => { %>
-              <%- include('../partials/newsArticle', {
+              <%- include('partials/newsArticle', {
                 materia,
                 primeiro: indice === 0,
                 ultimo: indice === materiasColuna.length - 1
@@ -509,21 +476,13 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
 
   </div><!-- /main-wrapper -->
 
-  <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
-  <script src="/js/bootstrap.bundle.min.js"></script>
-
-  <script>
-      if (typeof bootstrap === 'undefined') {
-          console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-          const scriptCdn = document.createElement('script');
-          scriptCdn.src = 'https://jsdelivr.net';
-          scriptCdn.integrity = 'sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz';
-          scriptCdn.crossOrigin = 'anonymous';
-          document.body.appendChild(scriptCdn);
-      }
-  </script>
+  <%- include('../partials/scripts') %>
 
   <script src="/js/constantinoNews.js"></script>
 
 </body>
 </html>
+
+
+
+

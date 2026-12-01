@@ -20,25 +20,7 @@
 <!doctype html>
 <html lang="pt-br" data-bs-theme="auto">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Conversor WebM para MP4</title>
-
-    <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
-    <script src="/js/color-modes.js"></script>
-
-    <!-- Controle de tema nativo imediato para evitar flash visual -->
-    <script>
-        (() => {
-            const getStoredTheme = () => localStorage.getItem('theme');
-            const getSystemTheme = () => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            const resolveTheme = (tema) => tema === 'auto' ? getSystemTheme() : tema;
-            document.documentElement.setAttribute('data-bs-theme', resolveTheme(getStoredTheme() || 'auto'));
-        })();
-    </script>
-
-    <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
-    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: 'Conversor WebM para MP4' }) %>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
@@ -96,7 +78,7 @@
   </head>
   <body class="d-flex flex-column min-vh-100">
 
-    <div id="nav-sistema-placeholder"><%- include('../partials/nav-sistema') %></div>
+    <%- include('../partials/nav-sistema') %>
     <br><br><br>
 
     <main class="container py-4 mb-5 flex-grow-1" style="max-width: 760px;">
@@ -170,22 +152,15 @@
     </main>
 
     <!-- RODAPÉ FIXO (FOOTER) -->
-    <div id="footer-placeholder"><%- include('../partials/footer') %></div>
+    <%- include('../partials/footer') %>
 
-    <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
-    <script src="/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-        if (typeof bootstrap === 'undefined') {
-            alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-            console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-            document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
-        }
-    </script>
+    <%- include('../partials/scripts') %>
 
     <!-- SCRIPT EXTERNO DO CONVERSOR WEBM PARA MP4 -->
     <script src="/js/conversor-webm-mp4/conversorWebm-MP4.js"></script>
 
   </body>
 </html>
+
+
 

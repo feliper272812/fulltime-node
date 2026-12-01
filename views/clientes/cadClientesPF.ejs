@@ -1,11 +1,7 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= cliente.id ? 'Editar Cliente PF' : 'Cadastro de Clientes PF' %></title>
-    <script src="/js/color-modes.js"></script>
-    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: cliente.id ? 'Editar Cliente PF' : 'Cadastro de Clientes PF' }) %>
     <style>
         body { min-height: 100%; padding: 72px 0 56px; background: #f5f7fb; }
         [data-bs-theme="dark"] body { background: #121414; }
@@ -130,7 +126,9 @@
     </main>
 
     <%- include('../partials/footer') %>
-    <script src="/js/bootstrap.bundle.min.js"></script>
+    <%- include('../partials/scripts') %>
     <script src="/js/cadClientesPF.js"></script>
 </body>
 </html>
+
+

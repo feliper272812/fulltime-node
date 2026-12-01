@@ -1,4 +1,4 @@
-<!-- /////////////////////////////////////////////////////////////
+﻿<!-- /////////////////////////////////////////////////////////////
 
   ARQUIVO: views/index.ejs
   TELA INICIAL DE SISTEMA COM LOGIN AUTÊNTICO POR BANCO MYSQL
@@ -20,31 +20,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FullTime Technology</title>
-
-    <!-- ///////////////////////////////////////////////////////// -->
-    <!--         SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3             -->
-    <!-- ///////////////////////////////////////////////////////// -->
-
-    <script src="/js/color-modes.js"></script>
-    
-    <!-- ///////////////////////////////////////////////////////// -->
-    <!-- Controle de tema nativo imediato para evitar flash visual -->
-    <!-- ///////////////////////////////////////////////////////// -->
-
-    <script>
-        (() => {
-            const getStoredTheme = () => localStorage.getItem('theme');
-            const getSystemTheme = () => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            const resolveTheme = (tema) => tema === 'auto' ? getSystemTheme() : tema;
-            document.documentElement.setAttribute('data-bs-theme', resolveTheme(getStoredTheme() || 'auto'));
-        })();
-    </script>
-
-    <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
-    <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: 'FullTime Technology' }) %>
 
     <script>
 
@@ -285,19 +261,7 @@
     <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
     <!-- /////////////////////////////////////////// -->
 
-    <script src="/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-        if (typeof bootstrap === 'undefined') {
-            alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-            console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-            const cdnScript = document.createElement('script');
-            cdnScript.src = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js';
-            cdnScript.integrity = 'sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz';
-            cdnScript.crossOrigin = 'anonymous';
-            document.body.appendChild(cdnScript);
-        }
-    </script>
+    <%- include('../partials/scripts') %>
 
     <script>
         // Importa o arquivo JSON selecionado diretamente para o MySQL via API
@@ -608,3 +572,6 @@
 
 </body>
 </html>
+
+
+

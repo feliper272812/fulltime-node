@@ -1,17 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Usuários</title>
-    <script>
-        (() => {
-            const tema = localStorage.getItem('theme') || 'auto';
-            const escuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.setAttribute('data-bs-theme', tema === 'auto' ? (escuro ? 'dark' : 'light') : tema);
-        })();
-    </script>
-    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: 'Usuários' }) %>
     <style>
         body { min-height: 100%; padding: 72px 0 56px; background: #f5f7fb; }
         [data-bs-theme="dark"] body { background: #121414; }
@@ -69,6 +59,8 @@
         </div>
     </main>
     <%- include('../partials/footer') %>
-    <script src="/js/bootstrap.bundle.min.js"></script>
+    <%- include('../partials/scripts') %>
 </body>
 </html>
+
+

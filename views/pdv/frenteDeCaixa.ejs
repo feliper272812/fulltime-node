@@ -19,47 +19,7 @@ Autor: Felipe Rodrigues - FullTime Technology
 <!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PDV - Frente de Caixa</title>
-
-  <!-- JAVASCRIPT DO PDV -->
-  <script src="/js/pdv/pdv.js"></script>
-
-  <!-- SCRIPT OFICIAL DE TEMAS BOOTSTRAP 5.3 -->
-  <script src="/js/color-modes.js"></script>
-
-  <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
-  <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet">
-
-  <script>
-      document.addEventListener("DOMContentLoaded", function () {
-          let cssCarregado = false;
-          for (let i = 0; i < document.styleSheets.length; i++) {
-              try {
-                  let sheet = document.styleSheets[i];
-                  if (sheet.href && sheet.href.indexOf("bootstrap.min.css") !== -1) {
-                      if (sheet.cssRules && sheet.cssRules.length > 0) {
-                          cssCarregado = true;
-                          break;
-                      }
-                  }
-              } catch (e) {}
-          }
-
-          if (!cssCarregado) {
-              alert('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-              console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-
-              let cdn = document.createElement("link");
-              cdn.rel = "stylesheet";
-              cdn.href = "https://jsdelivr.net";
-              cdn.integrity = "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH";
-              cdn.crossOrigin = "anonymous";
-              document.head.appendChild(cdn);
-          }
-      });
-  </script>
+    <%- include('../partials/head', { pageTitle: 'PDV - Frente de Caixa' }) %>
 
   <style>
     html, body {
@@ -280,22 +240,18 @@ Autor: Felipe Rodrigues - FullTime Technology
   <!-- RODAPÉ FIXO (FOOTER) -->
   <%- include('../partials/footer') %>
 
-  <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
-  <script src="/js/bootstrap.bundle.min.js"></script>
-
-  <script>
-      if (typeof bootstrap === 'undefined') {
-          alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-          console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-          document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
-      }
-  </script>
+  <%- include('../partials/scripts') %>
 
   <!-- Biblioteca de leitura de código de barras via câmera -->
   <script src="/js/html5-qrcode.min.js"></script>
+  <script src="/js/pdv/pdv.js"></script>
   <script src="/js/pdv/scanner.js"></script>
   <script src="/js/pdv/frenteDeCaixa.js"></script>
 
 </body>
 </html>
+
+
+
+
 

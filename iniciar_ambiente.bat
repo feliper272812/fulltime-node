@@ -2,13 +2,17 @@
 setlocal
 title Ambiente Portatil - Node.js, MySQL, Express, EJS e Nginx
 
-rem Uso: iniciar_ambiente.bat        -> modo normal (node server.js)
-rem      iniciar_ambiente.bat dev    -> modo dev (npm run dev / nodemon)
+rem Uso: iniciar_ambiente.bat        -> modo normal (usa .env existente)
+rem      iniciar_ambiente.bat dev    -> modo dev (usa .env existente + nodemon)
+rem      iniciar_ambiente.bat novo   -> nova instalacao (regenera .env limpo)
 set "DEV_MODE="
+set "NEW_INSTALL="
 if /I "%~1"=="dev" (
     set "DEV_MODE=1"
+) else if /I "%~1"=="novo" (
+    set "NEW_INSTALL=1"
 ) else if not "%~1"=="" (
-    echo [ERRO] Parametro invalido: "%~1". Use sem parametro ou "dev".
+    echo [ERRO] Parametro invalido: "%~1". Use sem parametro, "dev" ou "novo".
     goto :startup_failed
 )
 
@@ -26,6 +30,7 @@ set "MYSQL_DIR=%DEV_DIR%\mysql"
 set "NGINX_DIR=%DEV_DIR%\nginx"
 set "NGINX_EXE=%NGINX_DIR%\nginx.exe"
 set "MYSQLADMIN=%MYSQL_DIR%\bin\mysqladmin.exe"
+set "ENV_FILE=%PROJECT_DIR%\.env"
 
 if not exist "%NODE_DIR%\node.exe" (
     echo [ERRO] Node.js nao encontrado em "%NODE_DIR%".
@@ -50,6 +55,9 @@ echo %CIANO%========================================================%RESET%
 
 if defined DEV_MODE (
     echo %MAGENTA%[INFO]%RESET% Modo DEV: instancias Node serao iniciadas com %NEGRITO%"npm run dev"%RESET% ^(nodemon^).
+)
+if defined NEW_INSTALL (
+    echo %AMARELO%[INFO]%RESET% Modo NOVO: assumindo nova instalacao e regenerando arquivo %NEGRITO%.env%RESET%...
 )
 
 if not exist "%NODE_DIR%\npm.cmd" (
@@ -78,6 +86,10 @@ if not exist "%NGINX_DIR%\conf\nginx.conf" (
 )
 
 set "PATH=%NODE_DIR%;%MYSQL_DIR%\bin;%PATH%"
+
+call :ensure_env_file
+if errorlevel 1 goto :startup_failed
+
 if not exist "%MYSQL_DIR%\data" (
     echo %CIANO%[INFO]%RESET% Inicializando o diretorio de dados do MySQL...
     "%MYSQL_DIR%\bin\mysqld.exe" --initialize-insecure --basedir="%MYSQL_DIR%" --datadir="%MYSQL_DIR%\data"
@@ -156,13 +168,6 @@ if not defined NGINX_RUNNING (
         goto :startup_failed
     )
 )
-
-if not defined SESSION_SECRET call :generate_session_secret
-if not defined SESSION_SECRET (
-    echo %VERMELHO%[ERRO]%RESET% SESSION_SECRET esta vazio.
-    goto :startup_failed
-)
-
 echo %CIANO%[INFO]%RESET% Iniciando MySQL...
 "%MYSQLADMIN%" -h 127.0.0.1 -u root ping >nul 2>&1
 if errorlevel 1 (
@@ -173,13 +178,16 @@ if errorlevel 1 (
     echo %VERMELHO%[ERRO]%RESET% MySQL nao ficou pronto. Consulte o log/janela do MySQL.
     goto :startup_failed
 )
+
 echo %CIANO%[INFO]%RESET% Iniciando quatro instancias Node...
 for %%P in (3001 3002 3003 3004) do (
     set "PORT=%%P"
     set "HOST=127.0.0.1"
     if defined DEV_MODE (
+        set "NODE_ENV=development"
         start "FullTime Node DEV %%P" /MIN /D "%PROJECT_DIR%" "%NODE_DIR%\npm.cmd" run dev
     ) else (
+        set "NODE_ENV=production"
         start "FullTime Node %%P" /MIN "%NODE_DIR%\node.exe" "%PROJECT_DIR%\server.js"
     )
     call :wait_for_http http://127.0.0.1:%%P/
@@ -214,12 +222,13 @@ echo %VERDE%[OK]%RESET% Nginx ouvindo em %NEGRITO%http://localhost:8080%RESET%
 
 set "PORT="
 set "HOST="
-set "SESSION_SECRET="
+set "NODE_ENV="
 echo.
 echo %VERDE%========================================================%RESET%
 echo %NEGRITO%%VERDE%  Sistema Pronto!%RESET%
 echo %VERDE%========================================================%RESET%
 if defined DEV_MODE echo   Modo: %MAGENTA%DEV ^(nodemon^)%RESET%
+if defined NEW_INSTALL echo   Instalacao: %AMARELO%NOVO ^(.env gerado automaticamente^)%RESET%
 echo   Acesse agora: %CIANO%%NEGRITO%http://localhost:8080%RESET%
 echo   Instancias Node: %VERDE%127.0.0.1:3001%RESET%, %VERDE%:3002%RESET%, %VERDE%:3003%RESET% e %VERDE%:3004%RESET%
 echo   Nginx: %CINZA%%NGINX_DIR%%RESET%
@@ -228,6 +237,24 @@ echo %VERDE%========================================================%RESET%
 echo.
 cd /d "%PROJECT_DIR%"
 cmd /k
+exit /b 0
+
+:ensure_env_file
+set "NEED_NEW_ENV="
+if defined NEW_INSTALL set "NEED_NEW_ENV=1"
+if not exist "%ENV_FILE%" set "NEED_NEW_ENV=1"
+
+if not defined NEED_NEW_ENV (
+    echo %VERDE%[OK]%RESET% Usando configuracao de sessao e ambiente existente ^(%CINZA%.env%RESET%^).
+    exit /b 0
+)
+
+echo %CIANO%[INFO]%RESET% Gerando arquivo %NEGRITO%.env%RESET% com nova SESSION_SECRET...
+"%NODE_DIR%\node.exe" "%PROJECT_DIR%\scripts\gerar-env.js" "%PROJECT_DIR%"
+if errorlevel 1 (
+    echo %VERMELHO%[ERRO]%RESET% Nao foi possivel gerar o arquivo .env.
+    exit /b 1
+)
 exit /b 0
 
 :check_port_free
@@ -271,18 +298,6 @@ powershell.exe -NoProfile -Command "$exe = '%NGINX_EXE%'; $p = Get-CimInstance W
 if errorlevel 1 exit /b 1
 exit /b 0
 
-:generate_session_secret
-set "SESSION_SECRET_FILE=%TEMP%\fulltime-session-secret-%RANDOM%.tmp"
-"%NODE_DIR%\node.exe" -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))" > "%SESSION_SECRET_FILE%"
-if errorlevel 1 (
-    del "%SESSION_SECRET_FILE%" >nul 2>&1
-    echo %VERMELHO%[ERRO]%RESET% Nao foi possivel gerar o segredo das sessoes.
-    exit /b 1
-)
-set /p "SESSION_SECRET="<"%SESSION_SECRET_FILE%"
-del "%SESSION_SECRET_FILE%" >nul 2>&1
-exit /b 0
-
 :wait_for_mysql
 for /l %%I in (1,1,90) do (
     "%MYSQLADMIN%" -h 127.0.0.1 -u root ping >nul 2>&1
@@ -304,3 +319,4 @@ echo.
 echo %VERMELHO%[ERRO]%RESET% Inicializacao interrompida. Verifique os caminhos e logs indicados acima.
 pause
 exit /b 1
+

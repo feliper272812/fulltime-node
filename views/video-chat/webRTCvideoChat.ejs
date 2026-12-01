@@ -14,24 +14,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VideoChat P2P - FullTime Technology</title>
-
-  <script>
-    const carregarFallbackTema = () => {
-      alert('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
-      console.warn('color-modes.js local não carregou. Usando CDN oficial do Bootstrap 5.3 como reserva.');
-
-      const cdnScript = document.createElement('script');
-      cdnScript.src = 'https://getbootstrap.com';
-      document.head.appendChild(cdnScript);
-    };
-  </script>
-
-  <script src="/js/color-modes.js" onerror="carregarFallbackTema()"></script>
-
-  <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: 'VideoChat P2P - FullTime Technology' }) %>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -126,7 +109,7 @@
 <body>
 
   <header>
-    <div id="nav-sistema-placeholder"><%- include('../partials/nav-sistema') %></div>
+    <%- include('../partials/nav-sistema') %>
   </header>
 
   <main class="container-fluid px-0 pt-2 chat-container">
@@ -201,21 +184,15 @@
     </div>
   </main>
 
-  <div id="footer-placeholder"><%- include('../partials/footer') %></div>
+  <%- include('../partials/footer') %>
 
-  <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
-  <script src="/js/bootstrap.bundle.min.js"></script>
-  <script>
-    if (typeof bootstrap === 'undefined') {
-      alert('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-      console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
-      document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
-    }
-  </script>
+  <%- include('../partials/scripts') %>
 
   <!-- SCRIPT EXTERNO DO VIDEOCHAT P2P -->
   <script src="/js/video-chat/webRTCvideoChat.js"></script>
 
 </body>
 </html>
+
+
 

@@ -1,11 +1,7 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sistema | FullTime Technology</title>
-    <script src="/js/color-modes.js"></script>
-    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../partials/head', { pageTitle: 'Sistema | FullTime Technology' }) %>
     <style>
         html, body { min-height: 100%; }
         body { min-height: 100vh; padding: 56px 0 42px; overflow-x: hidden; background: #f5f7fb; }
@@ -34,6 +30,9 @@
         </section>
     </main>
     <%- include('../partials/footer') %>
-    <script src="/js/bootstrap.bundle.min.js"></script>
+    <%- include('../partials/scripts') %>
 </body>
 </html>
+
+
+

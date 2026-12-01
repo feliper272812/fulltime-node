@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     const fileSelect = document.getElementById('markdown-file');
     const editor = document.getElementById('markdown-content');
     const preview = document.getElementById('markdown-preview');
@@ -294,6 +294,27 @@
         }
     }
 
+    async function loadFile(fileName) {
+        if (!fileName) return;
+        setSaveStatus('Carregando arquivo...');
+        const response = await fetch(`/markdown-editor/api/files/${encodeURIComponent(fileName)}`);
+        const result = await response.json();
+        if (!response.ok || !result.sucesso) {
+            throw new Error(result.mensagem || 'Não foi possível carregar o arquivo.');
+        }
+        currentFile = result.fileName || fileName;
+        savedContent = result.content;
+        editor.value = result.content;
+        resetEditorPosition();
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('file', currentFile);
+        window.history.replaceState({}, '', url.toString());
+
+        setSaveStatus('');
+        queuePreview();
+    }
+
     async function saveFile() {
         if (!currentFile || saveButton.disabled) return;
         const fileName = currentFile;
@@ -434,3 +455,4 @@
     resetEditorPosition();
     queuePreview();
 })();
+
