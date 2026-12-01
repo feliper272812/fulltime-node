@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
   ARQUIVO: server.js
   Servidor Web em Javascript (Modularizado)
   Autor: Felipe Rodrigues - FullTime Technology
@@ -39,6 +39,12 @@ const fornecedoresRoutes = require('./routes/fornecedores');
 const produtosRoutes = require('./routes/produtos');
 const orcamentosRoutes = require('./routes/orcamentos');
 const ordensServicoRoutes = require('./routes/ordens-servico');
+const conversorWebmMp4Routes = require('./routes/conversor-webm-mp4');
+const apresentadorRoutes = require('./routes/apresentador');
+const pdvRoutes = require('./routes/pdv');
+const jsonreader5Routes = require('./routes/jsonreader5');
+const removerFundoRoutes = require('./routes/remover-fundo');
+const videoChatRoutes = require('./routes/video-chat');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -163,6 +169,12 @@ app.use('/fornecedores', fornecedoresRoutes);
 app.use('/', produtosRoutes);
 app.use('/', orcamentosRoutes);
 app.use('/os', ordensServicoRoutes);
+app.use('/conversor-webm-mp4', conversorWebmMp4Routes);
+app.use('/apresentador', apresentadorRoutes);
+app.use('/pdv', pdvRoutes);
+app.use('/jsonreader5', jsonreader5Routes);
+app.use('/remover-fundo', removerFundoRoutes);
+app.use('/video-chat', videoChatRoutes);
 
 // Migração e inicialização do banco MySQL
 async function migrarSenhasUsuarios(conn) {
@@ -262,3 +274,9 @@ inicializarBanco()
   .catch((err) => {
     logger.fatal({ err }, 'Falha crítica ao iniciar o banco MySQL. Verifique se o MySQL Server Portatil está aberto.');
   });
+
+
+
+
+
+

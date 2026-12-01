@@ -1,4 +1,4 @@
-# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
+﻿# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
 
 Sistema web completo e portável projetado para execução direta em pendrive ou drive local sem necessidade de privilégios de administrador, utilizando proxy reverso e balanceamento de carga com **NGINX**, múltiplas instâncias **Node.js/Express (EJS)** em arquitetura modular e persistência em **MySQL**.
 
@@ -79,7 +79,7 @@ flowchart TD
 │
 ├── fulltime-node/                 # Aplicação Web Principal (Arquitetura Modular)
 │   ├── routes/                    # Controladores e rotas Express por domínio
-│   │   ├── index.js               # Autenticação, página inicial, PDV e ferramentas
+│   │   ├── index.js               # Autenticação e páginas institucionais/iniciais
 │   │   ├── usuarios.js            # CRUD de usuários e upload/webcam de perfil
 │   │   ├── clientes.js            # CRUD e CSV de Clientes PF e PJ
 │   │   ├── fornecedores.js        # CRUD e CSV de Fornecedores
@@ -87,7 +87,13 @@ flowchart TD
 │   │   ├── orcamentos.js          # CRUD, API, CSV e JSON de Orçamentos
 │   │   ├── ordens-servico.js      # CRUD e CSV de Ordens de Serviço
 │   │   ├── news.js                # Edições e matérias (Constantino News)
-│   │   └── markdown-editor.js     # Editor integrado de documentação Markdown
+│   │   ├── markdown-editor.js     # Editor integrado de documentação Markdown
+│   │   ├── apresentador.js        # Transmissão P2P e gravação (Apresentador)
+│   │   ├── conversor-webm-mp4.js  # Conversor nativo de vídeo WebM para MP4
+│   │   ├── pdv.js                 # Frente de Caixa (PDV) e leitor de código de barras
+│   │   ├── jsonreader5.js         # Editor JSON Hierárquico
+│   │   ├── remover-fundo.js       # Processador de imagem com IA (Fundo Transparente)
+│   │   └── video-chat.js          # Chamada de vídeo P2P e sala em grupo (WebRTC)
 │   │
 │   ├── private/
 │   │   └── js/                    # Lógica de servidor, validações, schemas SQL e helpers
@@ -97,12 +103,18 @@ flowchart TD
 │   │
 │   ├── public/                    # Arquivos estáticos servidos pelo Express
 │   │   ├── css/                   # Bootstrap 5.3 e estilos locais
-│   │   ├── js/                    # Scripts de frontend separados por tela e bibliotecas locais
+│   │   ├── js/                    # Scripts de frontend organizados por módulo e bibliotecas
+│   │   │   ├── apresentador/      # Scripts do módulo Apresentador
+│   │   │   ├── conversor-webm-mp4/# Scripts do conversor WebM para MP4
+│   │   │   ├── pdv/               # Scripts da Frente de Caixa e scanner
+│   │   │   ├── jsonreader5/       # Scripts do Editor JSON Hierárquico
+│   │   │   ├── remover-fundo/     # Motor de IA para remoção de fundo
+│   │   │   └── video-chat/        # Scripts de sinalização e WebRTC Multi-Peer
 │   │   └── images/                # Logotipos, ícones e imagens de produtos/matérias
 │   │
 │   ├── views/                     # Templates dinâmicos EJS organizados por módulo
 │   │   ├── partials/              # Componentes reutilizáveis (navbar, footer, etc.)
-│   │   ├── index/                 # Páginas iniciais, retaguarda, PDV e ferramentas
+│   │   ├── index/                 # Páginas iniciais e retaguarda do sistema
 │   │   ├── usuarios/              # Listagem e formulário de usuários
 │   │   ├── clientes/              # Listagem e formulários de Clientes PF e PJ
 │   │   ├── fornecedores/          # Listagem e formulário de fornecedores
@@ -110,7 +122,13 @@ flowchart TD
 │   │   ├── orcamentos/            # Listagem e formulário de orçamentos
 │   │   ├── ordens-servico/        # Listagem e formulário de ordens de serviço
 │   │   ├── news/                  # Edições, matérias, grade e preview PDF do jornal
-│   │   └── markdown-editor/       # Interface do editor Markdown
+│   │   ├── markdown-editor/       # Interface do editor Markdown
+│   │   ├── apresentador/          # Interface do módulo Apresentador
+│   │   ├── conversor-webm-mp4/    # Interface do conversor WebM para MP4
+│   │   ├── pdv/                   # Interface da Frente de Caixa (PDV)
+│   │   ├── jsonreader5/           # Interface do Editor JSON Hierárquico
+│   │   ├── remover-fundo/         # Interface do removedor de fundo com IA
+│   │   └── video-chat/            # Interface do VideoChat P2P e sala em grupo
 │   │
 │   ├── data/                      # Arquivos JSON legados e backups de migração
 │   ├── scripts/                   # Scripts CLI de importação/migração JSON → MySQL
@@ -151,3 +169,4 @@ flowchart TD
 2. Acesse no navegador: **`http://localhost:8080`**
 3. Para validar os testes automatizados: execute **`npm test`** dentro de `/dev/fulltime-node`.
 4. Ao finalizar o trabalho, execute **`parar_ambiente.bat`** para encerrar os processos com segurança.
+

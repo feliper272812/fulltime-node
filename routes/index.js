@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    ARQUIVO: routes/index.js
    Rotas principais, autenticação e telas gerais do sistema
    Autor: Felipe Rodrigues - FullTime Technology
@@ -177,12 +177,6 @@ router.get('/canoas', exigirAutenticacao, (req, res) => res.render('index/index-
 router.get('/sesc', exigirAutenticacao, (req, res) => res.render('index/index-sesc'));
 router.get('/constantino', exigirAutenticacao, (req, res) => res.render('index/index-constantino'));
 router.get('/pt', exigirAutenticacao, (req, res) => res.render('index/index-pt'));
-router.get('/jsonreader5', exigirAutenticacao, (req, res) => res.render('index/jsonreader5'));
-router.get('/remover-fundo', exigirAutenticacao, (req, res) => res.render('index/remover-fundo'));
-router.get('/video-chat', exigirAutenticacao, (req, res) => res.render('index/webRTCvideoChat'));
-router.get('/apresentador', exigirAutenticacao, (req, res) => res.render('index/apresentador'));
-router.get('/conversor-webm-mp4', exigirAutenticacao, (req, res) => res.render('index/conversorWebm-MP4'));
-router.get('/pdv', exigirAutenticacao, (req, res) => res.render('index/frenteDeCaixa'));
 
 router.get('/sistema', exigirAutenticacao, (req, res) => {
   res.redirect('/index-sistema');
