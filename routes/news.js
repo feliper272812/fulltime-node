@@ -1,3 +1,4 @@
+﻿const { exigirPerfil } = require('../private/js/shared');
 const {
   dataHoraParaMySQL,
   formatarDataBR,
@@ -325,7 +326,7 @@ function registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao 
     );
   });
 
-  app.post('/edicoes', exigirAutenticacao, async (req, res) => {
+  app.post('/edicoes', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
     let dados;
     try {
       dados = normalizarEdicao({ ...req.body, status: 'Editando' });
@@ -398,7 +399,7 @@ function registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao 
     }
   });
 
-  app.post('/edicoes/:id', exigirAutenticacao, async (req, res) => {
+  app.post('/edicoes/:id', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
     const id = idValido(req.params.id);
     if (!id) return res.status(400).send('ID de edição inválido.');
     let conn;
@@ -454,7 +455,7 @@ function registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao 
     }
   });
 
-  app.post('/edicoes/:id/status', exigirAutenticacao, async (req, res) => {
+  app.post('/edicoes/:id/status', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
     const id = idValido(req.params.id);
     const status = req.body.status;
     if (!id || !STATUS_EDICOES.includes(status))
@@ -503,7 +504,7 @@ function registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao 
     }
   });
 
-  app.post('/edicoes/:id/excluir', exigirAutenticacao, async (req, res) => {
+  app.post('/edicoes/:id/excluir', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
     const id = idValido(req.params.id);
     if (!id) return res.status(400).send('ID de edição inválido.');
     let conn;
@@ -603,7 +604,7 @@ function registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao 
     }
   });
 
-  app.post('/edicoes/:id/materias', exigirAutenticacao, async (req, res) => {
+  app.post('/edicoes/:id/materias', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
     const edicaoId = idValido(req.params.id);
     if (!edicaoId) return res.status(400).send('ID de edição inválido.');
     let conn;
@@ -700,7 +701,7 @@ function registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao 
     }
   });
 
-  app.post('/edicoes/:id/materias/:materiaId/excluir', exigirAutenticacao, async (req, res) => {
+  app.post('/edicoes/:id/materias/:materiaId/excluir', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
     const edicaoId = idValido(req.params.id);
     const materiaId = idValido(req.params.materiaId);
     if (!edicaoId || !materiaId) return res.status(400).send('ID de edição ou matéria inválido.');
@@ -732,3 +733,4 @@ function registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao 
 }
 
 module.exports = { registerNewsRoutes };
+

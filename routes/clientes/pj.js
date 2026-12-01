@@ -16,6 +16,7 @@ const {
 } = require('../../private/js/clientes-pj-utils');
 const {
   exigirAutenticacao,
+  exigirPerfil,
   obterConexao,
   idValido,
   escaparCampoCSV
@@ -116,7 +117,8 @@ function renderizarFormularioClientePJ(res, cliente, mensagem, status = 200) {
     estados: ESTADOS_BR
   });
 }
-router.get('/clientes-pj', exigirAutenticacao, async (req, res) => {
+router.get('/clientes-pj', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -132,7 +134,8 @@ router.get('/clientes-pj', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/clientes-pj/exportar.csv', exigirAutenticacao, async (req, res) => {
+router.get('/clientes-pj/exportar.csv', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -165,7 +168,8 @@ router.get('/clientes-pj/exportar.csv', exigirAutenticacao, async (req, res) => 
   }
 });
 
-router.get('/clientes-pj/novo', exigirAutenticacao, (req, res) => {
+router.get('/clientes-pj/novo', exigirAutenticacao,
+  exigirPerfil, (req, res) => {
   renderizarFormularioClientePJ(res, {
     id: null, razaoSocial: '', cnpj: '', cnpjValido: true, nomeFantasia: '',
     ie: '', dataAbertura: '', porte: '', regimeTributario: '',
@@ -175,7 +179,8 @@ router.get('/clientes-pj/novo', exigirAutenticacao, (req, res) => {
   }, '');
 });
 
-router.get('/clientes-pj/:id/editar', exigirAutenticacao, async (req, res) => {
+router.get('/clientes-pj/:id/editar', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 
@@ -197,7 +202,8 @@ router.get('/clientes-pj/:id/editar', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/clientes-pj', exigirAutenticacao, async (req, res) => {
+router.post('/clientes-pj', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let cliente;
   try {
     cliente = normalizarClientePJ(req.body);
@@ -221,7 +227,8 @@ router.post('/clientes-pj', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/clientes-pj/:id', exigirAutenticacao, async (req, res) => {
+router.post('/clientes-pj/:id', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 
@@ -272,7 +279,8 @@ router.post('/clientes-pj/:id', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/clientes-pj/:id/excluir', exigirAutenticacao, async (req, res) => {
+router.post('/clientes-pj/:id/excluir', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 
@@ -292,4 +300,5 @@ router.post('/clientes-pj/:id/excluir', exigirAutenticacao, async (req, res) => 
 
 
 module.exports = router;
+
 

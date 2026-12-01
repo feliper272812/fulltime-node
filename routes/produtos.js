@@ -17,7 +17,8 @@ const {
 const {
   dbConfig,
   DB_NAME,
-  exigirAutenticacao, obterConexao,
+  exigirAutenticacao,
+  exigirPerfil, obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
@@ -117,7 +118,8 @@ function renderizarFormularioProduto(res, produto, mensagem, status = 200, total
     totalProdutos
   });
 }
-router.get('/produtos', exigirAutenticacao, async (req, res) => {
+router.get('/produtos', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -138,7 +140,8 @@ router.get('/produtos', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/produtos/exportar.csv', exigirAutenticacao, async (req, res) => {
+router.get('/produtos/exportar.csv', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -168,7 +171,8 @@ router.get('/produtos/exportar.csv', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/produtos/novo', exigirAutenticacao, async (req, res) => {
+router.get('/produtos/novo', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -183,7 +187,8 @@ router.get('/produtos/novo', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/produtos/:id/editar', exigirAutenticacao, async (req, res) => {
+router.get('/produtos/:id/editar', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de produto inválido.');
 
@@ -203,7 +208,8 @@ router.get('/produtos/:id/editar', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/produtos', exigirAutenticacao, async (req, res) => {
+router.post('/produtos', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let produto;
   try {
     produto = normalizarProduto(req.body);
@@ -243,7 +249,8 @@ router.post('/produtos', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/produtos/:id', exigirAutenticacao, async (req, res) => {
+router.post('/produtos/:id', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de produto inválido.');
 
@@ -288,7 +295,8 @@ router.post('/produtos/:id', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/produtos/:id/excluir', exigirAutenticacao, async (req, res) => {
+router.post('/produtos/:id/excluir', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de produto inválido.');
 
@@ -306,7 +314,8 @@ router.post('/produtos/:id/excluir', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/api/produtos', exigirAutenticacao, async (req, res) => {
+router.get('/api/produtos', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -322,4 +331,5 @@ router.get('/api/produtos', exigirAutenticacao, async (req, res) => {
 });
 
 module.exports = router;
+
 

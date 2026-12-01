@@ -17,7 +17,8 @@ const {
 const {
   dbConfig,
   DB_NAME,
-  exigirAutenticacao, obterConexao,
+  exigirAutenticacao,
+  exigirPerfil, obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
@@ -107,7 +108,8 @@ function valoresOrdemServico(ordem) {
     ordem.pecas, ordem.desconto, ordem.valorTotal, ordem.observacoes || null
   ];
 }
-router.get('/', exigirAutenticacao, async (req, res) => {
+router.get('/', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -128,7 +130,8 @@ router.get('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
+router.get('/exportar.csv', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -159,7 +162,8 @@ router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/novo', exigirAutenticacao, async (req, res) => {
+router.get('/novo', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -172,7 +176,8 @@ router.get('/novo', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
+router.get('/:id/editar', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -190,7 +195,8 @@ router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/', exigirAutenticacao, async (req, res) => {
+router.post('/', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let ordem;
   try {
     ordem = normalizarOrdemServico(req.body);
@@ -220,7 +226,8 @@ router.post('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id', exigirAutenticacao, async (req, res) => {
+router.post('/:id', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -258,7 +265,8 @@ router.post('/:id', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
+router.post('/:id/excluir', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -277,4 +285,5 @@ router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
 });
 
 module.exports = router;
+
 

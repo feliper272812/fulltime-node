@@ -18,7 +18,8 @@ const {
 const {
   dbConfig,
   DB_NAME,
-  exigirAutenticacao, obterConexao,
+  exigirAutenticacao,
+  exigirPerfil, obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../private/js/shared');
@@ -121,7 +122,8 @@ function renderizarFormularioFornecedor(res, fornecedor, mensagem, status = 200)
     estados: ESTADOS_BR
   });
 }
-router.get('/', exigirAutenticacao, async (req, res) => {
+router.get('/', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -142,7 +144,8 @@ router.get('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
+router.get('/exportar.csv', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -176,7 +179,8 @@ router.get('/exportar.csv', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.get('/novo', exigirAutenticacao, (req, res) => {
+router.get('/novo', exigirAutenticacao,
+  exigirPerfil, (req, res) => {
   renderizarFormularioFornecedor(res, {
     id: null, razaoSocial: '', cnpj: '', cnpjValido: true, nomeFantasia: '',
     ie: '', dataAbertura: '', porte: '', regimeTributario: '',
@@ -186,7 +190,8 @@ router.get('/novo', exigirAutenticacao, (req, res) => {
   }, '');
 });
 
-router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
+router.get('/:id/editar', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -208,7 +213,8 @@ router.get('/:id/editar', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/', exigirAutenticacao, async (req, res) => {
+router.post('/', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   let fornecedor;
   try {
     fornecedor = normalizarFornecedor(req.body);
@@ -232,7 +238,8 @@ router.post('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id', exigirAutenticacao, async (req, res) => {
+router.post('/:id', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -282,7 +289,8 @@ router.post('/:id', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
+router.post('/:id/excluir', exigirAutenticacao,
+  exigirPerfil, async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -301,4 +309,5 @@ router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
 });
 
 module.exports = router;
+
 
