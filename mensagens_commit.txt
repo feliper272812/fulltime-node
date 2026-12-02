@@ -100,3 +100,5 @@ Integra dados da empresa (nome fantasia, razao social e CNPJ) em Orcamentos, Ord
 Atualiza histórico de commits em UTF-8
 
 Cria readme2.md com diagrama Mermaid ampliado do Event Loop
+
+Atualiza histórico de commits em UTF-8
