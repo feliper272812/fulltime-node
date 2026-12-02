@@ -80,3 +80,7 @@ Adiciona script de extração de commits, histórico em TXT e testes de RBAC, ro
 Adiciona atalho commits no package.json, documenta no README e define licença AGPL-3.0-or-later
 
 Conecta teste auth-roles.test.js diretamente ao middleware real exigirPerfil de shared.js
+
+Atualiza histórico de commits em UTF-8
+
+Refatora partials: limpa placeholders, extrai dropdowns de perfil/tema, centraliza logout e ajusta nav-sistema no jornal
