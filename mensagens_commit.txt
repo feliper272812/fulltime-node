@@ -1,4 +1,4 @@
-﻿commit inicial
+commit inicial
 
 Commitei novas funcionalidades
 
@@ -15,6 +15,7 @@ Inserida descrição do sistema assíncrono
 
 Coloquei a descrição do loop de eventos assíncrono e da escalabilidade do sistema pelo proxy reverso.
 Add section for architecture diagram
+
 Add architecture diagram section to README
 Alterado Readme.md
 
@@ -69,3 +70,7 @@ Manual do sistema
 Bloqueio de escrita para perfil consulta, unificacao de rotas de clientes, partials e pool MySQL
 
 Controle de acesso admin e operador
+
+Adicionado script Node.js para extrair mensagens de commit em UTF-8
+
+mensagens de commits
