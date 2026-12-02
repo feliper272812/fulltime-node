@@ -116,3 +116,7 @@ Usa process.loadEnvFile nativo no scripts/selecionar-empresa.js
 Atualiza histórico de commits em UTF-8
 
 Substitui dotenv por process.loadEnvFile nativo em scripts/selecionar-empresa.js
+
+Atualiza histórico de commits em UTF-8
+
+Remove chamada duplicada de selecionar-empresa.js no iniciar_ambiente.bat
