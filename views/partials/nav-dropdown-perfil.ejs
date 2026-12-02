@@ -20,6 +20,9 @@
           <li><hr class="dropdown-divider" /></li>
         <% } %>
         <li><a class="dropdown-item" href="/about">Sobre a FullTime</a></li>
+        <% if (usuarioLogado && usuarioLogado.perfil === 'admin') { %>
+          <li><a class="dropdown-item fw-semibold text-success" href="/empresa">🏢 Dados da Empresa</a></li>
+        <% } %>
         <li><a class="dropdown-item" href="/clientes-pf/novo">Cadastro de Clientes PF</a></li>
         <li><a class="dropdown-item" href="/clientes-pj/novo">Cadastro de Clientes PJ</a></li>
         <li><a class="dropdown-item" href="/fornecedores/novo">Cadastro de Fornecedores</a></li>

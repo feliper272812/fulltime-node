@@ -1,0 +1,205 @@
+<!-- =========================================================
+  ARQUIVO: views/empresa/configEmpresa.ejs
+  Configurações da Empresa (White-Label: MySQL + .env)
+  Autor: Felipe Rodrigues - FullTime Technology
+========================================================= -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <%- include('../partials/head', { pageTitle: 'Configurações da Empresa' }) %>
+  <style>
+    .card-custom { border-radius: 12px; }
+    .titulo-secao {
+      border-bottom: 2px solid var(--bs-success);
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      color: var(--bs-success-text-emphasis);
+    }
+  </style>
+</head>
+<body class="bg-body-tertiary text-body d-flex flex-column min-vh-100">
+
+  <%- include('../partials/nav-sistema') %>
+
+  <main class="container py-4 mb-5 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h3 class="fw-bold text-success mb-0">🏢 Configurações da Empresa</h3>
+        <p class="text-muted small mb-0">Gerencie os dados cadastrais exibidos nas impressões (Orçamentos, OS, PDV e Cupom Fiscal)</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/empresa?novo=1" class="btn btn-success btn-sm">+ Nova Empresa</a>
+        <a href="/retaguarda" class="btn btn-outline-secondary btn-sm">← Retaguarda</a>
+      </div>
+    </div>
+
+    <% if (sucesso) { %>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Sucesso:</strong> <%= sucesso %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+    <% } %>
+
+    <% if (erro) { %>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Atenção:</strong> <%= erro %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+    <% } %>
+
+    <div class="alert alert-light border border-success shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <span class="badge bg-success me-2">ATIVA NO SISTEMA &amp; .ENV</span>
+        <strong class="text-uppercase"><%= empresaAtiva.nomeFantasia %></strong>
+        <span class="text-muted small ms-2">
+          (<%= empresaAtiva.razaoSocial %> &bull; CNPJ: <%= empresaAtiva.cnpj %>)
+        </span>
+      </div>
+      <div class="text-muted small">
+        <%= empresaAtiva.cidade %>/<%= empresaAtiva.uf %> &bull; <%= empresaAtiva.telefone %>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card shadow-sm border-0 card-custom h-100">
+          <div class="card-header bg-success text-white fw-semibold">
+            <%= modoNovo ? 'Cadastrar Nova Empresa' : `Editar Empresa #${empresaEdicao.id}` %>
+          </div>
+          <div class="card-body">
+            <form id="formConfigEmpresa" method="post" action="/empresa" autocomplete="off">
+              <input type="hidden" name="id" value="<%= empresaEdicao.id || '' %>">
+
+              <h6 class="titulo-secao">Identificação Fiscal</h6>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="razaoSocial">Razão Social *</label>
+                <input type="text" id="razaoSocial" name="razaoSocial" class="form-control"
+                       maxlength="180" required value="<%= empresaEdicao.razaoSocial || '' %>"
+                       placeholder="Ex.: FullTime Technology Ltda">
+              </div>
+
+              <div class="row">
+                <div class="col-md-7 mb-3">
+                  <label class="form-label fw-semibold" for="nomeFantasia">Nome / Expressão Fantasia *</label>
+                  <input type="text" id="nomeFantasia" name="nomeFantasia" class="form-control"
+                         maxlength="140" required value="<%= empresaEdicao.nomeFantasia || '' %>"
+                         placeholder="Ex.: FullTime Technology">
+                </div>
+                <div class="col-md-5 mb-3">
+                  <label class="form-label fw-semibold" for="cnpj">CNPJ *</label>
+                  <input type="text" id="cnpj" name="cnpj" class="form-control"
+                         maxlength="20" required value="<%= empresaEdicao.cnpj || '' %>"
+                         placeholder="00.000.000/0001-00">
+                </div>
+              </div>
+              <h6 class="titulo-secao mt-2">Contato e Localização</h6>
+
+              <div class="row">
+                <div class="col-md-5 mb-3">
+                  <label class="form-label fw-semibold" for="telefone">Telefone / WhatsApp</label>
+                  <input type="text" id="telefone" name="telefone" class="form-control"
+                         maxlength="30" value="<%= empresaEdicao.telefone || '' %>"
+                         placeholder="(51) 3333-3333">
+                </div>
+                <div class="col-md-7 mb-3">
+                  <label class="form-label fw-semibold" for="email">E-mail Comercial</label>
+                  <input type="email" id="email" name="email" class="form-control"
+                         maxlength="140" value="<%= empresaEdicao.email || '' %>"
+                         placeholder="contato@empresa.com.br">
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-9 mb-3">
+                  <label class="form-label fw-semibold" for="cidade">Cidade</label>
+                  <input type="text" id="cidade" name="cidade" class="form-control"
+                         maxlength="100" value="<%= empresaEdicao.cidade || '' %>"
+                         placeholder="Canoas">
+                </div>
+                <div class="col-md-3 mb-3">
+                  <label class="form-label fw-semibold" for="uf">UF</label>
+                  <input type="text" id="uf" name="uf" class="form-control text-uppercase"
+                         maxlength="2" value="<%= empresaEdicao.uf || '' %>"
+                         placeholder="RS">
+                </div>
+              </div>
+
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="ativaCheck" name="ativa" value="1" checked>
+                <label class="form-check-label small" for="ativaCheck">
+                  Definir como empresa ativa imediatamente (atualiza MySQL e sincroniza o arquivo <code>.env</code>)
+                </label>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <a href="/empresa" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-success fw-semibold">
+                  💾 Salvar no MySQL &amp; .env
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card shadow-sm border-0 card-custom h-100">
+          <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
+            <span>Empresas Cadastradas (<%= empresas.length %>)</span>
+            <span class="badge text-bg-secondary">ID #1 = Padrão FullTime</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">#</th>
+                    <th>Empresa / CNPJ</th>
+                    <th>Status</th>
+                    <th class="text-end pe-3">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% for (let i = 0; i < empresas.length; i++) { const emp = empresas[i]; %>
+                    <tr class="<%= emp.ativa ? 'table-success' : '' %>">
+                      <td class="ps-3 fw-bold"><%= emp.id %></td>
+                      <td>
+                        <div class="fw-semibold"><%= emp.nomeFantasia %></div>
+                        <div class="text-muted small"><%= emp.razaoSocial %></div>
+                        <div class="text-muted small">CNPJ: <%= emp.cnpj %></div>
+                      </td>
+                      <td>
+                        <% if (emp.ativa) { %>
+                          <span class="badge bg-success">Ativa</span>
+                        <% } else { %>
+                          <span class="badge text-bg-secondary">Inativa</span>
+                        <% } %>
+                      </td>
+                      <td class="text-end pe-3">
+                        <div class="d-inline-flex gap-1">
+                          <a href="/empresa?id=<%= emp.id %>" class="btn btn-sm btn-outline-primary">Editar</a>
+                          <% if (!emp.ativa) { %>
+                            <form method="post" action="/empresa/<%= emp.id %>/ativar" class="d-inline">
+                              <button type="submit" class="btn btn-sm btn-success">Ativar</button>
+                            </form>
+                          <% } %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/scripts') %>
+  <script src="/js/configEmpresa.js"></script>
+</body>
+</html>

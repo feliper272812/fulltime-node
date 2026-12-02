@@ -34,13 +34,15 @@ const {
   CREATE_TABLE_MATERIAS_SQL
 } = require('./private/js/news-schema');
 
-const { dbConfig, DB_NAME, exigirAutenticacao } = require('./private/js/shared');
+const { dbConfig, DB_NAME, exigirAutenticacao, pool } = require('./private/js/shared');
+const { obterEmpresaAtiva } = require('./private/js/empresa-config');
 const { registerNewsRoutes } = require('./routes/news');
 const { registerMarkdownEditorRoutes } = require('./routes/markdown-editor');
 
 // Importação dos módulos de rotas
 const indexRoutes = require('./routes/index');
 const usuariosRoutes = require('./routes/usuarios');
+const empresaRoutes = require('./routes/empresa');
 const clientesRoutes = require('./routes/clientes');
 const fornecedoresRoutes = require('./routes/fornecedores');
 const produtosRoutes = require('./routes/produtos');
@@ -276,19 +278,14 @@ async function iniciarServidor() {
     }
   }));
 
-app.use((req, res, next) => {
-    const dadosEmpresa = Object.freeze({
-    razaoSocial: process.env.EMPRESA_RAZAO_SOCIAL || 'FullTime Technology Ltda',
-    nomeFantasia: process.env.EMPRESA_NOME_FANTASIA || 'FullTime Technology',
-    cnpj: process.env.EMPRESA_CNPJ || '45.723.174/0001-10',
-    telefone: process.env.EMPRESA_TELEFONE || '(51) 3333-3333',
-    email: process.env.EMPRESA_EMAIL || 'contato@fulltime.com.br',
-    cidade: process.env.EMPRESA_CIDADE || 'Canoas',
-    uf: process.env.EMPRESA_UF || 'RS'
-  });
-  res.locals.usuarioLogado = req.session.usuario || null;
-  res.locals.empresa = dadosEmpresa;
-    next();
+app.use(async (req, res, next) => {
+    try {
+      res.locals.usuarioLogado = req.session.usuario || null;
+      res.locals.empresa = await obterEmpresaAtiva(pool);
+      next();
+    } catch (err) {
+      next(err);
+    }
   });
 
   registerMarkdownEditorRoutes(app, { exigirAutenticacao, projectDir: __dirname });
@@ -296,6 +293,7 @@ app.use((req, res, next) => {
 
   app.use('/', indexRoutes);
   app.use('/usuarios', usuariosRoutes);
+  app.use('/empresa', empresaRoutes);
   app.use('/', clientesRoutes);
   app.use('/fornecedores', fornecedoresRoutes);
   app.use('/', produtosRoutes);
