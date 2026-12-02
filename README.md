@@ -79,7 +79,6 @@ flowchart TD
     style DB fill:#00758F,stroke:#003b49,color:#fff,stroke-width:2px
 ```
 ---
-
 ## 📁 Estrutura de Diretórios do Ambiente
 
 ```text
@@ -154,12 +153,13 @@ flowchart TD
 │   │   └── video-chat/            # Interface do VideoChat P2P e sala em grupo
 │   │
 │   ├── data/                      # Arquivos JSON legados e backups de migração
-│   ├── scripts/                   # Scripts CLI de importação/migração JSON → MySQL
+│   ├── scripts/                   # Scripts CLI de importação/migração e utilitários (extrair-commits.js)
 │   ├── test/                      # Suíte de testes automatizados (node --test)
 │   ├── logs/                      # Logs diários estruturados por instância (Pino)
 │   ├── ReadMe/                    # Documentação e recursos visuais
 │   │   ├── README.md              # Documentação principal da arquitetura
 │   │   └── EventLoop.jpg          # Diagrama do Loop de Eventos do Node.js
+│   ├── mensagens_commit.txt       # Histórico cronológico de commits extraído em UTF-8
 │   ├── server.js                  # Núcleo Express, sessão, middlewares e init do MySQL
 │   └── package.json               # Dependências e scripts NPM
 │
@@ -191,7 +191,8 @@ flowchart TD
    * O **NGINX** (`/dev/nginx/nginx.exe` na porta `8080`)
 2. Acesse no navegador: **`http://localhost:8080`**
 3. Para validar os testes automatizados: execute **`npm test`** dentro de `/dev/fulltime-node`.
-4. Ao finalizar o trabalho, execute **`parar_ambiente.bat`** para encerrar os processos com segurança.
+4. Para gerar ou atualizar o arquivo `mensagens_commit.txt` na raiz do projeto com todas as mensagens de commit em ordem cronológica (do mais antigo para o mais recente) e codificação UTF-8 preservada: execute **`npm run commits`** (ou **`node scripts/extrair-commits.js`**).
+5. Ao finalizar o trabalho, execute **`parar_ambiente.bat`** para encerrar os processos com segurança.
 
 As sessões são armazenadas na tabela `express_sessions` do MySQL para serem compartilhadas pelas quatro instâncias. O iniciador carrega o segredo persistido em `data/session-secret` uma vez e o passa às quatro instâncias; mantenha esse arquivo entre reinicializações e não o compartilhe. Também é possível configurar `SESSION_SECRET` no ambiente (mínimo de 32 bytes). Em instalações com servidores separados, configure o mesmo `SESSION_SECRET` em todos eles.
 
@@ -199,4 +200,10 @@ Por padrão, todas as instâncias usam o MySQL local (`127.0.0.1:3306`, banco `f
 
 Consulte o [manual de configuração dos hosts remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md) para formatos, valores válidos, exemplos de configuração e requisitos de rede/segurança.
 
+---
 
+## ⚖️ Licença
+
+Este projeto é um Software Livre desenvolvido por **Felipe de Oliveira Rodrigues** e licenciado sob a **GNU Affero General Public License v3.0 ou posterior (`AGPL-3.0-or-later`)**.
+
+Qualquer modificação, distribuição ou implantação deste sistema em rede ou servidor web deve manter o código-fonte completo aberto e acessível aos usuários sob os mesmos termos da licença AGPLv3.

@@ -74,3 +74,5 @@ Controle de acesso admin e operador
 Adicionado script Node.js para extrair mensagens de commit em UTF-8
 
 mensagens de commits
+
+Adiciona script de extração de commits, histórico em TXT e testes de RBAC, rotas de clientes e pool MySQL
