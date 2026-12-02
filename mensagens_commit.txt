@@ -1,0 +1,71 @@
+﻿commit inicial
+
+Commitei novas funcionalidades
+
+versão26112026-10e39h
+
+Inseridos aplicativos finais
+
+Adicionados scripts de ambiente portável
+
+Adicionei README com detalhes sobre a arquitetura e o uso
+
+Foram adicionadas informações detalhadas sobre a arquitetura e as instruções de uso do sistema web FullTime Node, incluindo a estrutura de diretórios e o fluxo operacional.
+Inserida descrição do sistema assíncrono
+
+Coloquei a descrição do loop de eventos assíncrono e da escalabilidade do sistema pelo proxy reverso.
+Add section for architecture diagram
+Add architecture diagram section to README
+Alterado Readme.md
+
+ReadMe
+
+Update README with Event Loop information
+
+Add Event Loop section with diagram to README
+Update README.md
+Update event loop diagram in README
+Add event loop image
+
+Add event loop image
+
+Update Event Loop diagram image in README
+Update Event Loop diagram in README
+Adicionado Editor MarkDown
+
+Reorganiza navegação e adiciona Retaguarda
+
+Alterados espaços de nav e título
+
+Arquivos .bat alterados para nodemon
+
+Arquivo iniciar_ambiente.bat restaurado
+
+Inicialização de Servidor e Log
+
+Nav-sistema em matérias
+
+Delete logs directory
+Atuliza rotas e configurações de ambiente
+
+Criado backup.js para refatoração
+
+refeito backup.js para refatoração
+
+Sistema Refatorado: modulariza rotas, views e scripts do frontend
+
+Cópia de readme.md no raiz. Sempre copiar!
+
+Gerando imagens do readme
+
+Criadas rotas e views do que estava em /index
+
+.env e variáveis de sessaõ, inclui parâmetro 'novo' no iniciar
+
+Sistema de segurança
+
+Manual do sistema
+
+Bloqueio de escrita para perfil consulta, unificacao de rotas de clientes, partials e pool MySQL
+
+Controle de acesso admin e operador
