@@ -88,3 +88,7 @@ Refatora partials: limpa placeholders, extrai dropdowns de perfil/tema, centrali
 Atualiza histórico de commits em UTF-8
 
 Adiciona exigirPerfil('admin') nas rotas POST de criação, edição e exclusão de usuários
+
+Atualiza histórico de commits em UTF-8
+
+Adiciona .env.example, configura dados da empresa em res.locals.empresa e define CNPJ padrão válido para testes
