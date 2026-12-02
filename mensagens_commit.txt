@@ -92,3 +92,7 @@ Adiciona exigirPerfil('admin') nas rotas POST de criação, edição e exclusão
 Atualiza histórico de commits em UTF-8
 
 Adiciona .env.example, configura dados da empresa em res.locals.empresa e define CNPJ padrão válido para testes
+
+Atualiza histórico de commits em UTF-8
+
+Integra dados da empresa (nome fantasia, razao social e CNPJ) em Orcamentos, Ordens de Serviço e PDV/Cupom
