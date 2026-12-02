@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: routes/produtos.js
    Rotas de CRUD, exportação CSV e API de Produtos
    Autor: Felipe Rodrigues - FullTime Technology
@@ -119,7 +119,7 @@ function renderizarFormularioProduto(res, produto, mensagem, status = 200, total
   });
 }
 router.get('/produtos', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -141,7 +141,7 @@ router.get('/produtos', exigirAutenticacao,
 });
 
 router.get('/produtos/exportar.csv', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -172,7 +172,7 @@ router.get('/produtos/exportar.csv', exigirAutenticacao,
 });
 
 router.get('/produtos/novo', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -188,7 +188,7 @@ router.get('/produtos/novo', exigirAutenticacao,
 });
 
 router.get('/produtos/:id/editar', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de produto inválido.');
 
@@ -209,7 +209,7 @@ router.get('/produtos/:id/editar', exigirAutenticacao,
 });
 
 router.post('/produtos', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   let produto;
   try {
     produto = normalizarProduto(req.body);
@@ -250,7 +250,7 @@ router.post('/produtos', exigirAutenticacao,
 });
 
 router.post('/produtos/:id', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de produto inválido.');
 
@@ -296,7 +296,7 @@ router.post('/produtos/:id', exigirAutenticacao,
 });
 
 router.post('/produtos/:id/excluir', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de produto inválido.');
 
@@ -315,7 +315,7 @@ router.post('/produtos/:id/excluir', exigirAutenticacao,
 });
 
 router.get('/api/produtos', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {

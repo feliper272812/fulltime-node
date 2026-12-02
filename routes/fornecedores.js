@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: routes/fornecedores.js
    Rotas de CRUD e exportação CSV de Fornecedores
    Autor: Felipe Rodrigues - FullTime Technology
@@ -123,7 +123,7 @@ function renderizarFormularioFornecedor(res, fornecedor, mensagem, status = 200)
   });
 }
 router.get('/', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -145,7 +145,7 @@ router.get('/', exigirAutenticacao,
 });
 
 router.get('/exportar.csv', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -180,7 +180,7 @@ router.get('/exportar.csv', exigirAutenticacao,
 });
 
 router.get('/novo', exigirAutenticacao,
-  exigirPerfil, (req, res) => {
+  exigirPerfil('admin'), (req, res) => {
   renderizarFormularioFornecedor(res, {
     id: null, razaoSocial: '', cnpj: '', cnpjValido: true, nomeFantasia: '',
     ie: '', dataAbertura: '', porte: '', regimeTributario: '',
@@ -191,7 +191,7 @@ router.get('/novo', exigirAutenticacao,
 });
 
 router.get('/:id/editar', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -214,7 +214,7 @@ router.get('/:id/editar', exigirAutenticacao,
 });
 
 router.post('/', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   let fornecedor;
   try {
     fornecedor = normalizarFornecedor(req.body);
@@ -239,7 +239,7 @@ router.post('/', exigirAutenticacao,
 });
 
 router.post('/:id', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -290,7 +290,7 @@ router.post('/:id', exigirAutenticacao,
 });
 
 router.post('/:id/excluir', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 

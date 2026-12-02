@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: routes/clientes/pj.js
    Rotas de Clientes Pessoa Jurídica (/clientes-pj)
    Autor: Felipe Rodrigues - FullTime Technology
@@ -118,7 +118,7 @@ function renderizarFormularioClientePJ(res, cliente, mensagem, status = 200) {
   });
 }
 router.get('/clientes-pj', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -135,7 +135,7 @@ router.get('/clientes-pj', exigirAutenticacao,
 });
 
 router.get('/clientes-pj/exportar.csv', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -169,7 +169,7 @@ router.get('/clientes-pj/exportar.csv', exigirAutenticacao,
 });
 
 router.get('/clientes-pj/novo', exigirAutenticacao,
-  exigirPerfil, (req, res) => {
+  exigirPerfil('admin'), (req, res) => {
   renderizarFormularioClientePJ(res, {
     id: null, razaoSocial: '', cnpj: '', cnpjValido: true, nomeFantasia: '',
     ie: '', dataAbertura: '', porte: '', regimeTributario: '',
@@ -180,7 +180,7 @@ router.get('/clientes-pj/novo', exigirAutenticacao,
 });
 
 router.get('/clientes-pj/:id/editar', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 
@@ -203,7 +203,7 @@ router.get('/clientes-pj/:id/editar', exigirAutenticacao,
 });
 
 router.post('/clientes-pj', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   let cliente;
   try {
     cliente = normalizarClientePJ(req.body);
@@ -228,7 +228,7 @@ router.post('/clientes-pj', exigirAutenticacao,
 });
 
 router.post('/clientes-pj/:id', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 
@@ -280,7 +280,7 @@ router.post('/clientes-pj/:id', exigirAutenticacao,
 });
 
 router.post('/clientes-pj/:id/excluir', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 

@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: routes/clientes/pf.js
    Rotas de Clientes Pessoa Física (/clientes-pf)
    Autor: Felipe Rodrigues - FullTime Technology
@@ -28,7 +28,6 @@ const ESTADOS_BR = [
   'SP', 'SE', 'TO'
 ];
 
-  'SP', 'SE', 'TO'
 
 // =========================================================================
 // CLIENTES PESSOA FÍSICA (/clientes-pf)
@@ -106,7 +105,7 @@ function renderizarFormularioClientePF(res, cliente, mensagem, status = 200) {
   });
 }
 router.get('/clientes-pf', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -123,7 +122,7 @@ router.get('/clientes-pf', exigirAutenticacao,
 });
 
 router.get('/clientes-pf/exportar.csv', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -154,7 +153,7 @@ router.get('/clientes-pf/exportar.csv', exigirAutenticacao,
 });
 
 router.get('/clientes-pf/novo', exigirAutenticacao,
-  exigirPerfil, (req, res) => {
+  exigirPerfil('admin'), (req, res) => {
   renderizarFormularioClientePF(res, {
     id: null, nomeCompleto: '', cpf: '', dataNascimento: '', rg: '', sexo: '',
     telefone: '', celular: '', email: '', cep: '', rua: '', numero: '', bairro: '',
@@ -163,7 +162,7 @@ router.get('/clientes-pf/novo', exigirAutenticacao,
 });
 
 router.get('/clientes-pf/:id/editar', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 
@@ -186,7 +185,7 @@ router.get('/clientes-pf/:id/editar', exigirAutenticacao,
 });
 
 router.post('/clientes-pf', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   let cliente;
   try {
     cliente = normalizarClientePF(req.body);
@@ -211,7 +210,7 @@ router.post('/clientes-pf', exigirAutenticacao,
 });
 
 router.post('/clientes-pf/:id', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 
@@ -256,7 +255,7 @@ router.post('/clientes-pf/:id', exigirAutenticacao,
 });
 
 router.post('/clientes-pf/:id/excluir', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de cliente inválido.');
 

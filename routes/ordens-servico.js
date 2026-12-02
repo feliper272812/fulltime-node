@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: routes/ordens-servico.js
    Rotas de CRUD e exportação CSV de Ordens de Serviço (/os)
    Autor: Felipe Rodrigues - FullTime Technology
@@ -109,7 +109,7 @@ function valoresOrdemServico(ordem) {
   ];
 }
 router.get('/', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -131,7 +131,7 @@ router.get('/', exigirAutenticacao,
 });
 
 router.get('/exportar.csv', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -163,7 +163,7 @@ router.get('/exportar.csv', exigirAutenticacao,
 });
 
 router.get('/novo', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -177,7 +177,7 @@ router.get('/novo', exigirAutenticacao,
 });
 
 router.get('/:id/editar', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -196,7 +196,7 @@ router.get('/:id/editar', exigirAutenticacao,
 });
 
 router.post('/', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   let ordem;
   try {
     ordem = normalizarOrdemServico(req.body);
@@ -227,7 +227,7 @@ router.post('/', exigirAutenticacao,
 });
 
 router.post('/:id', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -266,7 +266,7 @@ router.post('/:id', exigirAutenticacao,
 });
 
 router.post('/:id/excluir', exigirAutenticacao,
-  exigirPerfil, async (req, res) => {
+  exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 

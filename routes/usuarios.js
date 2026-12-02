@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: routes/usuarios.js
    Rotas de CRUD, controle de perfil e exportação CSV de Usuários
    Autor: Felipe Rodrigues - FullTime Technology
@@ -17,7 +17,7 @@ const {
 const router = express.Router();
 const PERFIS_VALIDOS = new Set(['admin', 'operador', 'consulta']);
 
-router.use(exigirAutenticacao, exigirPerfil('admin'));
+router.use(exigirAutenticacao, exigirPerfil('admin', 'operador'));
 
 function textoFormulario(valor) {
   return typeof valor === 'string' ? valor.trim() : '';
@@ -46,7 +46,7 @@ async function consultarUsuarios(conn, busca) {
   return usuarios;
 }
 
-router.get('/', async (req, res) => {
+router.get('/', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -62,7 +62,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/exportar.csv', async (req, res) => {
+router.get('/exportar.csv', exigirAutenticacao, exigirPerfil('admin', 'operador'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -83,7 +83,7 @@ router.get('/exportar.csv', async (req, res) => {
   }
 });
 
-router.get('/novo', (req, res) => {
+router.get('/novo', exigirAutenticacao, exigirPerfil('admin'), (req, res) => {
   res.render('usuarios/usuarios-form', {
     usuario: { id: null, usuario: '', departamento: '', perfil: 'operador', imagem: null },
     busca: '',
@@ -91,7 +91,7 @@ router.get('/novo', (req, res) => {
   });
 });
 
-router.get('/:id/editar', async (req, res) => {
+router.get('/:id/editar', exigirAutenticacao, exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de usuário inválido.');
 

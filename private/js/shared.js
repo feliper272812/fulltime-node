@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: private/js/shared.js
    Configurações de banco (Pool MySQL), middlewares e helpers compartilhados (Backend)
    Autor: Felipe Rodrigues - FullTime Technology
@@ -64,7 +64,8 @@ function exigirPerfil(...perfisPermitidos) {
         mensagem: 'Acesso negado: seu perfil não possui permissão para esta ação.'
       });
     }
-    return res.status(403).send('Acesso negado: seu perfil não possui permissão para acessar esta área.');
+    const destinoVolta = JSON.stringify(req.get('Referer') || '/retaguarda');
+    return res.status(403).type('html').send(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"></head><body><script>alert('Acesso negado: seu perfil não possui permissão para acessar esta área.'); if (window.history.length > 1) { window.history.back(); } else { window.location.href = ${destinoVolta}; }</script></body></html>`);
   };
 }
 
