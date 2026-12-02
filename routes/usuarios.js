@@ -113,7 +113,7 @@ router.get('/:id/editar', exigirAutenticacao, exigirPerfil('admin'), async (req,
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', exigirPerfil('admin'), async (req, res) => {
   const dados = {
     id: null,
     usuario: textoFormulario(req.body.usuario),
@@ -159,7 +159,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.post('/:id', async (req, res) => {
+router.post('/:id', exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de usuário inválido.');
 
@@ -226,7 +226,7 @@ router.post('/:id', async (req, res) => {
   }
 });
 
-router.post('/:id/excluir', async (req, res) => {
+router.post('/:id/excluir', exigirPerfil('admin'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de usuário inválido.');
   if (Number(req.session.usuario.id) === id) {
