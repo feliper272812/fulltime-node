@@ -112,3 +112,7 @@ Novo README.md
 Iniciar_ambiente.bat com sincronização do GitHub
 
 Usa process.loadEnvFile nativo no scripts/selecionar-empresa.js
+
+Atualiza histórico de commits em UTF-8
+
+Substitui dotenv por process.loadEnvFile nativo em scripts/selecionar-empresa.js
