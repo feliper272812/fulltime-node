@@ -37,7 +37,44 @@ O Proxy Reverso NGINX foi configurado para distribuir o tráfego entre **4 inst�
 
 ## 🔄 Loop de Eventos do Node.js
 
-![Diagrama Event Loop](ReadMe/EventLoop.jpg)
+```mermaid
+%%{init: {'themeVariables': {'fontSize': '18px'}}}%%
+flowchart TD
+    Q1["<b>Req 01</b><br/>Cliente 1"]
+    Q2["<b>Req 02</b><br/>Cliente 2"]
+    Q3["<b>Req 03</b><br/>Cliente 3"]
+    Q4["<b>Req 04</b><br/>Cliente 4"]
+
+    EL(("<b>🔄 Event Loop</b><br/><i>(Single-Thread<br/>Não Bloqueante)</i>"))
+
+    subgraph Pool["<b>⚙️ Thread Pool (Operações Assíncronas)</b>"]
+        direction LR
+        FS["&nbsp;&nbsp;filesystem&nbsp;&nbsp;"]
+        NW["&nbsp;&nbsp;network&nbsp;&nbsp;"]
+        PR["&nbsp;&nbsp;process&nbsp;&nbsp;"]
+        OT["&nbsp;&nbsp;other&nbsp;&nbsp;"]
+    end
+
+    Q1 --> EL
+    Q2 --> EL
+    Q3 --> EL
+    Q4 --> EL
+
+    EL <==>|"Delega I/O / Callback concluído"| Pool
+
+    style Q1 fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+    style Q2 fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+    style Q3 fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+    style Q4 fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+
+    style EL fill:#68a347,stroke:#ffffff,stroke-width:3px,color:#ffffff
+
+    style Pool fill:#3f4438,stroke:#68a347,stroke-width:2px,color:#ffffff
+    style FS fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+    style NW fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+    style PR fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+    style OT fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
+```
 
 ---
 
