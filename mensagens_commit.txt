@@ -96,3 +96,7 @@ Adiciona .env.example, configura dados da empresa em res.locals.empresa e define
 Atualiza histórico de commits em UTF-8
 
 Integra dados da empresa (nome fantasia, razao social e CNPJ) em Orcamentos, Ordens de Serviço e PDV/Cupom
+
+Atualiza histórico de commits em UTF-8
+
+Cria readme2.md com diagrama Mermaid ampliado do Event Loop
