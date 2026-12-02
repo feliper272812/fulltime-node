@@ -160,6 +160,7 @@ flowchart TD
 │   │   ├── README.md              # Documentação principal da arquitetura
 │   │   └── EventLoop.jpg          # Diagrama do Loop de Eventos do Node.js
 │   ├── mensagens_commit.txt       # Histórico cronológico de commits extraído em UTF-8
+│   ├── .env.example               # Modelo padrão de variáveis de ambiente (banco, sessão e empresa)
 │   ├── server.js                  # Núcleo Express, sessão, middlewares e init do MySQL
 │   └── package.json               # Dependências e scripts NPM
 │

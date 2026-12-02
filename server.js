@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
   ARQUIVO: server.js
   Servidor Web em Javascript (Modularizado)
   Autor: Felipe Rodrigues - FullTime Technology
@@ -277,7 +277,17 @@ async function iniciarServidor() {
   }));
 
 app.use((req, res, next) => {
-    res.locals.usuarioLogado = req.session.usuario || null;
+    const dadosEmpresa = Object.freeze({
+    razaoSocial: process.env.EMPRESA_RAZAO_SOCIAL || 'FullTime Technology Ltda',
+    nomeFantasia: process.env.EMPRESA_NOME_FANTASIA || 'FullTime Technology',
+    cnpj: process.env.EMPRESA_CNPJ || '45.723.174/0001-10',
+    telefone: process.env.EMPRESA_TELEFONE || '(51) 3333-3333',
+    email: process.env.EMPRESA_EMAIL || 'contato@fulltime.com.br',
+    cidade: process.env.EMPRESA_CIDADE || 'Canoas',
+    uf: process.env.EMPRESA_UF || 'RS'
+  });
+  res.locals.usuarioLogado = req.session.usuario || null;
+  res.locals.empresa = dadosEmpresa;
     next();
   });
 

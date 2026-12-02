@@ -1,6 +1,6 @@
-﻿    <meta charset="utf-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'FullTime Technology' %></title>
+    <title><%= typeof pageTitle !== 'undefined' ? pageTitle : ((typeof empresa !== 'undefined' && empresa.nomeFantasia) ? empresa.nomeFantasia : 'FullTime Technology') %></title>
 
     <!-- FALLBACKS (definidos ANTES de serem usados pelos onerror abaixo) -->
     <script>
