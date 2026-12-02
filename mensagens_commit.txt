@@ -104,3 +104,11 @@ Cria readme2.md com diagrama Mermaid ampliado do Event Loop
 Atualiza histórico de commits em UTF-8
 
 Atualiza histórico de commits em UTF-8
+
+Atualiza histórico de commits em UTF-8
+
+Novo README.md
+
+Iniciar_ambiente.bat com sincronização do GitHub
+
+Usa process.loadEnvFile nativo no scripts/selecionar-empresa.js
