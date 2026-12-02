@@ -1,4 +1,4 @@
-﻿# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
+# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
 
 ## 🚀 Instalação do Zero (Sem Conta GitHub)
 
@@ -135,7 +135,7 @@ flowchart TD
 │   │   └── images/                # Logotipos, ícones e imagens de produtos/matérias
 │   │
 │   ├── views/                     # Templates dinâmicos EJS organizados por módulo
-│   │   ├── partials/              # Componentes reutilizáveis (navbar, footer, etc.)
+│   │   ├── partials/              # Componentes reutilizáveis (head, navbar, nav-sistema, dropdowns, footer, scripts)
 │   │   ├── index/                 # Páginas iniciais e retaguarda do sistema
 │   │   ├── usuarios/              # Listagem e formulário de usuários
 │   │   ├── clientes/              # Listagem e formulários de Clientes PF e PJ

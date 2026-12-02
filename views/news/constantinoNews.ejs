@@ -1,4 +1,4 @@
-﻿<!-- =========================================================
+<!-- =========================================================
   ARQUIVO: views/news/constantinoNews.ejs
 
   JORNAL DO VEREADOR GABRIEL CONSTANTINO
@@ -70,7 +70,12 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
     }
 
     /* ── BARRA DO SISTEMA VERDE ── */
-    #nav-sistema-placeholder {
+            nav.navbar,
+    nav.navbar * {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif !important;
+    }
+
+    nav.navbar {
       position: fixed;
       top: 0;
       left: 0;
@@ -306,18 +311,6 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
     .featured-img { width: 100%; height: auto; display: block; margin-bottom: 0.5rem; background: transparent; }
     .featured-img:not([src$=".svg" i]) { filter: sepia(8%) contrast(1.08); }
 
-    /* ── RODAPÉ ── */
-    #footer-placeholder {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      z-index: 1000;
-      background-color: var(--cream);
-    }
-
-    #footer-placeholder .footer { position: static !important; }
-
     .jornal-footer {
       border-top: 3px double var(--ink);
       margin-top: 2rem;
@@ -333,7 +326,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
 
     /* ── MODO PREVIEW / PDF ── */
     html.modo-preview #nav-sistema-placeholder,
-    html.modo-preview #footer-placeholder { display: none !important; }
+    html.modo-preview footer.footer { display: none !important; }
     html.modo-preview .cabecalho-fixo { position: static; top: auto; }
     html.modo-preview .main-wrapper { margin-top: 0 !important; padding-bottom: 0 !important; }
     html.modo-preview .ticker-scroll { animation: none; }
@@ -376,6 +369,27 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
       html.modo-preview .featured-headline { break-after: avoid; }
       html.modo-preview p { orphans: 3; widows: 3; }
     }
+  
+        /* ── ISOLAMENTO DO PADRÃO DO SISTEMA NA NAVBAR (SEM AFETAR O JORNAL) ── */
+    nav.navbar,
+    nav.navbar * {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif !important;
+      line-height: 1.5 !important;
+    }
+
+    nav.navbar {
+      font-size: 16px !important;
+    }
+      /* ── ISOLAMENTO DO PADRÃO DO SISTEMA NA NAVBAR (SEM AFETAR O JORNAL) ── */
+    nav.navbar,
+    nav.navbar * {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif !important;
+      line-height: 1.5 !important;
+    }
+
+    nav.navbar {
+      font-size: 16px !important;
+    }
   </style>
 
 </head>
@@ -394,7 +408,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
   </div>
 
   <!-- BARRA DE NAVEGAÇÃO FIXA INTERNA/SISTEMA -->
-  <div id="nav-sistema-placeholder"><%- include('../partials/navbar') %></div>
+  <%- include('../partials/nav-sistema') %>
 
   <!-- ── CABEÇALHO FIXO DO TOPO (TICKER + MASTHEAD + NAV) ─────────────────────── -->
   <div class="cabecalho-fixo" id="meu-cabecalho-top">
@@ -470,9 +484,6 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
         <p class="mt-1 mb-0">© 2026 Felipe Rodrigues - FullTime Technology. Todos os direitos reservados.</p>
       </div>
     </div>
-
-    <!-- ── INCLUSÃO DO RODAPÉ DO SISTEMA ─────────────────────────────────── -->
-    <div id="footer-placeholder"><%- include('../partials/footer') %></div>
 
   </div><!-- /main-wrapper -->
 

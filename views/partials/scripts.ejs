@@ -1,4 +1,4 @@
-﻿    <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
+    <!-- DEPENDÊNCIAS DE SCRIPTS DO ECOSSISTEMA CORE -->
     <script src="/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -7,4 +7,13 @@
         console.warn('bootstrap.bundle.min.js local não carregou. Usando CDN como reserva.');
         document.write('<script src="https://jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"><\/script>');
       }
+    </script>
+
+    <script>
+      document.addEventListener('click', function (event) {
+        const btnSair = event.target.closest('#btnSair');
+        if (!btnSair) return;
+        event.preventDefault();
+        window.location.href = '/logout';
+      });
     </script>
