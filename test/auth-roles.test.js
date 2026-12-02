@@ -1,88 +1,124 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const { exigirPerfil } = require('../private/js/shared');
 
-// Ajuste o caminho abaixo se o seu middleware estiver em outro arquivo/pasta
-// Ex: const { verificarPermissao, apenasAdmin } = require('../middlewares/auth');
-
-// Simulação estrutural fiel à regra de negócio: Admin (leitura/escrita) e operador (apenas consulta)
-function simularControleAcesso(perfil, metodoHttp) {
-  const metodosLeitura = ['GET', 'HEAD', 'OPTIONS'];
-  const metodosEscrita = ['POST', 'PUT', 'PATCH', 'DELETE'];
-
-  if (!perfil) {
-    return { permitido: false, status: 401, mensagem: 'Não autenticado' };
-  }
-
-  if (perfil === 'Admin') {
-    return { permitido: true, status: 200 };
-  }
-
-  if (perfil === 'operador') {
-    if (metodosLeitura.includes(metodoHttp.toUpperCase())) {
-      return { permitido: true, status: 200 };
+// Helper para simular req, res e next do Express exatamente como o shared.js espera
+function criarMockExpress({ perfil = null, acceptsJson = false, originalUrl = '/clientes/pf/novo' } = {}) {
+  const req = {
+    originalUrl,
+    headers: acceptsJson ? { accept: 'application/json' } : { accept: 'text/html' },
+    session: perfil ? { usuario: { id: 1, usuario: 'teste', perfil } } : {},
+    accepts(tipo) {
+      if (tipo === 'json' && acceptsJson) return 'json';
+      if (tipo === 'html' && !acceptsJson) return 'html';
+      return false;
+    },
+    get(header) {
+      return this.headers[header.toLowerCase()] || '';
     }
-    if (metodosEscrita.includes(metodoHttp.toUpperCase())) {
-      return { permitido: false, status: 403, mensagem: 'Acesso negado: perfil operador possui apenas permissão de consulta' };
-    }
-  }
+  };
 
-  return { permitido: false, status: 403, mensagem: 'Perfil desconhecido' };
+  let statusCode = 200;
+  let contentType = null;
+  let payload = null;
+  let nextChamado = false;
+
+  const res = {
+    status(code) {
+      statusCode = code;
+      return this;
+    },
+    type(tipo) {
+      contentType = tipo;
+      return this;
+    },
+    json(data) {
+      contentType = 'json';
+      payload = data;
+      return this;
+    },
+    send(data) {
+      payload = data;
+      return this;
+    },
+    redirect(url) {
+      statusCode = 302;
+      payload = url;
+      return this;
+    }
+  };
+
+  const next = () => {
+    nextChamado = true;
+  };
+
+  return {
+    req,
+    res,
+    next,
+    resultado: () => ({ statusCode, contentType, payload, nextChamado })
+  };
 }
 
-test('Controle de Acesso (RBAC) - Perfil Admin', async (t) => {
-  await t.test('Admin deve ter permissão para consultar (GET)', () => {
-    const resultado = simularControleAcesso('Admin', 'GET');
-    assert.strictEqual(resultado.permitido, true);
-    assert.strictEqual(resultado.status, 200);
+test('Middleware Real exigirPerfil (private/js/shared.js) - Perfil admin', async (t) => {
+  await t.test('admin deve passar (next) em rotas exclusivas de admin', () => {
+    const middleware = exigirPerfil('admin');
+    const mock = criarMockExpress({ perfil: 'admin' });
+
+    middleware(mock.req, mock.res, mock.next);
+    const res = mock.resultado();
+
+    assert.strictEqual(res.nextChamado, true);
+    assert.strictEqual(res.statusCode, 200);
   });
 
-  await t.test('Admin deve ter permissão para criar registros (POST)', () => {
-    const resultado = simularControleAcesso('Admin', 'POST');
-    assert.strictEqual(resultado.permitido, true);
-    assert.strictEqual(resultado.status, 200);
-  });
+  await t.test('admin deve passar (next) em rotas compartilhadas (admin, operador)', () => {
+    const middleware = exigirPerfil('admin', 'operador');
+    const mock = criarMockExpress({ perfil: 'admin' });
 
-  await t.test('Admin deve ter permissão para editar registros (PUT)', () => {
-    const resultado = simularControleAcesso('Admin', 'PUT');
-    assert.strictEqual(resultado.permitido, true);
-    assert.strictEqual(resultado.status, 200);
-  });
+    middleware(mock.req, mock.res, mock.next);
+    const res = mock.resultado();
 
-  await t.test('Admin deve ter permissão para excluir registros (DELETE)', () => {
-    const resultado = simularControleAcesso('Admin', 'DELETE');
-    assert.strictEqual(resultado.permitido, true);
-    assert.strictEqual(resultado.status, 200);
+    assert.strictEqual(res.nextChamado, true);
+    assert.strictEqual(res.statusCode, 200);
   });
 });
 
-test('Controle de Acesso (RBAC) - Perfil operador (somente consulta)', async (t) => {
-  await t.test('operador deve ter permissão para consultar (GET)', () => {
-    const resultado = simularControleAcesso('operador', 'GET');
-    assert.strictEqual(resultado.permitido, true);
-    assert.strictEqual(resultado.status, 200);
+test('Middleware Real exigirPerfil (private/js/shared.js) - Perfil operador (consulta)', async (t) => {
+  await t.test('operador deve passar (next) em rotas de consulta (admin, operador)', () => {
+    const middleware = exigirPerfil('admin', 'operador');
+    const mock = criarMockExpress({ perfil: 'operador', originalUrl: '/clientes/pf' });
+
+    middleware(mock.req, mock.res, mock.next);
+    const res = mock.resultado();
+
+    assert.strictEqual(res.nextChamado, true);
+    assert.strictEqual(res.statusCode, 200);
   });
 
-  await t.test('operador deve ser bloqueado ao tentar criar (POST)', () => {
-    const resultado = simularControleAcesso('operador', 'POST');
-    assert.strictEqual(resultado.permitido, false);
-    assert.strictEqual(resultado.status, 403);
+  await t.test('operador deve ser bloqueado com status 403 HTML ao tentar acessar rota exclusiva de admin', () => {
+    const middleware = exigirPerfil('admin');
+    const mock = criarMockExpress({ perfil: 'operador', acceptsJson: false, originalUrl: '/clientes/pf/novo' });
+
+    middleware(mock.req, mock.res, mock.next);
+    const res = mock.resultado();
+
+    assert.strictEqual(res.nextChamado, false);
+    assert.strictEqual(res.statusCode, 403);
+    assert.strictEqual(res.contentType, 'html');
+    assert.ok(String(res.payload).includes('Acesso negado'));
   });
 
-  await t.test('operador deve ser bloqueado ao tentar editar (PUT)', () => {
-    const resultado = simularControleAcesso('operador', 'PUT');
-    assert.strictEqual(resultado.permitido, false);
-    assert.strictEqual(resultado.status, 403);
-  });
+  await t.test('operador deve ser bloqueado com status 403 JSON em requisições de API', () => {
+    const middleware = exigirPerfil('admin');
+    const mock = criarMockExpress({ perfil: 'operador', acceptsJson: true, originalUrl: '/api/produtos' });
 
-  await t.test('operador deve ser bloqueado ao tentar excluir (DELETE)', () => {
-    const resultado = simularControleAcesso('operador', 'DELETE');
-    assert.strictEqual(resultado.permitido, false);
-    assert.strictEqual(resultado.status, 403);
-  });
+    middleware(mock.req, mock.res, mock.next);
+    const res = mock.resultado();
 
-  await t.test('Usuário sem perfil deve ser bloqueado (401)', () => {
-    const resultado = simularControleAcesso(null, 'GET');
-    assert.strictEqual(resultado.permitido, false);
-    assert.strictEqual(resultado.status, 401);
+    assert.strictEqual(res.nextChamado, false);
+    assert.strictEqual(res.statusCode, 403);
+    assert.strictEqual(res.contentType, 'json');
+    assert.strictEqual(res.payload.mensagem, 'Acesso negado: seu perfil não possui permissão para esta ação.');
   });
 });
