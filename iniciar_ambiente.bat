@@ -32,6 +32,53 @@ set "NGINX_EXE=%NGINX_DIR%\nginx.exe"
 set "MYSQLADMIN=%MYSQL_DIR%\bin\mysqladmin.exe"
 set "ENV_FILE=%PROJECT_DIR%\.env"
 
+rem --- VERIFICACAO DE SINCRONIZACAO COM GITHUB (HD/SSD/PENDRIVE) ---
+where git >nul 2>&1
+if not errorlevel 1 (
+    if exist "%PROJECT_DIR%\.git" (
+        echo [GIT] Verificando sincronizacao com o GitHub...
+        git -C "%PROJECT_DIR%" fetch origin --quiet >nul 2>&1
+        if errorlevel 1 (
+            echo [AVISO] Nao foi possivel consultar o GitHub ^(modo offline^). Seguindo com arquivos locais...
+        ) else (
+            for /f %%C in ('git -C "%PROJECT_DIR%" rev-list --count HEAD..origin/main 2^>nul') do set "GIT_BEHIND=%%C"
+            for /f %%C in ('git -C "%PROJECT_DIR%" rev-list --count origin/main..HEAD 2^>nul') do set "GIT_AHEAD=%%C"
+            set "GIT_DIRTY="
+            for /f "delims=" %%S in ('git -C "%PROJECT_DIR%" status --porcelain 2^>nul') do set "GIT_DIRTY=1"
+
+            if not defined GIT_BEHIND set "GIT_BEHIND=0"
+            if not defined GIT_AHEAD set "GIT_AHEAD=0"
+
+            if "%GIT_BEHIND%"=="0" if "%GIT_AHEAD%"=="0" if not defined GIT_DIRTY (
+                echo [OK] Repositorio sincronizado com o GitHub.
+            ) else (
+                echo.
+                echo ============================================================
+                echo [ATENCAO] Este armazenamento nao esta sincronizado com o GitHub:
+                if not "%GIT_BEHIND%"=="0" echo   - Existem %GIT_BEHIND% commit^(s^) novos no GitHub para baixar.
+                if not "%GIT_AHEAD%"=="0" echo   - Existem %GIT_AHEAD% commit^(s^) locais ainda nao enviados ^(git push^).
+                if defined GIT_DIRTY echo   - Existem arquivos modificados localmente ainda nao salvos.
+                echo ============================================================
+                if not "%GIT_BEHIND%"=="0" (
+                    choice /C SN /N /M "Deseja sincronizar (baixar atualizacoes do GitHub) agora? [S/N]: "
+                    if errorlevel 2 (
+                        echo [GIT] Sincronizacao ignorada. Iniciando com a versao local atual...
+                    ) else (
+                        echo [GIT] Sincronizando com origin/main...
+                        git -C "%PROJECT_DIR%" pull --rebase origin main
+                        if errorlevel 1 (
+                            echo [ERRO] Falha ao sincronizar automaticamente. Resolva manualmente com git status.
+                            goto :startup_failed
+                        )
+                        echo [OK] Repositorio atualizado com sucesso!
+                    )
+                )
+                echo.
+            )
+        )
+    )
+)
+
 if not exist "%NODE_DIR%\node.exe" (
     echo [ERRO] Node.js nao encontrado em "%NODE_DIR%".
     goto :startup_failed
