@@ -1,4 +1,4 @@
-﻿<!-- =========================================================
+<!-- =========================================================
 ARQUIVO: frenteDeCaixa.ejs
 
 TELA DE FRENTE DE CAIXA PDV COM CORREÇÃO DE ALTURA (SEM CORTE)
@@ -151,7 +151,7 @@ Autor: Felipe Rodrigues - FullTime Technology
 <body>
 
   <!-- AREA OCULTA PARA EMISSÃO DO CUPOM IMPRESSO -->
-  <div id="area-impressao-cupom"></div>
+  <div id="area-impressao-cupom" data-nome-fantasia="<%= empresa.nomeFantasia %>" data-razao-social="<%= empresa.razaoSocial %>" data-cnpj="<%= empresa.cnpj %>" data-telefone="<%= empresa.telefone %>" data-cidade="<%= empresa.cidade %>" data-uf="<%= empresa.uf %>"></div>
 
   <!-- MODAL DE ESCANEAMENTO DE CÓDIGO DE BARRAS (CÂMERA + ARQUIVO LOCAL) -->
   <div class="modal fade" id="modalScanner" tabindex="-1" aria-hidden="true">
@@ -215,6 +215,10 @@ Autor: Felipe Rodrigues - FullTime Technology
     </div>
     <!-- DIREITA - CARRINHO COMPACTO -->
     <div class="pdv-right bg-body text-body" id="carrinho-container">
+      <div class="border-bottom pb-2 mb-2">
+        <div class="fw-bold text-success text-uppercase small"><%= empresa.nomeFantasia %></div>
+        <div class="text-muted" style="font-size: 0.75rem;"><%= empresa.razaoSocial %> &bull; CNPJ: <%= empresa.cnpj %></div>
+      </div>
       <h5 class="fw-bold border-bottom pb-2">🛒 Carrinho</h5>
       <div id="carrinho" class="flex-grow-1 overflow-auto pe-1 my-2"></div>
       <hr class="my-2 text-secondary">

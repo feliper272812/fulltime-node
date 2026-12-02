@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
     <%- include('../partials/head', { pageTitle: 'Orçamentos' }) %>
@@ -46,8 +46,9 @@
             <div class="card-body">
                 <% if (mensagem) { %><div class="alert alert-danger" role="alert"><%= mensagem %></div><% } %>
                 <div id="cabecalho-impressao-timbrado" class="text-center">
-                    <h2 class="fw-bold text-success mb-1">FULLTIME TECHNOLOGY</h2>
-                    <p class="text-muted small mb-2">Soluções Corporativas em Tecnologia &amp; Sistema PDV</p>
+                    <h2 class="fw-bold text-success mb-1 text-uppercase"><%= empresa.nomeFantasia %></h2>
+                    <p class="text-muted small mb-0"><%= empresa.razaoSocial %> &bull; CNPJ: <%= empresa.cnpj %></p>
+                    <p class="text-muted small mb-2"><%= empresa.cidade %>/<%= empresa.uf %> &bull; Tel: <%= empresa.telefone %> &bull; <%= empresa.email %></p>
                     <h4 class="fw-semibold border-top border-bottom py-1 text-uppercase text-secondary">Relatório Comercial de Orçamento</h4>
                 </div>
 
