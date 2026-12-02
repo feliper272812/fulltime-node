@@ -1,15 +1,15 @@
 /* =========================================================
-   ARQUIVO: public/js/jsonreader5.js
+   ARQUIVO: public/js/jsonreader5/jsonreader5.js
    Lógica de frontend do Editor JSON Hierárquico e Layout Dinâmico
    Autor: Felipe Rodrigues - FullTime Technology
-========================================================= */
+   ========================================================= */
 
 (function () {
     const raiz = document.documentElement.style;
 
     function medirLayout() {
-        const nav = document.querySelector('#nav-sistema-placeholder nav, #nav-sistema-placeholder .navbar');
-        const rodape = document.querySelector('#footer-placeholder footer, #footer-placeholder > *');
+        const nav = document.querySelector('nav.navbar, header nav');
+        const rodape = document.querySelector('footer.footer, footer');
 
         if (nav) {
             const fixo = getComputedStyle(nav).position === 'fixed';
@@ -27,11 +27,6 @@
         agendado = true;
         requestAnimationFrame(() => { agendado = false; medirLayout(); });
     }
-
-    Array.of('nav-sistema-placeholder', 'footer-placeholder').forEach(id => {
-        const el = document.getElementById(id);
-        if (el) new MutationObserver(agendarMedicao).observe(el, { childList: true, subtree: true });
-    });
 
     window.addEventListener('resize', agendarMedicao);
     window.addEventListener('load', agendarMedicao);
@@ -56,6 +51,7 @@ function renderEditor() {
     renderObject(jsonData, editor, 0);
     updatePreview();
 }
+
 function renderObject(obj, parent, level) {
     Object.keys(obj).forEach(key => {
         const value = obj[key];
@@ -119,10 +115,12 @@ function renderObject(obj, parent, level) {
         actions.className = 'd-flex gap-2';
 
         const btnAdd = document.createElement('button');
+        btnAdd.type = 'button';
         btnAdd.className = 'btn btn-success w-100';
         btnAdd.innerHTML = '+ Filho';
 
         const btnDelete = document.createElement('button');
+        btnDelete.type = 'button';
         btnDelete.className = 'btn btn-danger w-100';
         btnDelete.innerHTML = 'Excluir';
 
@@ -138,7 +136,6 @@ function renderObject(obj, parent, level) {
         header.appendChild(title);
         header.appendChild(row);
         node.appendChild(header);
-
         campoInput.addEventListener('change', () => {
             if (campoInput.value === key) return;
             obj[campoInput.value] = obj[key];
@@ -180,6 +177,7 @@ function renderObject(obj, parent, level) {
             delete obj[key];
             renderEditor();
         });
+
         if (typeof value === 'object' && value !== null) {
             const children = document.createElement('div');
             children.className = 'children';
@@ -206,8 +204,31 @@ function renderObject(obj, parent, level) {
     });
 }
 
+function carregarArquivoJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (event) {
+        try {
+            const parsed = JSON.parse(event.target.result);
+            if (typeof parsed !== 'object' || parsed === null) {
+                alert('O arquivo JSON deve conter um objeto ou array na raiz.');
+                return;
+            }
+            jsonData = parsed;
+            renderEditor();
+        } catch (error) {
+            alert('JSON inválido: ' + error.message);
+            console.error(error);
+        }
+    };
+    reader.readAsText(file, 'UTF-8');
+}
+
+const fileInput = document.getElementById('fileInput');
+
 document.getElementById('btnNovo').addEventListener('click', () => {
     jsonData = {};
+    if (fileInput) fileInput.value = '';
     renderEditor();
 });
 
@@ -216,30 +237,30 @@ document.getElementById('btnAdicionarRaiz').addEventListener('click', () => {
     renderEditor();
 });
 
-document.getElementById('fileInput').addEventListener('change', e => {
-    const file = e.target.files.at(0);
-    if (!file) return;
+if (fileInput) {
+    fileInput.addEventListener('click', () => {
+        fileInput.value = '';
+    });
 
-    const reader = new FileReader();
-    reader.onload = function (event) {
-        try {
-            jsonData = JSON.parse(event.target.result);
-            renderEditor();
-        } catch (error) {
-            alert('JSON inválido.');
-            console.error(error);
-        }
-    };
-    reader.readAsText(file);
-});
+    fileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        carregarArquivoJson(file);
+    });
+
+    if (fileInput.files && fileInput.files.length > 0) {
+        carregarArquivoJson(fileInput.files[0]);
+    }
+}
 
 document.getElementById('btnExportar').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(jsonData, null, 4)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(jsonData, null, 4)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'dados.json';
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
 });
 

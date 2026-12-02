@@ -38,9 +38,9 @@
     document.addEventListener('DOMContentLoaded', agendarMedicao);
 })();
 
-const URL_IA     = "https://jsdelivr.net";
-const URL_GIFUCT = "https://jsdelivr.net";
-const URL_GIFENC = "https://jsdelivr.net";
+const URL_IA     = "https://" + "cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+const URL_GIFUCT = "https://" + "cdn.jsdelivr.net/npm/gifuct-js@2.1.2/+esm";
+const URL_GIFENC = "https://" + "cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm";
 
 const MAX_LADO_GIF = 420;
 let dispositivoAtual = (typeof navigator !== "undefined" && "gpu" in navigator) ? "gpu" : "cpu";
