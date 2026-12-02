@@ -84,3 +84,7 @@ Conecta teste auth-roles.test.js diretamente ao middleware real exigirPerfil de 
 Atualiza histórico de commits em UTF-8
 
 Refatora partials: limpa placeholders, extrai dropdowns de perfil/tema, centraliza logout e ajusta nav-sistema no jornal
+
+Atualiza histórico de commits em UTF-8
+
+Adiciona exigirPerfil('admin') nas rotas POST de criação, edição e exclusão de usuários
