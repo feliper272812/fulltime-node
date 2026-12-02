@@ -226,6 +226,16 @@ if errorlevel 1 (
     goto :startup_failed
 )
 
+if exist "%PROJECT_DIR%\scripts\selecionar-empresa.js" (
+    if defined NEW_INSTALL (
+        "%NODE_DIR%\node.exe" "%PROJECT_DIR%\scripts\selecionar-empresa.js" --novo
+    ) else (
+        "%NODE_DIR%\node.exe" "%PROJECT_DIR%\scripts\selecionar-empresa.js"
+    )
+)
+
+
+
 echo %CIANO%[INFO]%RESET% Iniciando quatro instancias Node...
 for %%P in (3001 3002 3003 3004) do (
     set "PORT=%%P"
