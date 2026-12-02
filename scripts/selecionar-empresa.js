@@ -6,13 +6,16 @@
      node scripts/selecionar-empresa.js --novo    (nova instalação)
    ========================================================= */
 
+const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 
 const projectDir = path.resolve(__dirname, '..');
 const envPath = path.join(projectDir, '.env');
 
-require('dotenv').config({ path: envPath });
+if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(envPath);
+}
 
 const mysql = require('mysql2/promise');
 const {
