@@ -55,6 +55,10 @@ const jsonreader5Routes = require('./routes/jsonreader5');
 const removerFundoRoutes = require('./routes/remover-fundo');
 const videoChatRoutes = require('./routes/video-chat');
 
+/* /////////////////////////////////////////////////////////////////////// */
+const axRoutes = require('./routes/axRoutes');
+/* /////////////////////////////////////////////////////////////////////// */
+
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -301,6 +305,11 @@ app.use(async (req, res, next) => {
   app.use('/os', ordensServicoRoutes);
   app.use('/conversor-webm-mp4', conversorWebmMp4Routes);
   app.use('/apresentador', apresentadorRoutes);
+
+  /* ////////////////////////////////////////////////////// */
+  app.use('/api/ax', axRoutes);
+  /* ////////////////////////////////////////////////////// */
+
   app.use('/pdv', pdvRoutes);
   app.use('/jsonreader5', jsonreader5Routes);
   app.use('/remover-fundo', removerFundoRoutes);

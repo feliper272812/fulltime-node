@@ -1,0 +1,21 @@
+# FullTime Technology - Sistema Web (fulltime-node)
+> Plataforma corporativa modular desenvolvida em Node.js, Express, EJS, HTML5, CSS3, ES6 e MySQL.
+
+## Módulos Web (Interfaces EJS)
+- [Início / Painel](/): Tela inicial e navegação principal do sistema.
+- [VideoChat P2P & Grupo](/video-chat): Chamadas de vídeo e áudio WebRTC com suporte a múltiplos participantes e simulação local.
+- [Apresentador](/apresentador): Compartilhamento de tela, gravação em canvas PiP e transmissão ao vivo multi-peer.
+- [PDV - Ponto de Venda](/pdv): Frente de caixa e operações de venda.
+- [Ordens de Serviço](/os): Gestão e acompanhamento de ordens de serviço.
+- [Produtos & Orçamentos](/): Cadastro de produtos, clientes PJ e emissão de orçamentos.
+- [Fornecedores](/fornecedores): Gestão de fornecedores.
+- [Empresa](/empresa): Configurações da empresa ativa.
+- [Usuários](/usuarios): Gestão de acesso e autenticação.
+- [Conversor WebM para MP4](/conversor-webm-mp4): Ferramenta utilitária de conversão de vídeo.
+- [Remover Fundo](/remover-fundo): Processamento e remoção de fundo de imagens.
+- [JSON Reader 5](/jsonreader5): Leitor e inspetor estruturado de arquivos JSON.
+
+## Endpoints Estruturados para Agentes (AX - JSON)
+- `GET /api/ax/status`: Verifica saúde do servidor Node.js, latência do banco MySQL e módulos ativos (público / leitura).
+- `GET /api/ax/manifest`: Retorna o contrato estruturado (capacidades, métodos e parâmetros) para integração autônoma de agentes de IA.
+- `GET /api/ax/schema`: Descreve os esquemas de entidades principais do banco MySQL (somente metadados estruturais, sem dados sensíveis).
