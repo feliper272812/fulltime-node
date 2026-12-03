@@ -1,5 +1,5 @@
 /* =========================================================
-   ARQUIVO: public/js/apresentador.js
+   ARQUIVO: public/js/apresentador/apresentador.js
    Lógica de frontend do Apresentador (Canvas PiP, Gravação e WebRTC Multi-Peer)
    Autor: Felipe Rodrigues - FullTime Technology
 ========================================================= */
@@ -30,9 +30,50 @@ let scrS,
   t0,
   _o,
   lastRecording = null,
-  frameTick = 0;
+  frameTick = 0,
+  isPaused = false,
+  isEnding = false,
+  endingTimer = null,
+  capturingEntireMonitor = false;
+
 const pip = { x: 0.78, y: 0.66, show: false };
 let box = { x: 0, y: 0, w: 0, h: 0 };
+
+/* Pré-carregamento das 3 telas institucionais (Iniciando, Pausa e Encerrando) */
+const SLIDES_PATH = {
+  iniciando: '/images/Apresentação/apresentação-imagem.jpg',
+  pausa: '/images/Apresentação/apresentação-pausa.jpg',
+  encerrando: '/images/Apresentação/apresentação-encerrando.jpg',
+};
+
+const slidesImg = {};
+Object.entries(SLIDES_PATH).forEach(([chave, src]) => {
+  const img = new Image();
+  img.onload = () => {
+    slidesImg[chave] = img;
+  };
+  img.onerror = () => {
+    console.warn('Não foi possível carregar a imagem da apresentação:', src);
+  };
+  img.src = src;
+});
+
+function desenharImagemCobertura(img, W, H, fatorEscala = 0.68) {
+  const escala = Math.min((W * fatorEscala) / img.naturalWidth, (H * fatorEscala) / img.naturalHeight);
+  const w = img.naturalWidth * escala;
+  const h = img.naturalHeight * escala;
+  const x = (W - w) / 2;
+  const y = (H - h) / 2;
+
+  ctx.save();
+  ctx.drawImage(img, x, y, w, h);
+
+  // Moldura discreta para integrar a imagem reduzida ao fundo #0f1620
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = Math.max(2, W / 640);
+  ctx.strokeRect(x, y, w, h);
+  ctx.restore();
+}
 
 const msg = (t) => {
   const el = $('msg');
@@ -46,11 +87,25 @@ function draw() {
   frameTick = (frameTick + 1) % 60;
   ctx.fillStyle = '#0f1620';
   ctx.fillRect(0, 0, W, H);
-  if (scr.videoWidth) {
+
+  // Enquanto a aba do Apresentador estiver visível (!document.hidden) e compartilhando monitor ou guia,
+  // mantém a imagem institucional na tela, na gravação e no WebRTC — NUNCA tunela!
+  const abaApresentadorVisivel = !document.hidden;
+  const evitarTunelamento = Boolean(scrS && capturingEntireMonitor && abaApresentadorVisivel);
+
+  if (isEnding && slidesImg.encerrando) {
+    desenharImagemCobertura(slidesImg.encerrando, W, H);
+  } else if (isPaused && slidesImg.pausa) {
+    desenharImagemCobertura(slidesImg.pausa, W, H);
+  } else if (evitarTunelamento && slidesImg.iniciando) {
+    desenharImagemCobertura(slidesImg.iniciando, W, H);
+  } else if (scr.videoWidth && !evitarTunelamento) {
     const r = Math.min(W / scr.videoWidth, H / scr.videoHeight),
       w = scr.videoWidth * r,
       h = scr.videoHeight * r;
     ctx.drawImage(scr, (W - w) / 2, (H - h) / 2, w, h);
+  } else if (slidesImg.iniciando && (scrS || camS || rec)) {
+    desenharImagemCobertura(slidesImg.iniciando, W, H);
   } else {
     ctx.fillStyle = '#93a1b0';
     ctx.font = W / 42 + 'px sans-serif';
@@ -63,6 +118,8 @@ function draw() {
     ctx.fillStyle = frameTick < 30 ? '#198754' : '#1d2733';
     ctx.fillRect(W - 14, H - 14, 4, 4);
   }
+
+  // Câmera circular PiP sempre sobreposta (inclusive sobre as imagens de Iniciando, Pausa e Encerrando)
   box = { x: 0, y: 0, w: 0, h: 0 };
   if (pip.show && cam.videoWidth) {
     const s = ($('sz').value / 100) * W,
@@ -101,7 +158,6 @@ function draw() {
 const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'])));
 wk.onmessage = draw;
 draw();
-
 /* Arrastar a câmera */
 let drag = null;
 const pt = (e) => {
@@ -135,6 +191,7 @@ cv.onwheel = (e) => {
     $('sz').value = Math.min(45, Math.max(10, +$('sz').value - Math.sign(e.deltaY) * 2));
   }
 };
+
 /* Fluxo de saída: vídeo do canvas + áudio misturado (microfone e áudio da tela/sistema) */
 const out = () =>
   _o ||
@@ -144,19 +201,51 @@ const out = () =>
   ]));
 const setOn = (id, on, cls = 'btn-success', offCls = 'btn-outline-success') => {
   const el = $(id);
+  if (!el) return;
   el.classList.toggle(cls, on);
   el.classList.toggle(offCls, !on);
 };
+
+function definirPausa(pausado) {
+  isPaused = Boolean(pausado);
+  const btnPause = $('bPause');
+  if (btnPause) {
+    btnPause.textContent = isPaused ? '▶️ Retomar' : '⏸️ Pausar';
+    setOn('bPause', isPaused, 'btn-warning', 'btn-outline-warning');
+  }
+  draw();
+}
+
+function acionarTelaEncerrando() {
+  if (endingTimer) clearTimeout(endingTimer);
+  isEnding = true;
+  definirPausa(false);
+  draw();
+  endingTimer = setTimeout(() => {
+    isEnding = false;
+    endingTimer = null;
+    draw();
+  }, 4000);
+}
 
 async function stopScr() {
   scrS?.getTracks().forEach((t) => t.stop());
   scrS = null;
   scr.srcObject = null;
+  capturingEntireMonitor = false;
   $('bScr').textContent = 'Compartilhar tela / janela';
   setOn('bScr', false);
+  acionarTelaEncerrando();
 }
 
 async function startScr() {
+  if (endingTimer) {
+    clearTimeout(endingTimer);
+    endingTimer = null;
+  }
+  isEnding = false;
+  definirPausa(false);
+
   scrS = await navigator.mediaDevices.getDisplayMedia({
     video: { frameRate: 30, cursor: 'always' },
     audio: true,
@@ -164,12 +253,12 @@ async function startScr() {
     selfBrowserSurface: 'exclude',
     systemAudio: 'include',
   });
+
   const vTrack = scrS.getVideoTracks().at(0);
-  if (vTrack && vTrack.getSettings?.().displaySurface === 'browser' && document.hasFocus()) {
-    msg(
-      'Aviso: compartilhe uma janela diferente ou outro monitor/aba para evitar o efeito espelho infinito.',
-    );
-  }
+  const surface = vTrack?.getSettings?.().displaySurface;
+  // Ativa proteção anti-tunelamento sempre que compartilhar monitor inteiro ou guia do navegador
+  capturingEntireMonitor = surface !== 'window';
+
   scr.srcObject = scrS;
   await scr.play();
   if (scrS.getAudioTracks().length) {
@@ -178,6 +267,7 @@ async function startScr() {
   if (vTrack) vTrack.onended = stopScr;
   $('bScr').textContent = 'Parar compartilhamento';
   setOn('bScr', true);
+  draw();
   anunciarSala();
 }
 
@@ -189,8 +279,14 @@ $('bScr').onclick = async () => {
     await startScr();
   } catch (e) {
     scrS = null;
+    capturingEntireMonitor = false;
     msg('Não foi possível compartilhar a tela/janela: ' + e.message);
   }
+};
+
+$('bPause').onclick = () => {
+  msg();
+  definirPausa(!isPaused);
 };
 
 $('bCam').onclick = async () => {
@@ -248,8 +344,14 @@ $('bRec').onclick = async () => {
   await AC.resume();
   msg();
   if (rec) {
-    if (rec.state === 'recording') rec.requestData();
-    rec.stop();
+    // Exibe a tela "Encerrando transmissão" nos últimos 2,5s antes de finalizar o arquivo de vídeo
+    isEnding = true;
+    definirPausa(false);
+    draw();
+    setTimeout(() => {
+      if (rec && rec.state === 'recording') rec.requestData();
+      rec?.stop();
+    }, 2500);
     return;
   }
 
@@ -279,6 +381,8 @@ $('bRec').onclick = async () => {
   rec.onstop = () => {
     clearInterval(tmr);
     rec = null;
+    isEnding = false;
+    draw();
     setOn('bRec', false, 'btn-danger', 'btn-outline-danger');
     $('bRec').textContent = 'Gravar';
     const blob = new Blob(rchunks, { type: 'video/webm' });
@@ -440,6 +544,7 @@ $('unmuteBtn').onclick = () => {
   rv.play().catch(() => {});
   $('unmuteBtn').hidden = true;
 };
+
 async function entrarComoConvidado(ofertaCodificada, origemId = 'host', guestLabel = null) {
   msg();
   try {
@@ -520,14 +625,14 @@ async function gerarConviteParaGrupo(targetClientId = null) {
 }
 
 $('bOffer').onclick = () => {
-  gerarConviteParaGrupo();
-  anunciarSala();
+  gerarConviteParaGrupo(null);
 };
 
 $('bAns').onclick = async () => {
+  msg();
   try {
     const entry = pendingPeerId ? peers.get(pendingPeerId) : [...peers.values()].pop();
-    if (!entry) return msg('Gere um convite antes de colar a resposta.');
+    if (!entry) return msg('Gere um convite primeiro no passo 1.');
     await entry.pc.setRemoteDescription(dec($('ansIn').value));
     pendingPeerId = null;
     $('ansIn').value = '';
@@ -537,7 +642,6 @@ $('bAns').onclick = async () => {
 };
 
 $('bJoin').onclick = () => entrarComoConvidado($('offIn').value, 'host-manual');
-
 sim.onmessage = async ({ data }) => {
   if (!data || data.origemId === myId) return;
 
@@ -586,6 +690,7 @@ sim.onmessage = async ({ data }) => {
 document
   .querySelectorAll('.cp')
   .forEach((b) => (b.onclick = () => navigator.clipboard.writeText($(b.dataset.t).value)));
+
 /* Reproduzir gravação recebida e voltar ao modo ao vivo */
 function playReceived(url) {
   msg();
@@ -773,6 +878,11 @@ $('drop').ondrop = (e) => {
   $('drop').classList.remove('over');
   sendAll([...e.dataTransfer.files]);
 };
+
+/* Atualiza o canvas imediatamente ao alternar entre a janela do Apresentador e a tela compartilhada */
+window.addEventListener('focus', draw);
+window.addEventListener('blur', draw);
+document.addEventListener('visibilitychange', draw);
 
 document.addEventListener('DOMContentLoaded', () => {
   if (isClientTab) {
