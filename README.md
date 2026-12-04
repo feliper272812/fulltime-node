@@ -204,6 +204,92 @@ flowchart TD
 ├── iniciar_ambiente.bat           # Sobe MySQL, 4 instâncias Node.js e NGINX
 └── parar_ambiente.bat             # Encerra todos os serviços com segurança
 ```
+## 📊 Modelo da Base de Dados
+
+A aplicação utiliza um **MySQL** portável com o seguinte modelo relacional (ER).  O diagrama abaixo está em **Mermaid** e pode ser visualizado em editores compatíveis (ex.: VS Code com a extensão *Markdown Preview Mermaid* ou em sites como https://mermaid.live).
+
+```mermaid
+erDiagram
+    express_sessions {
+        BIGINT id PK "auto increment"
+        VARCHAR session_id "chave da sessão"
+        TEXT data "dados da sessão (JSON)"
+        TIMESTAMP expires "expiração"
+    }
+    usuarios {
+        INT id PK "auto increment"
+        VARCHAR username "login"
+        VARCHAR email "e‑mail"
+        VARCHAR password_hash "hash da senha"
+        VARCHAR nome "nome completo"
+        VARCHAR foto "caminho da foto"
+        ENUM role "admin | user"
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    clientes {
+        INT id PK
+        VARCHAR tipo "PF | PJ"
+        VARCHAR nome
+        VARCHAR cpf_cnpj
+        VARCHAR telefone
+        VARCHAR email
+        TEXT endereco
+        TIMESTAMP created_at
+    }
+    fornecedores {
+        INT id PK
+        VARCHAR nome
+        VARCHAR cnpj
+        VARCHAR contato
+        VARCHAR telefone
+        VARCHAR email
+        TEXT endereco
+        TIMESTAMP created_at
+    }
+    produtos {
+        INT id PK
+        VARCHAR codigo "código interno"
+        VARCHAR descricao
+        DECIMAL preco
+        INT estoque
+        INT fornecedor_id FK "referência a fornecedores.id"
+        TIMESTAMP created_at
+    }
+    orcamentos {
+        INT id PK
+        INT cliente_id FK "referência a clientes.id"
+        DECIMAL total
+        DATE data
+        ENUM status "aberto | aprovado | rejeitado"
+        TIMESTAMP created_at
+    }
+    ordem_servico {
+        INT id PK
+        INT cliente_id FK "referência a clientes.id"
+        INT produto_id FK "referência a produtos.id"
+        VARCHAR descricao
+        ENUM status "pendente | em_execucao | concluida"
+        TIMESTAMP created_at
+    }
+    noticias {
+        INT id PK
+        VARCHAR titulo
+        TEXT conteudo
+        DATE data_publicacao
+        VARCHAR autor
+        TIMESTAMP created_at
+    }
+    express_sessions ||--o{ usuarios : "session_user"
+    usuarios ||--o{ orcamentos : "cria"
+    clientes ||--o{ orcamentos : "possui"
+    fornecedores ||--o{ produtos : "fornece"
+    produtos ||--o{ ordem_servico : "é usado em"
+    clientes ||--o{ ordem_servico : "solicita"
+    usuarios ||--o{ noticias : "escreve"
+```
+
+> **Observação**: os nomes das tabelas e colunas são definidos nos arquivos `*_schema.js` dentro de `private/js/`. Caso altere o modelo, lembre‑se de atualizar os scripts de migração e os testes correspondentes.
 
 ---
 
