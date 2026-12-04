@@ -14,7 +14,7 @@
     "migrate:orcamentos-json": "node scripts/import-orcamentos-json.js",
     "migrate:ordens-servico-json": "node scripts/import-ordens-servico-json.js",
     "migrate:news-json": "node scripts/import-news-json.js",
-    "test": "node --test"
+    "test": "node --test test/*.test.js"
   },
   "keywords": [],
   "author": "Felipe Rodrigues",

@@ -125,7 +125,9 @@ function dataISO(valor, rotulo, apenasData = false) {
     }
     return data[1];
   }
-  const data = new Date(valor);
+  const texto = valor.trim();
+  const dataComHoraMySQL = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(texto);
+  const data = new Date(dataComHoraMySQL ? texto.replace(' ', 'T') + 'Z' : texto);
   if (Number.isNaN(data.getTime())) throw new Error(`O campo ${rotulo} contém uma data inválida.`);
   return data.toISOString();
 }

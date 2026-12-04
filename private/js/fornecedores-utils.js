@@ -11,7 +11,8 @@ const {
   dataISO,
   normalizarCNPJ,
   calcularDigitoCNPJ,
-  validarCNPJ
+  validarCNPJ,
+  formatarCNPJ
 } = require('./shared');
 
 function normalizarFornecedor(dados) {
@@ -48,6 +49,7 @@ function normalizarFornecedor(dados) {
     id,
     razaoSocial,
     cnpj,
+    cnpjValido: true,
     nomeFantasia: textoCampo(dados, Array.of('nomeFantasia', 'fantasia'), 200, 'nome fantasia'),
     ie: textoCampo(dados, Array.of('ie', 'inscricaoEstadual'), 30, 'inscrição estadual'),
     dataAbertura: dataISO(textoCampo(dados, 'dataAbertura', 40, 'data de abertura'), 'data de abertura', true),
@@ -85,5 +87,8 @@ function gerarCNPJFicticio(ocupados = new Set()) {
 
 module.exports = {
   normalizarFornecedor,
-  gerarCNPJFicticio
+  gerarCNPJFicticio,
+  normalizarCNPJ,
+  validarCNPJ,
+  formatarCNPJ
 };
