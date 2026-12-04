@@ -1,0 +1,74 @@
+<!-- =========================================================
+  ARQUIVO: views/index/gabriel-constantino.ejs
+  Perfil Gabriel Constantino (Layout Padrao Responsivo + MySQL Vitrine)
+  Autor: Felipe Rodrigues - FullTime Technology
+========================================================= -->
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+  <%- include('../partials/head', { pageTitle: 'Gabriel Constantino' }) %>
+  <style>
+    html, body { height: 100%; overflow: hidden !important; }
+    #gabrielCard {
+      position: fixed !important;
+      top: calc(var(--navbar-height, 56px) + 6px) !important;
+      bottom: 36px !important;
+      left: 12px !important;
+      right: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #gabrielCard > .card-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+    }
+    #gabrielCard .coin img {
+      object-fit: cover !important;
+    }
+  </style>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main class="container-fluid">
+    <div id="gabrielCard" class="card card-custom border-0">
+      <div class="card-header bg-success text-white">
+        <h3 class="mb-0 text-center">Gabriel Constantino</h3>
+      </div>
+      <div class="card-body px-4 py-3">
+        <div class="coin-container mb-3">
+          <div class="coin" id="coinLogo" style="<%= (typeof vitrine !== 'undefined' && vitrine.styleVars) ? vitrine.styleVars : '' %>" title="Clique para pausar ou retomar a rotação">
+            <img src="<%= (typeof vitrine !== 'undefined' && vitrine.imagemUrl) ? vitrine.imagemUrl : '/images/Usuarios/Gabriel2.png' %>" alt="Gabriel Constantino">
+          </div>
+        </div>
+
+        <div class="w-100" style="max-width: 1140px;">
+          <h4 class="text-success fw-bold text-center mb-3">Vereador Gabriel Constantino - PT</h4>
+          <p class="lead mb-0" style="text-align: justify;">
+            Gabriel Constantino é canoense, nasceu no gracinha. Cresceu na Estância Velha e no Guajuviras,
+            estudou na EMEF Arthur Oscar Jochins e na EEEM Margot Giacomazzi, onde começou a fazer política
+            no grêmio estudantil em 2016. Formado em Relações Internacionais pela UFRGS e mestrado em
+            Planejamento Urbano e Regional também pela UFRGS, constrói diariamente sua trajetória política
+            transformando seu conhecimento técnico em ação concreta na cidade. Gabriel sabe que a educação
+            transforma vidas. Foi pela educação pública que construiu sua trajetória, sem esquecer de onde
+            veio e por quem faz política. Na Câmara, tem sido uma voz firme na fiscalização da Prefeitura
+            de Canoas, na defesa da transparência, dos serviços públicos, pelo andamento das obras de
+            reconstrução e a participação popular. Com origem popular e atuação presente desde as vilas ao
+            centro, Gabriel representa uma nova geração da esquerda: preparada, combativa e comprometida
+            com uma cidade mais justa, democrática e humana.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/scripts') %>
+  <script>document.addEventListener('DOMContentLoaded', () => { if (window.FTUtils) window.FTUtils.iniciarMoeda3D('coinLogo'); });</script>
+</body>
+</html>

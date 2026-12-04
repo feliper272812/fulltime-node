@@ -1,4 +1,5 @@
-﻿/* =========================================================
+const { obterVitrinePorSlug } = require('../private/js/vitrine-config');
+/* =========================================================
    ARQUIVO: routes/index.js
    Rotas principais, autenticação e telas gerais do sistema
    Autor: Felipe Rodrigues - FullTime Technology
@@ -178,14 +179,17 @@ router.get('/logout', (req, res) => {
 // Rotas de telas gerais do sistema (apontando para views/index/)
 router.get('/index-sistema', exigirAutenticacao, (req, res) => res.render('index/index-sistema'));
 router.get('/retaguarda', exigirAutenticacao, (req, res) => res.render('index/retaguarda'));
-router.get('/terra', exigirAutenticacao, (req, res) => res.render('index/index-terra'));
-router.get('/fulltime', exigirAutenticacao, (req, res) => res.render('index/index-fulltime'));
-router.get('/brasil', exigirAutenticacao, (req, res) => res.render('index/index-brasil'));
-router.get('/rs', exigirAutenticacao, (req, res) => res.render('index/index-rs'));
-router.get('/canoas', exigirAutenticacao, (req, res) => res.render('index/index-canoas'));
-router.get('/sesc', exigirAutenticacao, (req, res) => res.render('index/index-sesc'));
-router.get('/constantino', exigirAutenticacao, (req, res) => res.render('index/index-constantino'));
-router.get('/pt', exigirAutenticacao, (req, res) => res.render('index/index-pt'));
+router.get('/terra', exigirAutenticacao, async (req, res) => res.render('index/index-terra', { vitrine: await obterVitrinePorSlug('terra') }));
+router.get('/about', exigirAutenticacao, async (req, res) => res.render('index/about', { vitrine: await obterVitrinePorSlug('about') }));
+router.get('/fulltime', exigirAutenticacao, async (req, res) => res.render('index/index-fulltime', { vitrine: await obterVitrinePorSlug('fulltime') }));
+router.get('/brasil', exigirAutenticacao, async (req, res) => res.render('index/index-brasil', { vitrine: await obterVitrinePorSlug('brasil') }));
+router.get('/rs', exigirAutenticacao, async (req, res) => res.render('index/index-rs', { vitrine: await obterVitrinePorSlug('rs') }));
+router.get('/canoas', exigirAutenticacao, async (req, res) => res.render('index/index-canoas', { vitrine: await obterVitrinePorSlug('canoas') }));
+router.get('/sesc', exigirAutenticacao, async (req, res) => res.render('index/index-sesc', { vitrine: await obterVitrinePorSlug('sesc') }));
+router.get('/constantino', exigirAutenticacao, async (req, res) => res.render('index/index-constantino', { vitrine: await obterVitrinePorSlug('constantino') }));
+router.get('/gabriel-constantino', exigirAutenticacao, async (req, res) => res.render('index/gabriel-constantino', { vitrine: await obterVitrinePorSlug('gabriel-constantino') }));
+router.get('/felipe', exigirAutenticacao, async (req, res) => res.render('index/felipe', { vitrine: await obterVitrinePorSlug('felipe') }));
+router.get('/pt', exigirAutenticacao, async (req, res) => res.render('index/index-pt', { vitrine: await obterVitrinePorSlug('pt') }));
 
 router.get('/sistema', exigirAutenticacao, (req, res) => {
   res.redirect('/index-sistema');

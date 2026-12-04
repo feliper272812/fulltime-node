@@ -1,0 +1,72 @@
+<!-- =========================================================
+  ARQUIVO: views/index/felipe.ejs
+  Perfil Felipe Rodrigues (Layout Padrao Responsivo + MySQL Vitrine)
+  Autor: Felipe Rodrigues - FullTime Technology
+========================================================= -->
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+  <%- include('../partials/head', { pageTitle: 'Felipe Rodrigues' }) %>
+  <style>
+    html, body { height: 100%; overflow: hidden !important; }
+    #felipeCard {
+      position: fixed !important;
+      top: calc(var(--navbar-height, 56px) + 6px) !important;
+      bottom: 36px !important;
+      left: 12px !important;
+      right: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #felipeCard > .card-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+    }
+    #felipeCard .coin img {
+      object-fit: cover !important;
+    }
+  </style>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main class="container-fluid">
+    <div id="felipeCard" class="card card-custom border-0">
+      <div class="card-header bg-success text-white">
+        <h3 class="mb-0 text-center">Felipe Rodrigues</h3>
+      </div>
+      <div class="card-body px-4 py-3">
+        <div class="coin-container mb-3">
+          <div class="coin" id="coinLogo" style="<%= (typeof vitrine !== 'undefined' && vitrine.styleVars) ? vitrine.styleVars : '' %>" title="Clique para pausar ou retomar a rotação">
+            <img src="<%= (typeof vitrine !== 'undefined' && vitrine.imagemUrl) ? vitrine.imagemUrl : '/images/Usuarios/Felipe.jpg' %>" alt="Felipe Rodrigues">
+          </div>
+        </div>
+
+        <div class="w-100" style="max-width: 1140px;">
+          <h4 class="text-success fw-bold text-center mb-3">Felipe Rodrigues</h4>
+          <p class="lead mb-0" style="text-align: justify;">
+            Felipe Rodrigues é cientista, especialista em Desenvolvimento de software e hardware,
+            Internet das Coisas "IoT", quarta revolução industrial e tecnologias sustentáveis. Com larga
+            experiência no setor, apresentou protótipo de Hardware e Software para cidades inteligentes no
+            FISL 18 PUC-RS, onde também foi palestrante sobre o tema. Participou do 15° Painéis da
+            engenharia "Agentes e Possibilidades", Desenvolveu o protótipo TRIWEB para a Associação Software
+            Livre "ASL" e tem atuado como militante do software livre e de código aberto, bem como de
+            hardware aberto. Além disto, Felipe é militante em saúde mental, tendo atuado como delegado
+            titular nas conferências municipal (Canoas - RS), Estadual (RS) e suplente de delegado Federal.
+            Conselheiro em dependência química e voluntário em ações sociais.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/scripts') %>
+  <script>document.addEventListener('DOMContentLoaded', () => { if (window.FTUtils) window.FTUtils.iniciarMoeda3D('coinLogo'); });</script>
+</body>
+</html>

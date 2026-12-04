@@ -107,6 +107,13 @@ function mascararIE(valor) {
     return limpo.length > 3 ? `${limpo.slice(0, 3)}/${limpo.slice(3)}` : limpo;
 }
 
+function iniciarMoeda3D(idElemento = 'coinLogo') {
+    const coin = document.getElementById(idElemento);
+    if (!coin) return null;
+    coin.addEventListener('click', () => coin.classList.toggle('pausada'));
+    return coin;
+}
+
 window.FTUtils = {
     normalizarDocumento,
     normalizarCNPJ: normalizarDocumento,
@@ -120,5 +127,6 @@ window.FTUtils = {
     mascararCelular: mascararTelefone,
     mascararCEP,
     formatarMoedaBR,
-    escaparHTML
+    escaparHTML,
+    iniciarMoeda3D
 };

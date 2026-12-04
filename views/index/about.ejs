@@ -1,0 +1,67 @@
+<!-- =========================================================
+  ARQUIVO: views/index/about.ejs
+  Sobre a FullTime Technology
+  Autor: Felipe Rodrigues - FullTime Technology
+========================================================= -->
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+  <%- include('../partials/head', { pageTitle: 'Sobre a FullTime' }) %>
+  <style>
+    html, body { height: 100%; overflow: hidden !important; }
+    #aboutCard {
+      position: fixed !important;
+      top: calc(var(--navbar-height, 56px) + 6px) !important;
+      bottom: 36px !important;
+      left: 12px !important;
+      right: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #aboutCard > .card-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main class="container-fluid">
+    <div id="aboutCard" class="card card-custom border-0">
+      <div class="card-header bg-success text-white">
+        <h3 class="mb-0 text-center">Sobre a FullTime Technology</h3>
+      </div>
+      <div class="card-body px-4 py-3">
+        <div class="coin-container">
+          <div class="coin" id="coinLogo" style="<%= (typeof vitrine !== 'undefined' && vitrine.styleVars) ? vitrine.styleVars : '' %>" title="Clique para pausar ou retomar a rotação">
+            <img src="<%= (typeof vitrine !== 'undefined' && vitrine.imagemUrl) ? vitrine.imagemUrl : '/images/Logotipos/logob-2-fundo-preto.png' %>" alt="Logotipo FullTime Technology">
+          </div>
+        </div>
+
+        <div class="w-100" style="max-width: 1140px;">
+          <p class="lead mb-3" style="text-align: justify;">
+            A FullTime Technology é uma pseudo organização não governamental sem fins lucrativos,
+            que tem por objetivo fomentar a disseminação do software livre e de código aberto, bem como
+            hardware de arquitetura aberta, tecnologias de ponta como Hardware e software para IoT
+            "Internet das coisas", Sistemas sustentáveis como Biodigestores, Células fotovoltaicas,
+            aquecedores solares de água e etc. para comunidades e pessoas em situação de alta vulnerabilidade.
+          </p>
+          <p class="lead fw-semibold text-success mb-0" style="text-align: justify;">
+            A FullTime Technology, de fato não existe! É apenas uma ideia!
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/scripts') %>
+  <script src="/js/about.js"></script>
+</body>
+</html>

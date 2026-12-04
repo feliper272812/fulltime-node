@@ -1,43 +1,53 @@
-﻿<!doctype html>
-<html lang="pt-br" data-bs-theme="auto">
+<!-- =========================================================
+  ARQUIVO: views/index/index-pt.ejs
+  Logotipo 3D Partido dos Trabalhadores (Layout Padrao Responsivo + MySQL Vitrine)
+  Autor: Felipe Rodrigues - FullTime Technology
+========================================================= -->
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <%- include('../partials/head', { pageTitle: 'PT' }) %>
+  <%- include('../partials/head', { pageTitle: 'Partido dos Trabalhadores' }) %>
   <style>
-    html,
-    body {
-      min-height: 100%;
+    html, body { height: 100%; overflow: hidden !important; }
+    #ptCard {
+      position: fixed !important;
+      top: calc(var(--navbar-height, 56px) + 6px) !important;
+      bottom: 36px !important;
+      left: 12px !important;
+      right: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
     }
-
-    body {
-      padding-bottom: 40px;
-    }
-
-    .brand-stage {
+    #ptCard > .card-body {
+      flex: 1 1 auto;
       display: flex;
-      flex: 1;
-      min-height: calc(100vh - var(--navbar-height, 56px) - 42px);
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-    }
-
-    .brand-stage img {
-      width: min(420px, 78vw);
-      max-height: calc(100vh - var(--navbar-height, 56px) - 48px);
-      object-fit: contain;
+      align-items: center;
     }
   </style>
 </head>
-<body class="d-flex flex-column">
-  <%- include('../partials/nav-sistema') %>
+<body>
+  <%- include('../partials/navbar') %>
 
-  <main class="brand-stage">
-    <img src="/images/Logotipos/Estrela_pt-letras-brancas.png" alt="Símbolo do Partido dos Trabalhadores">
+  <main class="container-fluid">
+    <div id="ptCard" class="card card-custom border-0">
+      <div class="card-header bg-success text-white">
+        <h3 class="mb-0 text-center">Partido dos Trabalhadores</h3>
+      </div>
+      <div class="card-body px-4 py-3">
+        <div class="coin-container m-0">
+          <div class="coin" id="coinLogo" style="<%= (typeof vitrine !== 'undefined' && vitrine.styleVars) ? vitrine.styleVars : '' %>" title="Clique para pausar ou retomar a rotação">
+            <img src="<%= (typeof vitrine !== 'undefined' && vitrine.imagemUrl) ? vitrine.imagemUrl : '/images/Logotipos/Estrela_pt-letras-brancas.png' %>" alt="Logotipo Partido dos Trabalhadores">
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <%- include('../partials/footer') %>
   <%- include('../partials/scripts') %>
+  <script>document.addEventListener('DOMContentLoaded', () => { if (window.FTUtils) window.FTUtils.iniciarMoeda3D('coinLogo'); });</script>
 </body>
 </html>
-
-
-
