@@ -1,4 +1,4 @@
-﻿<!-- =========================================================
+<!-- =========================================================
 ARQUIVO: apresentador.ejs
 
 SISTEMA DE APRESENTAÇÃO, GRAVAÇÃO E TRANSMISSÃO P2P / SALA EM GRUPO
@@ -21,35 +21,6 @@ SISTEMA DE APRESENTAÇÃO, GRAVAÇÃO E TRANSMISSÃO P2P / SALA EM GRUPO
 <html lang="pt-br" data-bs-theme="auto">
   <head>
     <%- include('../partials/head', { pageTitle: 'Apresentador' }) %>
-
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        let cssCarregado = false;
-        for (let i = 0; i < document.styleSheets.length; i++) {
-          try {
-            let sheet = document.styleSheets[i];
-            if (sheet.href && sheet.href.indexOf('bootstrap.min.css') !== -1) {
-              if (sheet.cssRules && sheet.cssRules.length > 0) {
-                cssCarregado = true;
-                break;
-              }
-            }
-          } catch (e) {}
-        }
-
-        if (!cssCarregado) {
-          alert('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-          console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-
-          let cdn = document.createElement('link');
-          cdn.rel = 'stylesheet';
-          cdn.href = 'https://jsdelivr.net';
-          cdn.integrity = 'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
-          cdn.crossOrigin = 'anonymous';
-          document.head.appendChild(cdn);
-        }
-      });
-    </script>
     <style>
       html,
       body {

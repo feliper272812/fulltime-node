@@ -5,22 +5,22 @@
 ========================================================= */
 
 const express = require('express');
-const mysql = require('mysql2/promise');
 const path = require('path');
 const {
   normalizarProduto,
-  dataHoraParaMySQL: dataHoraProdutoParaMySQL,
-  dataHoraDoMySQL: dataHoraProdutoDoMySQL,
-  formatarDataBR: formatarDataBRProduto,
   formatarMoeda: formatarMoedaProduto
 } = require('../private/js/produtos-utils');
 const {
   dbConfig,
   DB_NAME,
   exigirAutenticacao,
-  exigirPerfil, obterConexao,
+  exigirPerfil,
+  obterConexao,
   idValido,
-  escaparCampoCSV
+  escaparCampoCSV,
+  dataHoraParaMySQL: dataHoraProdutoParaMySQL,
+  dataHoraDoMySQL: dataHoraProdutoDoMySQL,
+  formatarDataBR: formatarDataBRProduto
 } = require('../private/js/shared');
 
 const router = express.Router();

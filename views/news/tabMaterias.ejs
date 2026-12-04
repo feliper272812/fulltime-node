@@ -1,16 +1,12 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
     <%- include('../partials/head', { pageTitle: `Grade de matérias - ${edicao.titulo}` }) %>
     <style>
-        body { min-height: 100%; padding: 72px 0 56px; background: #f5f7fb; }
-        [data-bs-theme="dark"] body { background: #121414; }
-        .card-custom { border-radius: 16px; box-shadow: 0 0 25px rgba(0,0,0,.08); }
         .coluna-jornal { min-height: 300px; }
         .card-materia { transition: transform .15s ease-in-out, box-shadow .15s ease-in-out; }
         .card-materia:hover { transform: translateY(-2px); box-shadow: var(--bs-box-shadow-sm) !important; }
         .resumo-materia { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .btn-xs { padding: 1px 5px; font-size: .72rem; border-radius: 3px; font-weight: 600; }
     </style>
 </head>
 <body>

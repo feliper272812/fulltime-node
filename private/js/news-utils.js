@@ -1,16 +1,12 @@
 const { randomBytes } = require('crypto');
+const { textoCampo } = require('./shared');
 
 const STATUS_EDICOES = ['Editando', 'Fechada'];
 const TIPOS_MATERIA = ['foto-esquerda', 'imagem-grande', 'texto', 'manchete', 'opiniao'];
 const STATUS_MATERIA = ['Ativo', 'Inativo'];
 
 function lerTexto(dados, campo, maximo, rotulo, obrigatorio = false) {
-  const valor = dados[campo];
-  if (valor !== undefined && valor !== null && typeof valor !== 'string' && typeof valor !== 'number') {
-    throw new Error(`O campo ${rotulo} é inválido.`);
-  }
-  const texto = valor == null ? '' : String(valor).trim();
-  if (texto.length > maximo) throw new Error(`O campo ${rotulo} excede o limite permitido.`);
+  const texto = textoCampo(dados, campo, maximo, rotulo);
   if (obrigatorio && !texto) throw new Error(`Informe ${rotulo}.`);
   return texto;
 }

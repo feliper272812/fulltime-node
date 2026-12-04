@@ -3,11 +3,6 @@
 <head>
     <%- include('../partials/head', { pageTitle: 'Orçamentos' }) %>
     <style>
-        body { min-height: 100%; padding: 72px 0 56px; background: #f5f7fb; }
-        [data-bs-theme="dark"] body { background: #121414; }
-        .card-custom { border-radius: 16px; box-shadow: 0 0 25px rgba(0,0,0,.08); }
-        .titulo-secao { color: var(--bs-success); font-weight: bold; margin-bottom: 20px; }
-        .form-label { font-weight: 600; }
         #cabecalho-impressao-timbrado { display: none; }
         @media print {
             body { padding: 0 !important; background: #fff !important; color: #000 !important; }
@@ -62,7 +57,10 @@
                             </div>
                             <div class="col-md-10 mb-3">
                                 <label class="form-label" for="cliente">Cliente</label>
-                                <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamento.cliente || '' %>" placeholder="Nome completo do cliente solicitante" required>
+                                <div class="input-group">
+    <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamento.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
+    <button type="button" class="btn btn-outline-success" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; } })">🔍 Buscar Cliente</button>
+</div>
                             </div>
                         </div>
                     </section>
@@ -114,6 +112,7 @@
     <%- include('../partials/scripts') %>
     <script type="application/json" id="orcamentoInicial"><%- JSON.stringify(orcamento).replace(/</g, '\\u003c') %></script>
     <script src="/js/cadOrcamentos.js"></script>
+    <script src="/js/buscar-cliente-modal.js"></script>
 </body>
 </html>
 

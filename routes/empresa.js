@@ -16,7 +16,7 @@ const {
   validarCNPJ,
   formatarCNPJ,
   normalizarCNPJ
-} = require('../private/js/clientes-pj-utils');
+} = require('../private/js/clientes');
 
 const {
   listarEmpresas,

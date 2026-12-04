@@ -1,17 +1,17 @@
-const { dataHoraParaMySQL, dataHoraDoMySQL } = require('./clientes-pj-utils');
+/* =========================================================
+   ARQUIVO: private/js/ordens-servico-utils.js
+   Regras exclusivas de Ordens de Servico (/os)
+   Depende de: private/js/shared.js
+   Autor: Felipe Rodrigues - FullTime Technology
+========================================================= */
+
+const { textoCampo } = require('./shared');
 
 const STATUS_ORDENS_SERVICO = ['Aberta', 'Em Andamento', 'Finalizada', 'Cancelada'];
 const PRIORIDADES_ORDENS_SERVICO = ['Baixa', 'Média', 'Alta', 'Urgente'];
 
 function lerTexto(dados, nomes, maximo, rotulo, obrigatorio = false) {
-  const nome = nomes.find(chave => dados[chave] !== undefined);
-  const valor = nome ? dados[nome] : '';
-  if (valor !== null && typeof valor !== 'string' && typeof valor !== 'number') {
-    throw new Error(`O campo ${rotulo} é inválido.`);
-  }
-
-  const texto = valor == null ? '' : String(valor).trim();
-  if (texto.length > maximo) throw new Error(`O campo ${rotulo} excede o limite permitido.`);
+  const texto = textoCampo(dados, nomes, maximo, rotulo);
   if (obrigatorio && !texto) throw new Error(`Informe ${rotulo}.`);
   return texto;
 }
@@ -69,26 +69,16 @@ function normalizarOrdemServico(dados) {
     }
   }
 
-  const maoDeObraCentavos = normalizarValor(
-    dados.maoDeObra ?? dados.mao_obra ?? dados.valorMaoObra,
-    'mão de obra'
-  );
+  const maoDeObraCentavos = normalizarValor(dados.maoDeObra ?? dados.mao_obra ?? dados.valorMaoObra, 'mão de obra');
   const pecasCentavos = normalizarValor(dados.pecas ?? dados.valorPecas, 'peças');
   const descontoCentavos = normalizarValor(dados.desconto ?? dados.valorDesconto, 'desconto');
   const subtotalCentavos = maoDeObraCentavos + pecasCentavos;
   if (descontoCentavos > subtotalCentavos) {
     throw new Error('O desconto não pode ser maior que a soma dos serviços e peças.');
   }
-  const totalCentavos = subtotalCentavos - descontoCentavos;
 
-  const cliente = lerTexto(dados, ['cliente', 'clienteNome', 'nomeCliente'], 255, 'o nome do cliente', true);
-  const relatoProblema = lerTexto(
-    dados,
-    ['relatoProblema', 'problema', 'defeito', 'descricaoProblema'],
-    10000,
-    'o relato do problema',
-    true
-  );
+  const cliente = lerTexto(dados, Array.of('cliente', 'clienteNome', 'nomeCliente'), 255, 'o nome do cliente', true);
+  const relatoProblema = lerTexto(dados, Array.of('relatoProblema', 'problema', 'defeito', 'descricaoProblema'), 10000, 'o relato do problema', true);
 
   return {
     id,
@@ -96,19 +86,19 @@ function normalizarOrdemServico(dados) {
     status: normalizarOpcao(dados.status, STATUS_ORDENS_SERVICO, 'status', 'Aberta'),
     prioridade: normalizarOpcao(dados.prioridade, PRIORIDADES_ORDENS_SERVICO, 'prioridade', 'Média'),
     cliente,
-    telefone: lerTexto(dados, ['telefone', 'clienteTelefone', 'telefoneCliente'], 30, 'o telefone'),
-    equipamento: lerTexto(dados, ['equipamento', 'produto'], 150, 'o equipamento'),
-    marca: lerTexto(dados, ['marca'], 100, 'a marca'),
-    modelo: lerTexto(dados, ['modelo'], 100, 'o modelo'),
-    numeroSerie: lerTexto(dados, ['numeroSerie', 'numero_serie', 'serie'], 150, 'o número de série'),
-    acessorios: lerTexto(dados, ['acessorios', 'acessórios'], 5000, 'os acessórios'),
+    telefone: lerTexto(dados, Array.of('telefone', 'clienteTelefone', 'telefoneCliente'), 30, 'o telefone'),
+    equipamento: lerTexto(dados, Array.of('equipamento', 'produto'), 150, 'o equipamento'),
+    marca: lerTexto(dados, 'marca', 100, 'a marca'),
+    modelo: lerTexto(dados, 'modelo', 100, 'o modelo'),
+    numeroSerie: lerTexto(dados, Array.of('numeroSerie', 'numero_serie', 'serie'), 150, 'o número de série'),
+    acessorios: lerTexto(dados, Array.of('acessorios', 'acessórios'), 5000, 'os acessórios'),
     relatoProblema,
-    servicoExecutado: lerTexto(dados, ['servicoExecutado', 'servico', 'serviço'], 10000, 'o serviço executado'),
+    servicoExecutado: lerTexto(dados, Array.of('servicoExecutado', 'servico', 'serviço'), 10000, 'o serviço executado'),
     maoDeObra: maoDeObraCentavos / 100,
     pecas: pecasCentavos / 100,
     desconto: descontoCentavos / 100,
-    valorTotal: totalCentavos / 100,
-    observacoes: lerTexto(dados, ['observacoes', 'observações'], 10000, 'as observações'),
+    valorTotal: (subtotalCentavos - descontoCentavos) / 100,
+    observacoes: lerTexto(dados, Array.of('observacoes', 'observações'), 10000, 'as observações'),
     dataCadastro: dados.dataCadastro || dados.data_cadastro || new Date().toISOString(),
     dataAlteracao: dados.dataAlteracao || dados.data_alteracao || new Date().toISOString()
   };
@@ -118,7 +108,5 @@ module.exports = {
   STATUS_ORDENS_SERVICO,
   PRIORIDADES_ORDENS_SERVICO,
   normalizarOrdemServico,
-  normalizarDataAbertura,
-  dataHoraParaMySQL,
-  dataHoraDoMySQL
+  normalizarDataAbertura
 };

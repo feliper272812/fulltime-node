@@ -5,23 +5,9 @@
 ========================================================= */
 
 const express = require('express');
-const mysql = require('mysql2/promise');
-const { formatarDataBR } = require('../private/js/clientes-pf-utils');
 const { formatarMoeda: formatarMoedaProduto } = require('../private/js/produtos-utils');
-const {
-  STATUS_ORDENS_SERVICO,
-  PRIORIDADES_ORDENS_SERVICO,
-  normalizarOrdemServico,
-  dataHoraParaMySQL: dataHoraOrdemServicoParaMySQL
-} = require('../private/js/ordens-servico-utils');
-const {
-  dbConfig,
-  DB_NAME,
-  exigirAutenticacao,
-  exigirPerfil, obterConexao,
-  idValido,
-  escaparCampoCSV
-} = require('../private/js/shared');
+const { STATUS_ORDENS_SERVICO, PRIORIDADES_ORDENS_SERVICO, normalizarOrdemServico } = require('../private/js/ordens-servico-utils');
+const { dbConfig, DB_NAME, exigirAutenticacao, exigirPerfil, obterConexao, idValido, escaparCampoCSV, formatarDataBR, dataHoraParaMySQL: dataHoraOrdemServicoParaMySQL } = require('../private/js/shared');
 
 const router = express.Router();
 

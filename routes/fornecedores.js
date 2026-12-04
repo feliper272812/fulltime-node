@@ -5,32 +5,28 @@
 ========================================================= */
 
 const express = require('express');
-const mysql = require('mysql2/promise');
 const {
   normalizarFornecedor,
+  gerarCNPJFicticio
+} = require('../private/js/fornecedores-utils');
+const {
+  ESTADOS: ESTADOS_BR,
+  dbConfig,
+  DB_NAME,
+  exigirAutenticacao,
+  exigirPerfil,
+  obterConexao,
+  idValido,
+  escaparCampoCSV,
   normalizarCNPJ: normalizarCNPJFornecedor,
   validarCNPJ: validarCNPJFornecedor,
   formatarCNPJ: formatarCNPJFornecedor,
   dataHoraParaMySQL: dataHoraFornecedorParaMySQL,
   dataHoraDoMySQL: dataHoraFornecedorDoMySQL,
   formatarDataBR: formatarDataBRFornecedor
-} = require('../private/js/fornecedores-utils');
-const {
-  dbConfig,
-  DB_NAME,
-  exigirAutenticacao,
-  exigirPerfil, obterConexao,
-  idValido,
-  escaparCampoCSV
 } = require('../private/js/shared');
 
 const router = express.Router();
-
-const ESTADOS_BR = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS',
-  'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC',
-  'SP', 'SE', 'TO'
-];
 
 async function inserirFornecedor(conn, fornecedor) {
   const colunas = [

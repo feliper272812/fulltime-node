@@ -31,15 +31,21 @@ Autor: Felipe Rodrigues - FullTime Technology
       background-color: #f5f7fb;
       display: flex;
       flex-direction: column;
-      padding-top: 56px;
+      padding: calc(var(--navbar-height, 56px) + 6px) 12px 28px 12px !important;
     }
     [data-bs-theme="dark"] body {
       background-color: #121212;
     }
     .pdv-container {
-      display: flex;
-      flex: 1;
-      height: calc(100vh - var(--navbar-height, 56px) - 51px) !important;
+      position: fixed !important;
+      top: calc(var(--navbar-height, 56px) + 16px) !important;
+      bottom: 42px !important;
+      left: 12px !important;
+      right: 12px !important;
+      display: flex !important;
+      align-items: stretch !important;
+      gap: 12px !important;
+      height: auto !important;
       overflow: hidden !important;
     }
     .pdv-left {
@@ -48,12 +54,15 @@ Autor: Felipe Rodrigues - FullTime Technology
       height: 100%;
       display: flex !important;
       flex-direction: column !important;
+      border: 1px solid var(--bs-border-color);
+      border-radius: 12px;
+      background-color: var(--bs-body-bg);
       overflow: hidden !important;
     }
     .pdv-left .sticky-top {
       position: static !important;
       background-color: var(--bs-body-bg) !important;
-      padding: 10px !important;
+      padding: 10px 15px !important;
       margin-top: -15px !important;
       margin-left: -15px !important;
       margin-right: -15px !important;
@@ -68,11 +77,20 @@ Autor: Felipe Rodrigues - FullTime Technology
     }
     .pdv-right {
       width: 40%;
-      border-left: 1px solid #ddd;
-      display: flex;
-      flex-direction: column;
-      padding: 15px;
-      height: 100%;
+      border: 1px solid var(--bs-border-color);
+      border-radius: 12px;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 12px 15px 6px 15px !important;
+      height: 100% !important;
+    }
+    #carrinho {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+    }
+    #carrinho {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
     }
     .produto-card {
       cursor: pointer;
@@ -219,9 +237,20 @@ Autor: Felipe Rodrigues - FullTime Technology
         <div class="fw-bold text-success text-uppercase small"><%= empresa.nomeFantasia %></div>
         <div class="text-muted" style="font-size: 0.75rem;"><%= empresa.razaoSocial %> &bull; CNPJ: <%= empresa.cnpj %></div>
       </div>
+      <div class="border-bottom pb-2 mb-2 d-flex align-items-center justify-content-between gap-2">
+        <div class="small text-truncate">
+          <span class="text-muted">Cliente:</span>
+          <strong id="pdvClienteNome" data-cliente-id="" data-cliente-doc="">Consumidor Final</strong>
+        </div>
+        <div class="btn-group btn-group-sm flex-shrink-0">
+          <button type="button" class="btn btn-outline-success py-0" onclick="abrirBuscaCliente({ onSelecionar: c => { const el = document.getElementById('pdvClienteNome'); el.textContent = c.nomeRazao + (c.documentoFormatado ? ' (' + c.documentoFormatado + ')' : ''); el.dataset.clienteId = c.id; el.dataset.clienteDoc = c.documentoFormatado || ''; } })">🔍 Cliente</button>
+          <button type="button" class="btn btn-outline-secondary py-0" title="Limpar cliente" onclick="const el = document.getElementById('pdvClienteNome'); el.textContent = 'Consumidor Final'; el.dataset.clienteId = ''; el.dataset.clienteDoc = '';">✖</button>
+        </div>
+      </div>
       <h5 class="fw-bold border-bottom pb-2">🛒 Carrinho</h5>
       <div id="carrinho" class="flex-grow-1 overflow-auto pe-1 my-2"></div>
       <hr class="my-2 text-secondary">
+      <div style="margin-top: auto !important; padding-bottom: 0 !important;">
       <div class="total-box d-flex justify-content-between align-items-center">
         <span>Total:</span>
         <div>
@@ -230,13 +259,14 @@ Autor: Felipe Rodrigues - FullTime Technology
         </div>
       </div>
 
-      <div class="row g-2 mt-2">
+      <div class="row g-2 mt-1 mb-0">
         <div class="col-6">
           <button class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" onclick="cancelarVenda()"> ❌ Cancelar Venda </button>
         </div>
         <div class="col-6">
           <button class="btn btn-success w-100 fw-bold py-2 shadow-sm" onclick="finalizarVenda()"> 💳 Finalizar Venda </button>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -252,6 +282,7 @@ Autor: Felipe Rodrigues - FullTime Technology
   <script src="/js/pdv/scanner.js"></script>
   <script src="/js/pdv/frenteDeCaixa.js"></script>
 
+  <script src="/js/buscar-cliente-modal.js"></script>
 </body>
 </html>
 

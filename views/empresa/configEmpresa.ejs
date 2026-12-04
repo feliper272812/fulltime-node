@@ -8,31 +8,55 @@
 <head>
   <%- include('../partials/head', { pageTitle: 'Configurações da Empresa' }) %>
   <style>
-    .card-custom { border-radius: 12px; }
+    html, body { height: 100%; overflow: hidden !important; }
+    #configEmpresaCard {
+      position: fixed !important;
+      top: calc(var(--navbar-height, 56px) + 2px) !important;
+      bottom: 36px !important;
+      left: 12px !important;
+      right: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #configEmpresaCard > .card-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 0.75rem 1rem;
+    }
+    #configEmpresaCard > .card-body > .row {
+      flex: 1 1 auto;
+    }
     .titulo-secao {
       border-bottom: 2px solid var(--bs-success);
-      padding-bottom: 6px;
-      margin-bottom: 18px;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
       font-weight: 600;
       color: var(--bs-success-text-emphasis);
     }
+    #configEmpresaCard .mb-3 { margin-bottom: 0.5rem !important; }
+    #configEmpresaCard .mt-4 { margin-top: 0.75rem !important; }
   </style>
 </head>
-<body class="bg-body-tertiary text-body d-flex flex-column min-vh-100">
+<body>
 
   <%- include('../partials/nav-sistema') %>
 
-  <main class="container py-4 mb-5 flex-grow-1">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <div>
-        <h3 class="fw-bold text-success mb-0">🏢 Configurações da Empresa</h3>
-        <p class="text-muted small mb-0">Gerencie os dados cadastrais exibidos nas impressões (Orçamentos, OS, PDV e Cupom Fiscal)</p>
+  <main class="container-fluid">
+    <div id="configEmpresaCard" class="card border-0" style="border-radius: 0 0 16px 16px !important;">
+      <div class="card-header bg-success text-white">
+        <h3 class="mb-0 text-center">Configurações da Empresa</h3>
       </div>
-      <div class="d-flex gap-2">
-        <a href="/empresa?novo=1" class="btn btn-success btn-sm">+ Nova Empresa</a>
-        <a href="/retaguarda" class="btn btn-outline-secondary btn-sm">← Retaguarda</a>
-      </div>
-    </div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <p class="text-muted small mb-0">Gerencie os dados cadastrais exibidos nas impressões (Orçamentos, OS, PDV e Cupom Fiscal)</p>
+          <div class="d-flex gap-2">
+            <a href="/empresa?novo=1" class="btn btn-success btn-sm">🆕 Nova Empresa</a>
+            <a href="/retaguarda" class="btn btn-outline-secondary btn-sm">← Retaguarda</a>
+          </div>
+        </div>
 
     <% if (sucesso) { %>
       <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -194,6 +218,8 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
       </div>
     </div>
   </main>

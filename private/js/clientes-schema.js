@@ -1,9 +1,14 @@
-const CREATE_TABLE_CLIENTES_PJ_SQL = `
-  CREATE TABLE IF NOT EXISTS clientes_pj (
+const CREATE_TABLE_CLIENTES_SQL = `
+  CREATE TABLE IF NOT EXISTS clientes (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    razao_social VARCHAR(200) NOT NULL,
-    cnpj VARCHAR(14) NOT NULL UNIQUE,
+    tipo ENUM('PF', 'PJ') NOT NULL,
+    documento VARCHAR(14) NOT NULL UNIQUE,
+    documento_valido TINYINT(1) NOT NULL DEFAULT 1,
+    nome_razao VARCHAR(200) NOT NULL,
     nome_fantasia VARCHAR(200) NULL,
+    data_nascimento DATE NULL,
+    rg VARCHAR(30) NULL,
+    sexo VARCHAR(20) NULL,
     ie VARCHAR(30) NULL,
     data_abertura DATE NULL,
     porte VARCHAR(60) NULL,
@@ -22,9 +27,10 @@ const CREATE_TABLE_CLIENTES_PJ_SQL = `
     observacoes TEXT NULL,
     data_cadastro DATETIME(3) NOT NULL,
     data_alteracao DATETIME(3) NOT NULL,
-    INDEX idx_clientes_pj_razao (razao_social),
-    INDEX idx_clientes_pj_fantasia (nome_fantasia)
+    INDEX idx_clientes_tipo (tipo),
+    INDEX idx_clientes_nome_razao (nome_razao),
+    INDEX idx_clientes_nome_fantasia (nome_fantasia)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 
-module.exports = { CREATE_TABLE_CLIENTES_PJ_SQL };
+module.exports = { CREATE_TABLE_CLIENTES_SQL };

@@ -21,7 +21,7 @@ const MySQLStore = require('express-mysql-session')(session);
 
 const { hashPassword, isPasswordHash } = require('./private/js/password-utils');
 const { carregarSessionSecret } = require('./private/js/session-secret');
-const { CREATE_TABLE_CLIENTES_PJ_SQL } = require('./private/js/clientes-pj-schema');
+const { CREATE_TABLE_CLIENTES_SQL } = require('./private/js/clientes-schema');
 const { CREATE_TABLE_FORNECEDORES_SQL } = require('./private/js/fornecedores-schema');
 const { CREATE_TABLE_PRODUTOS_SQL } = require('./private/js/produtos-schema');
 const {
@@ -241,7 +241,7 @@ async function inicializarBanco() {
         INDEX idx_clientes_pf_nome (nome_completo)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
-    await conn.query(CREATE_TABLE_CLIENTES_PJ_SQL);
+    await conn.query(CREATE_TABLE_CLIENTES_SQL);
     await conn.query(CREATE_TABLE_FORNECEDORES_SQL);
     await conn.query(CREATE_TABLE_PRODUTOS_SQL);
     await conn.query(CREATE_TABLE_ORCAMENTOS_SQL);

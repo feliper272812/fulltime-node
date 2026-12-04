@@ -33,3 +33,6 @@ formularioOS.addEventListener('submit', event => {
 formularioOS.addEventListener('reset', () => window.setTimeout(atualizarTotalOS, 0));
 
 atualizarTotalOS();
+
+const telOsInput = document.getElementById('telefone');
+if (telOsInput && window.FTUtils) { telOsInput.addEventListener('input', () => { telOsInput.value = window.FTUtils.mascararTelefone(telOsInput.value); }); }

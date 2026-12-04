@@ -80,7 +80,126 @@ function escaparCampoCSV(valor) {
   return `"${texto.replace(/"/g, '""')}"`;
 }
 
+const ESTADOS = Array.of(
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
+  'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
+  'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+);
+
+function textoCampo(dados, nomes, maximo, rotulo) {
+  const lista = Array.isArray(nomes) ? nomes : Array.of(nomes);
+  const nome = lista.find(chave => dados[chave] !== undefined);
+  const valor = nome ? dados[nome] : '';
+  if (valor !== null && typeof valor !== 'string' && typeof valor !== 'number') {
+    throw new Error(`O campo ${rotulo} é inválido.`);
+  }
+  const texto = valor == null ? '' : String(valor).trim();
+  if (texto.length > maximo) {
+    throw new Error(`O campo ${rotulo} excede o limite permitido.`);
+  }
+  return texto;
+}
+
+function numeroCampo(dados, nomes, rotulo, minimo = 0) {
+  const lista = Array.isArray(nomes) ? nomes : Array.of(nomes);
+  const nome = lista.find(chave => dados[chave] !== undefined);
+  const bruto = nome ? dados[nome] : '';
+  if (bruto === '' || bruto === null || bruto === undefined) return 0;
+  const texto = typeof bruto === 'number' ? String(bruto) : String(bruto).trim().replace(/\./g, '').replace(',', '.');
+  const num = Number(texto);
+  if (!Number.isFinite(num) || num < minimo) {
+    throw new Error(`O campo ${rotulo} é inválido.`);
+  }
+  return Number(num.toFixed(2));
+}
+
+function dataISO(valor, rotulo, apenasData = false) {
+  if (valor == null || valor === '') return null;
+  if (typeof valor !== 'string') throw new Error(`O campo ${rotulo} é inválido.`);
+  if (apenasData) {
+    const data = /^(\d{4}-\d{2}-\d{2})/.exec(valor);
+    if (!data) throw new Error(`O campo ${rotulo} contém uma data inválida.`);
+    const dataUTC = new Date(`${data[1]}T00:00:00.000Z`);
+    if (Number.isNaN(dataUTC.getTime()) || dataUTC.toISOString().slice(0, 10) !== data[1]) {
+      throw new Error(`O campo ${rotulo} contém uma data inválida.`);
+    }
+    return data[1];
+  }
+  const data = new Date(valor);
+  if (Number.isNaN(data.getTime())) throw new Error(`O campo ${rotulo} contém uma data inválida.`);
+  return data.toISOString();
+}
+
+function dataHoraParaMySQL(valor) {
+  return new Date(valor).toISOString().slice(0, 23).replace('T', ' ');
+}
+
+function dataHoraDoMySQL(valor) {
+  if (!valor) return '';
+  const texto = String(valor);
+  return texto.endsWith('Z') ? texto : `${texto.replace(' ', 'T')}Z`;
+}
+
+function formatarDataBR(valor) {
+  if (!valor) return '—';
+  const data = String(valor).slice(0, 10);
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : String(valor);
+}
+
+function formatarDataHoraBR(valor) {
+  if (!valor) return '—';
+  const data = new Date(dataHoraDoMySQL(valor));
+  if (Number.isNaN(data.getTime())) return String(valor);
+  return data.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+}
+
+function formatarMoeda(valor) {
+  return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function normalizarDocumento(valor) {
+  return String(valor || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function calcularDigitoCPF(base, pesoInicial) {
+  let soma = 0;
+  for (let i = 0; i < base.length; i++) soma += Number(base[i]) * (pesoInicial - i);
+  const resto = soma % 11;
+  return resto < 2 ? 0 : 11 - resto;
+}
+
+function validarCPF(valor) {
+  const cpf = normalizarDocumento(valor);
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1+$/.test(cpf)) return false;
+  return calcularDigitoCPF(cpf.slice(0, 9), 10) === Number(cpf[9])
+    && calcularDigitoCPF(cpf.slice(0, 10), 11) === Number(cpf[10]);
+}
+
+function calcularDigitoCNPJ(base, pesos) {
+  const soma = [...base].reduce((total, c, i) => total + (c.charCodeAt(0) - 48) * pesos[i], 0);
+  const resto = soma % 11;
+  return resto < 2 ? 0 : 11 - resto;
+}
+
+function validarCNPJ(valor) {
+  const cnpj = normalizarDocumento(valor);
+  if (!/^[A-Z0-9]{12}\d{2}$/.test(cnpj) || /^([A-Z0-9])\1+$/.test(cnpj)) return false;
+  const p1 = Array.of(5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2);
+  const p2 = Array.of(6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2);
+  return calcularDigitoCNPJ(cnpj.slice(0, 12), p1) === Number(cnpj[12])
+    && calcularDigitoCNPJ(cnpj.slice(0, 13), p2) === Number(cnpj[13]);
+}
+
+function formatarDocumento(valor) {
+  const doc = normalizarDocumento(valor);
+  if (/^\d{11}$/.test(doc)) return doc.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  if (/^[A-Z0-9]{12}\d{2}$/.test(doc)) return `${doc.slice(0, 2)}.${doc.slice(2, 5)}.${doc.slice(5, 8)}/${doc.slice(8, 12)}-${doc.slice(12)}`;
+  return String(valor || '');
+}
+
 module.exports = {
+  ESTADOS,
   dbConfig,
   DB_NAME,
   pool,
@@ -88,6 +207,24 @@ module.exports = {
   exigirAutenticacao,
   exigirPerfil,
   idValido,
-  escaparCampoCSV
+  escaparCampoCSV,
+  textoCampo,
+  numeroCampo,
+  dataISO,
+  dataHoraParaMySQL,
+  dataHoraDoMySQL,
+  formatarDataBR,
+  formatarDataHoraBR,
+  formatarMoeda,
+  normalizarDocumento,
+  normalizarCPF: normalizarDocumento,
+  normalizarCNPJ: normalizarDocumento,
+  calcularDigitoCPF,
+  validarCPF,
+  calcularDigitoCNPJ,
+  validarCNPJ,
+  formatarDocumento,
+  formatarCPF: formatarDocumento,
+  formatarCNPJ: formatarDocumento
 };
 

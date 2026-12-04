@@ -1,4 +1,4 @@
-﻿<!-- =========================================================
+<!-- =========================================================
   ARQUIVO: views/produtos/cadProdutos.ejs
 
   FORMULÁRIO DE CADASTRO DE PRODUTOS COM SUPORTE A LEITOR USB
@@ -19,47 +19,7 @@ Tema:
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
     <%- include('../partials/head', { pageTitle: 'Produtos' }) %>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            let cssCarregado = false;
-            for (let i = 0; i < document.styleSheets.length; i++) {
-                try {
-                    let sheet = document.styleSheets[i];
-                    if (sheet.href && sheet.href.indexOf("bootstrap.min.css") !== -1) {
-                        if (sheet.cssRules && sheet.cssRules.length > 0) {
-                            cssCarregado = true;
-                            break;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            if (!cssCarregado) {
-                alert('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-                console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-
-                let cdn = document.createElement("link");
-                cdn.rel = "stylesheet";
-                cdn.href = "https://jsdelivr.net";
-                cdn.integrity = "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH";
-                cdn.crossOrigin = "anonymous";
-                document.head.appendChild(cdn);
-            }
-        });
-    </script>
-
     <style>
-        html, body { min-height: 100%; overflow-y: auto; }
-        body { background-color: #f5f7fb; transition: background-color 0.3s ease; padding-top: 41px; padding-bottom: 40px; }
-        [data-bs-theme="dark"] body { background-color: #121212; }
-        .card-custom { border-radius: 16px; box-shadow: 0 0 25px rgba(0,0,0,0.08); }
-        .titulo-secao { color: var(--bs-success); font-weight: bold; margin-bottom: 20px; }
-        .form-label { font-weight: 600; }
-        .btn-bd-primary {
-            --bd-violet-bg: #712cf9; --bs-btn-font-weight: 600; --bs-btn-color: var(--bs-white);
-            --bs-btn-bg: var(--bd-violet-bg); --bs-btn-border-color: var(--bd-violet-bg);
-        }
         .preview-image {
             width: 320px; height: 320px; border: 2px solid #198754; border-radius: 12px;
             background: #ffffff; display: flex; align-items: center; justify-content: center;
