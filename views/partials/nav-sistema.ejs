@@ -2,7 +2,10 @@
 <!-- ///////      BARRA DE NAVEGAÇÃO FIXA (NAVBAR) /////////////////////////////////// -->
 <!-- //////////////////////////////////////////////////////////////////////////////////-->
 
-<nav class="navbar navbar-expand-md navbar-dark fixed-top bg-success shadow-sm">
+<% const usuarioNav = (typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null; %>
+<% const rotaAtual = (typeof locals !== 'undefined' && locals.currentPath) ? locals.currentPath : ''; %>
+
+<nav id="navSistemaPrincipal" class="navbar navbar-expand-md navbar-dark fixed-top bg-success shadow-sm">
   <div class="container-fluid">
 <%- include('./nav-dropdown-perfil') %>
 
@@ -13,25 +16,47 @@
 
     <div class="collapse navbar-collapse" id="navbarCollapse">
       <ul class="navbar-nav me-auto mb-2 mb-md-0">
-        <li class="nav-item"><a class="nav-link active text-light" href="/">Inicio</a></li>
-        <% if (typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.perfil === 'admin') { %><li class="nav-item"><a class="nav-link text-light" href="/empresa">Empresa</a></li><% } %>
-        <li class="nav-item"><a class="nav-link text-light" href="/edicoes">Edições</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/markdown-editor">Editor MD</a></li>
-        <!-- <li class="nav-item"><a class="nav-link text-light" href="constantino-news.html">Jornal 1</a></li> -->
-        <!-- <li class="nav-item"><a class="nav-link text-light" href="fulltime2-news.html">Jornal 2</a></li> -->
-        <li class="nav-item"><a class="nav-link text-light" href="/jsonreader5">JSON Reader</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/remover-fundo">Remover Fundo</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/video-chat">Video Chat</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/apresentador">Apresentação</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/conversor-webm-mp4">Conversor</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/pdv">PDV</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/retaguarda">Retaguarda</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual === '/' ? ' active fw-semibold' : '' %>" href="/">Inicio</a></li>
+        <% if (usuarioNav && usuarioNav.perfil === 'admin') { %>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/empresa') ? ' active fw-semibold' : '' %>" href="/empresa">Empresa</a></li>
+        <% } %>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/edicoes') ? ' active fw-semibold' : '' %>" href="/edicoes">Edições</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/markdown-editor') ? ' active fw-semibold' : '' %>" href="/markdown-editor">Editor MD</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/jsonreader5') ? ' active fw-semibold' : '' %>" href="/jsonreader5">JSON Reader</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/remover-fundo') ? ' active fw-semibold' : '' %>" href="/remover-fundo">Remover Fundo</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/video-chat') ? ' active fw-semibold' : '' %>" href="/video-chat">Video Chat</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/apresentador') ? ' active fw-semibold' : '' %>" href="/apresentador">Apresentação</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/conversor-webm-mp4') ? ' active fw-semibold' : '' %>" href="/conversor-webm-mp4">Conversor</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/pdv') ? ' active fw-semibold' : '' %>" href="/pdv">PDV</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/retaguarda') ? ' active fw-semibold' : '' %>" href="/retaguarda">Retaguarda</a></li>
       </ul>
 
 <%- include('./nav-dropdown-tema') %>
     </div>
   </div>
 </nav>
+
+<script>
+  (function () {
+    const pathnameAtual = window.location.pathname.replace(/\/+$/, '') || '/';
+    const linksNav = document.querySelectorAll('#navSistemaPrincipal .navbar-nav .nav-link[href]');
+
+    linksNav.forEach((link) => {
+      const hrefLink = (link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+      const corresponde = hrefLink === '/'
+        ? pathnameAtual === '/'
+        : pathnameAtual === hrefLink || pathnameAtual.startsWith(hrefLink + '/');
+
+      link.classList.toggle('active', corresponde);
+      link.classList.toggle('fw-semibold', corresponde);
+      if (corresponde) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  })();
+</script>
 
 <script src="/js/nav-content-spacing.js" defer></script>
 

@@ -1,4 +1,23 @@
-﻿<!doctype html>
+﻿<!-- =========================================================
+  ARQUIVO: views/index/index-sistema.ejs
+
+  TELA PRINCIPAL DO MÓDULO SISTEMA
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
     <%- include('../partials/head', { pageTitle: 'Sistema | FullTime Technology' }) %>
@@ -16,6 +35,7 @@
 </head>
 <body class="d-flex flex-column">
     <%- include('../partials/nav-sistema') %>
+    <% const usuarioSistema = (typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null; %>
     <main class="container-fluid system-stage">
         <section class="text-center" aria-labelledby="tituloSistema">
             <h1 id="tituloSistema" class="visually-hidden">FullTime Technology</h1>
@@ -25,7 +45,7 @@
                 </div>
             </div>
             <p class="lead text-success-emphasis fw-semibold mt-3 mb-0">
-                Bem-vindo<% if (usuarioLogado) { %>, <%= usuarioLogado.usuario %><% } %>
+                Bem-vindo<% if (usuarioSistema) { %>, <%= usuarioSistema.usuario %><% } %>
             </p>
         </section>
     </main>
@@ -33,6 +53,3 @@
     <%- include('../partials/scripts') %>
 </body>
 </html>
-
-
-

@@ -4,20 +4,20 @@
   JORNAL DO VEREADOR GABRIEL CONSTANTINO
 
   Tecnologias:
-  - HTML5
-  - CSS3
-  - Bootstrap 5.3
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
 
-  Tema:
-  - Light
-  - Dark
-  - Auto
+Tema:
+- Papel Impresso / Creme (Exclusivo do Jornal)
 
-  Autor: Felipe Rodrigues - FullTime Technology
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= -->
-
 <%
-const [anoEdicao, mesEdicao, diaEdicao] = edicao.data.split('-').map(Number);
+const edicaoAtual = (typeof locals !== 'undefined' && locals.edicao) ? locals.edicao : { data: '2026-01-01', numero: 1, materias: [] };
+const [anoEdicao, mesEdicao, diaEdicao] = String(edicaoAtual.data || '2026-01-01').split('-').map(Number);
 const dataPorExtenso = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
   day: 'numeric',
@@ -26,27 +26,14 @@ const dataPorExtenso = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'UTC'
 }).format(new Date(Date.UTC(anoEdicao, mesEdicao - 1, diaEdicao)));
 const dataArquivo = `${String(diaEdicao).padStart(2, '0')}${String(mesEdicao).padStart(2, '0')}${anoEdicao}`;
-const materiasAtivas = edicao.materias.filter(materia => materia.status !== 'Inativo');
+const listaMateriasEdicao = Array.isArray(edicaoAtual.materias) ? edicaoAtual.materias : [];
+const materiasAtivas = listaMateriasEdicao.filter(materia => materia.status !== 'Inativo');
 const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo);
 %>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <%- include('../partials/head', { pageTitle: `edicao-${dataArquivo}` }) %>
-
-  <script>
-    window.addEventListener('load', function () {
-      const ok = getComputedStyle(document.documentElement).getPropertyValue('--bs-blue').trim() !== '';
-      if (ok) return;
-      console.warn('bootstrap.min.css local não carregou. Usando CDN como reserva.');
-      const cdn = document.createElement('link');
-      cdn.rel = 'stylesheet';
-      cdn.href = 'https://jsdelivr.net';
-      cdn.integrity = 'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
-      cdn.crossOrigin = 'anonymous';
-      document.head.appendChild(cdn);
-    });
-  </script>
+  <%- include('../partials/head', { pageTitle: `edicao-${dataArquivo}` }) %>
   <style>
     :root {
       --ink: #111009;
@@ -61,18 +48,19 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
     }
 
     body {
-      background: var(--cream);
-      color: var(--ink);
+      background: var(--cream) !important;
+      color: var(--ink) !important;
       font-family: 'Source Serif 4', Georgia, serif;
       font-size: 16px;
       line-height: 1.75;
-      padding-top: 0;
+      padding-top: 0 !important;
     }
 
-    /* ── BARRA DO SISTEMA VERDE ── */
-            nav.navbar,
+    /* ── ISOLAMENTO DO PADRÃO DO SISTEMA NA NAVBAR (SEM AFETAR O JORNAL) ── */
+    nav.navbar,
     nav.navbar * {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif !important;
+      line-height: 1.5 !important;
     }
 
     nav.navbar {
@@ -82,8 +70,8 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
       width: 100%;
       z-index: 1050;
       height: 56px;
+      font-size: 16px !important;
     }
-
     /* ── CABEÇALHO FIXO INTEIRO (TICKER + MASTHEAD) ── */
     .cabecalho-fixo {
       position: fixed;
@@ -97,7 +85,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
     }
 
     .main-wrapper {
-      margin-top: 310px;
+      margin-top: 298px;
     }
 
     /* ── MASTHEAD ── */
@@ -166,7 +154,6 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
       align-items: center;
       border-bottom: 1px solid var(--rule);
     }
-
     .ticker-label {
       background: var(--accent);
       color: #fff;
@@ -215,35 +202,27 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
     .section-nav a:hover { color: var(--accent); }
     .section-nav a.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
 
-    /* ── Label de Edição e Grid ── */
-    .edition-label {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-      font-weight: 500;
-      margin: 1.5rem 0 0.4rem;
-    }
-
+    /* ── COLUNAS DO JORNAL (LINHAS VERTICAIS TOCANDO TOPO E RODAPÉ) ── */
     .col-rule {
       border-right: 1px solid var(--rule);
       overflow-wrap: break-word;
       word-wrap: break-word;
     }
 
-    @media (max-width: 767.98px) {
-      .col-rule { border-right: none; border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
-      .main-wrapper { margin-top: 350px; }
-    }
-
-    /* ── CARDS DE MATÉRIAS ── */
     #col-1, #col-2, #col-3 {
       min-width: 0;
+      padding-top: 1.25rem;
+      padding-bottom: 1.75rem;
       overflow-wrap: break-word;
       word-wrap: break-word;
     }
 
+    @media (max-width: 767.98px) {
+      .col-rule { border-right: none; border-bottom: 1px solid var(--rule); }
+      .main-wrapper { margin-top: 340px; }
+    }
+
+    /* ── CARDS DE MATÉRIAS ── */
     .article-label {
       font-family: 'DM Sans', sans-serif;
       font-size: 0.68rem;
@@ -271,7 +250,6 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
     }
 
     .article-headline a:hover { color: var(--accent); }
-
     .article-deck {
       font-size: 0.9rem;
       color: var(--muted);
@@ -313,7 +291,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
 
     .jornal-footer {
       border-top: 3px double var(--ink);
-      margin-top: 2rem;
+      margin-top: 0;
       padding: 0.85rem 0;
       font-family: 'DM Sans', sans-serif;
       font-size: 0.75rem;
@@ -325,13 +303,13 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
     .jornal-footer .footer-logo span { color: var(--accent); }
 
     /* ── MODO PREVIEW / PDF ── */
-    html.modo-preview #nav-sistema-placeholder,
+    html.modo-preview #navSistemaPrincipal,
     html.modo-preview footer.footer { display: none !important; }
     html.modo-preview .cabecalho-fixo { position: static; top: auto; }
     html.modo-preview .main-wrapper { margin-top: 0 !important; padding-bottom: 0 !important; }
     html.modo-preview .ticker-scroll { animation: none; }
     html.modo-preview .row > .col-12.col-md-4 { flex: 0 0 auto; width: 33.33333333%; }
-    html.modo-preview .col-rule { border-right: 1px solid var(--rule); border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+    html.modo-preview .col-rule { border-right: 1px solid var(--rule); border-bottom: none; }
     html.modo-preview body { max-width: 297mm; margin: 0 auto; }
 
     .barra-preview { display: none; }
@@ -359,45 +337,20 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
       html.modo-preview .img-story,
       html.modo-preview .photo-thumb,
       html.modo-preview .img-caption { break-inside: avoid; }
-
       html.modo-preview #col-1 > :first-child,
       html.modo-preview #col-2 > :first-child,
       html.modo-preview #col-3 > :first-child { break-inside: auto; }
-
       html.modo-preview .article-label,
       html.modo-preview .article-headline,
       html.modo-preview .featured-headline { break-after: avoid; }
       html.modo-preview p { orphans: 3; widows: 3; }
     }
-  
-        /* ── ISOLAMENTO DO PADRÃO DO SISTEMA NA NAVBAR (SEM AFETAR O JORNAL) ── */
-    nav.navbar,
-    nav.navbar * {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif !important;
-      line-height: 1.5 !important;
-    }
-
-    nav.navbar {
-      font-size: 16px !important;
-    }
-      /* ── ISOLAMENTO DO PADRÃO DO SISTEMA NA NAVBAR (SEM AFETAR O JORNAL) ── */
-    nav.navbar,
-    nav.navbar * {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif !important;
-      line-height: 1.5 !important;
-    }
-
-    nav.navbar {
-      font-size: 16px !important;
-    }
   </style>
-
 </head>
 <body>
-
   <!-- BARRA DE AÇÕES DO PREVIEW (aparece só no preview: ?edicao=ID&preview=1) -->
   <div class="barra-preview">
-    <a href="/edicoes/<%= encodeURIComponent(edicao.id) %>/materias" class="btn btn-secondary btn-sm shadow"
+    <a href="/edicoes/<%= encodeURIComponent(edicaoAtual.id) %>/materias" class="btn btn-secondary btn-sm shadow"
        title="Retornar à grade de distribuição de matérias">
       ← Voltar à Grade
     </a>
@@ -433,7 +386,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
           <h1 class="masthead-logo-h1">
             <img src="/images/Logotipos/imagem-constantino-vermelho.png" alt="Constantino News" />&nbsp;<span>News</span>
           </h1>
-          <div class="masthead-meta" id="meta-edicao" style="text-align:right;">Edição Nº <%= edicao.numero %></div>
+          <div class="masthead-meta" id="meta-edicao" style="text-align:right;">Edição Nº <%= edicaoAtual.numero %></div>
         </div>
         <div class="masthead-tagline">"Tudo que importa, no tempo certo."</div>
       </div>
@@ -458,7 +411,7 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
   <div class="main-wrapper">
 
     <div class="container-fluid px-4">
-      <div class="row g-4 mt-3">
+      <div class="row g-4 mt-0">
         <% Array.of(1, 2, 3).forEach(coluna => {
           const materiasColuna = materiasAtivas
             .filter(materia => Number(materia.coluna) === coluna)
@@ -493,7 +446,3 @@ const manchetesTicker = materiasAtivas.slice(0, 5).map(materia => materia.titulo
 
 </body>
 </html>
-
-
-
-

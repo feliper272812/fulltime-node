@@ -7,6 +7,8 @@
 - HTML5
 - CSS3
 - Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
 
 Tema:
 - Light
@@ -36,6 +38,11 @@ Tema:
     </style>
 </head>
 <body>
+  <% const produtoForm = (typeof locals !== 'undefined' && locals.produto) ? locals.produto : {}; %>
+  <% const totalProdutosForm = (typeof locals !== 'undefined' && typeof locals.totalProdutos !== 'undefined') ? locals.totalProdutos : 0; %>
+  <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
+  <% const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
+  <% const podeEditar = !usuarioAtualForm || usuarioAtualForm.perfil === 'admin'; %>
 
   <header>
     <%- include('../partials/navbar') %>
@@ -50,12 +57,14 @@ Tema:
       <!-- BARRA DE BOTÕES GERENCIAIS UNIFICADA -->
       <div class="sticky-top bg-body pt-2 pb-2 mb-3 border-bottom" style="z-index: 1020;">
           <div class="d-flex flex-wrap align-items-center gap-1">&nbsp;
-              <button type="button" class="btn btn-sm btn-primary" onclick="novoProduto()">➕ Novo</button>
-              <button type="button" class="btn btn-sm btn-secondary" onclick="salvarProduto(event)">💾 Salvar</button>
-              <button type="button" class="btn btn-sm btn-secondary" onclick="limparFormulario()">🧹 Limpar</button>
+              <% if (podeEditar) { %>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="novoProduto()">➕ Novo</button>
+                  <button type="button" class="btn btn-sm btn-secondary" onclick="salvarProduto(event)">💾 Salvar</button>
+                  <button type="button" class="btn btn-sm btn-secondary" onclick="limparFormulario()">🧹 Limpar</button>
+              <% } %>
               <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
               <a class="btn btn-sm btn-outline-success" href="/produtos">📋 Tabela</a>
-              <span id="badgeTotalProdutosForm" class="badge bg-dark text-white p-2" style="font-size: 0.82rem; border-radius: 4px;">Total de produtos: <%= totalProdutos %></span>
+              <span id="badgeTotalProdutosForm" class="badge bg-dark text-white p-2" style="font-size: 0.82rem; border-radius: 4px;">Total de produtos: <%= totalProdutosForm %></span>
               <div class="vr mx-2"></div>
               <div class="input-group input-group-sm ms-auto" style="max-width:380px">
                   <input id="inputCodigo" class="form-control" placeholder="Pesquisar produto...">
@@ -64,54 +73,73 @@ Tema:
           </div>
       </div>
       <div class="card-body">
-          <% if (mensagem) { %><div class="alert alert-danger" role="alert"><%= mensagem %></div><% } %>
+          <% if (mensagemForm) { %><div class="alert alert-danger" role="alert"><%= mensagemForm %></div><% } %>
 
-          <form id="cadProdutos" method="post" action="<%= produto.id ? `/produtos/${produto.id}` : '/produtos' %>" data-edit-id="<%= produto.id || '' %>" onsubmit="return confirmarSalvarProduto(event);">
-              <input type="hidden" name="id" value="<%= produto.id || '' %>">
-              <input type="hidden" name="dataCadastro" value="<%= produto.dataCadastro || '' %>">
-              <input type="hidden" name="imagemBase64" id="imagemBase64" value="<%= produto.imagemBase64 || '' %>">
-              <input type="hidden" name="imagemNome" id="imagemNome" value="<%= produto.imagemNome || '' %>">
-              <input type="hidden" name="local" id="localImagem" value="<%= produto.local || '' %>">
-              <input type="hidden" name="nomeArquivoImagem" id="nomeArquivoImagemHidden" value="<%= produto.nomeArquivoImagem || '' %>">
+          <form id="cadProdutos" method="post" action="<%= produtoForm.id ? `/produtos/${produtoForm.id}` : '/produtos' %>" data-edit-id="<%= produtoForm.id || '' %>" onsubmit="return confirmarSalvarProduto(event);">
+              <input type="hidden" name="id" value="<%= produtoForm.id || '' %>">
+              <input type="hidden" name="dataCadastro" value="<%= produtoForm.dataCadastro || '' %>">
+              <input type="hidden" name="imagemBase64" id="imagemBase64" value="<%= produtoForm.imagemBase64 || '' %>">
+              <input type="hidden" name="imagemNome" id="imagemNome" value="<%= produtoForm.imagemNome || '' %>">
+              <input type="hidden" name="local" id="localImagem" value="<%= produtoForm.local || '' %>">
+              <input type="hidden" name="nomeArquivoImagem" id="nomeArquivoImagemHidden" value="<%= produtoForm.nomeArquivoImagem || '' %>">
               <div class="row g-4">
                   <!-- COLUNA DA ESQUERDA: FORMULÁRIO DE DADOS (70%) -->
                   <div class="col-lg-8 colunaFormulario">
-                      <h5 class="titulo-secao mb-3">Dados do Produto</h5>
+                                            <% const statusAtualProduto = produtoForm.status === 'Inativo' ? 'Inativo' : 'Ativo'; %>
+                      <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                          <h5 class="titulo-secao mb-0">Dados do Produto</h5>
+                          <span id="badgeStatusProduto" class="badge <%= statusAtualProduto === 'Ativo' ? 'text-bg-primary' : 'text-bg-warning' %> fs-6"><%= statusAtualProduto %></span>
+                      </div>
+                      <script>
+                          document.addEventListener('DOMContentLoaded', function () {
+                              const selectStatus = document.getElementById('status');
+                              const badgeStatus = document.getElementById('badgeStatusProduto');
+                              if (!selectStatus || !badgeStatus) return;
+                              const atualizarBadgeStatus = () => {
+                                  const ativo = selectStatus.value === 'Ativo';
+                                  badgeStatus.textContent = ativo ? 'Ativo' : 'Inativo';
+                                  badgeStatus.classList.toggle('text-bg-primary', ativo);
+                                  badgeStatus.classList.toggle('text-bg-warning', !ativo);
+                              };
+                              selectStatus.addEventListener('change', atualizarBadgeStatus);
+                          });
+                      </script>
+
                       <div class="row">
-                          <div class="col-md-2 mb-3"><label class="form-label">ID</label><input type="text" id="produtoId" class="form-control bg-body-secondary text-muted" placeholder="(auto)" value="<%= produto.id || '' %>" readonly></div>
-                          <div class="col-md-7 mb-3"><label class="form-label">Nome do Produto</label><input type="text" id="nome" name="nome" class="form-control" placeholder="Nome" maxlength="255" value="<%= produto.nome || '' %>" required></div>
-                          <div class="col-md-3 mb-3"><label class="form-label">Código</label><input type="text" id="codigo" name="codigo" class="form-control" placeholder="0001" maxlength="60" value="<%= produto.codigo || '' %>" required></div>
+                          <div class="col-md-2 mb-3"><label class="form-label">ID</label><input type="text" id="produtoId" class="form-control bg-body-secondary text-muted" placeholder="(auto)" value="<%= produtoForm.id || '' %>" readonly></div>
+                          <div class="col-md-7 mb-3"><label class="form-label">Nome do Produto</label><input type="text" id="nome" name="nome" class="form-control" placeholder="Nome" maxlength="255" value="<%= produtoForm.nome || '' %>" required></div>
+                          <div class="col-md-3 mb-3"><label class="form-label">Código</label><input type="text" id="codigo" name="codigo" class="form-control" placeholder="0001" maxlength="60" value="<%= produtoForm.codigo || '' %>" required></div>
                       </div>
                       <div class="row">
                           <div class="col-md-5 mb-3">
                               <label class="form-label">Código de Barras</label>
                               <div class="input-group">
-                                  <input type="text" id="codigoBarras" name="codigoBarras" class="form-control" placeholder="789..." maxlength="100" value="<%= produto.codigoBarras || '' %>">
+                                  <input type="text" id="codigoBarras" name="codigoBarras" class="form-control" placeholder="789..." maxlength="100" value="<%= produtoForm.codigoBarras || '' %>">
                                   <button type="button" id="btnLeitorUSB" class="btn btn-success" onclick="ativarLeitorUSB()" title="Usar leitor de código de barras USB">🔌 Leitor USB</button>
                                   <button type="button" class="btn btn-outline-success" onclick="abrirScanner()" title="Escanear código de barras com a câmera">📷 Câmera</button>
                               </div>
                           </div>
-                          <div class="col-md-4 mb-3"><label class="form-label">SKU</label><input type="text" id="sku" name="sku" class="form-control" placeholder="SKU-001" maxlength="100" value="<%= produto.sku || '' %>"></div>
-                          <div class="col-md-3 mb-3"><label class="form-label">Status</label><select class="form-select" id="status" name="status"><option value="Ativo" <%= produto.status === 'Ativo' ? 'selected' : '' %>>Ativo</option><option value="Inativo" <%= produto.status === 'Inativo' ? 'selected' : '' %>>Inativo</option></select></div>
+                          <div class="col-md-4 mb-3"><label class="form-label">SKU</label><input type="text" id="sku" name="sku" class="form-control" placeholder="SKU-001" maxlength="100" value="<%= produtoForm.sku || '' %>"></div>
+                          <div class="col-md-3 mb-3"><label class="form-label">Status</label><select class="form-select" id="status" name="status"><option value="Ativo" <%= produtoForm.status === 'Ativo' ? 'selected' : '' %>>Ativo</option><option value="Inativo" <%= produtoForm.status === 'Inativo' ? 'selected' : '' %>>Inativo</option></select></div>
                       </div>
                       <div class="row">
-                          <div class="col-md-4 mb-3"><label class="form-label">Marca</label><input type="text" id="marca" name="marca" class="form-control" placeholder="Marca" maxlength="150" value="<%= produto.marca || '' %>"></div>
-                          <div class="col-md-5 mb-3"><label class="form-label">Categoria</label><select class="form-select" id="categoria" name="categoria"><% if (produto.categoria && !['Selecione', 'Informática', 'Eletrônicos', 'Periféricos'].includes(produto.categoria)) { %><option value="<%= produto.categoria %>" selected><%= produto.categoria %></option><% } %><option value="Selecione" <%= !produto.categoria || produto.categoria === 'Selecione' ? 'selected' : '' %>>Selecione</option><option value="Informática" <%= produto.categoria === 'Informática' ? 'selected' : '' %>>Informática</option><option value="Eletrônicos" <%= produto.categoria === 'Eletrônicos' ? 'selected' : '' %>>Eletrônicos</option><option value="Periféricos" <%= produto.categoria === 'Periféricos' ? 'selected' : '' %>>Periféricos</option></select></div>
-                          <div class="col-md-3 mb-3"><label class="form-label">Unidade</label><select class="form-select" id="unidade" name="unidade"><% if (produto.unidade && !['UN', 'KG', 'CX'].includes(produto.unidade)) { %><option value="<%= produto.unidade %>" selected><%= produto.unidade %></option><% } %><option value="UN" <%= produto.unidade === 'UN' ? 'selected' : '' %>>UN</option><option value="KG" <%= produto.unidade === 'KG' ? 'selected' : '' %>>KG</option><option value="CX" <%= produto.unidade === 'CX' ? 'selected' : '' %>>CX</option></select></div>
+                          <div class="col-md-4 mb-3"><label class="form-label">Marca</label><input type="text" id="marca" name="marca" class="form-control" placeholder="Marca" maxlength="150" value="<%= produtoForm.marca || '' %>"></div>
+                          <div class="col-md-5 mb-3"><label class="form-label">Categoria</label><select class="form-select" id="categoria" name="categoria"><% if (produtoForm.categoria && !['Selecione', 'Informática', 'Eletrônicos', 'Periféricos'].includes(produtoForm.categoria)) { %><option value="<%= produtoForm.categoria %>" selected><%= produtoForm.categoria %></option><% } %><option value="Selecione" <%= !produtoForm.categoria || produtoForm.categoria === 'Selecione' ? 'selected' : '' %>>Selecione</option><option value="Informática" <%= produtoForm.categoria === 'Informática' ? 'selected' : '' %>>Informática</option><option value="Eletrônicos" <%= produtoForm.categoria === 'Eletrônicos' ? 'selected' : '' %>>Eletrônicos</option><option value="Periféricos" <%= produtoForm.categoria === 'Periféricos' ? 'selected' : '' %>>Periféricos</option></select></div>
+                          <div class="col-md-3 mb-3"><label class="form-label">Unidade</label><select class="form-select" id="unidade" name="unidade"><% if (produtoForm.unidade && !['UN', 'KG', 'CX'].includes(produtoForm.unidade)) { %><option value="<%= produtoForm.unidade %>" selected><%= produtoForm.unidade %></option><% } %><option value="UN" <%= produtoForm.unidade === 'UN' ? 'selected' : '' %>>UN</option><option value="KG" <%= produtoForm.unidade === 'KG' ? 'selected' : '' %>>KG</option><option value="CX" <%= produtoForm.unidade === 'CX' ? 'selected' : '' %>>CX</option></select></div>
                       </div>
                       <div class="row">
-                          <div class="col-md-6 mb-3"><label class="form-label">NCM</label><input type="text" id="ncm" name="ncm" class="form-control" placeholder="0000.00.00" maxlength="20" value="<%= produto.ncm || '' %>"></div>
-                          <div class="col-md-6 mb-3"><label class="form-label">CEST</label><input type="text" id="cest" name="cest" class="form-control" placeholder="00.000.00" maxlength="20" value="<%= produto.cest || '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">NCM</label><input type="text" id="ncm" name="ncm" class="form-control" placeholder="0000.00.00" maxlength="20" value="<%= produtoForm.ncm || '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">CEST</label><input type="text" id="cest" name="cest" class="form-control" placeholder="00.000.00" maxlength="20" value="<%= produtoForm.cest || '' %>"></div>
                       </div>
 
                       <h5 class="titulo-secao mt-3 mb-3">Preços e Estoque</h5>
                       <div class="row">
-                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Custo</label><input type="number" id="precoCusto" name="precoCusto" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produto.precoCusto ?? '' %>"></div>
-                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Venda</label><input type="number" id="precoVenda" name="precoVenda" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produto.precoVenda ?? '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Custo</label><input type="number" id="precoCusto" name="precoCusto" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoCusto ?? '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Venda</label><input type="number" id="precoVenda" name="precoVenda" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoVenda ?? '' %>"></div>
                       </div>
                       <div class="row">
-                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Atual</label><input type="number" id="estoque" name="estoque" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produto.estoque ?? '' %>"></div>
-                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Mínimo</label><input type="number" id="estoqueMinimo" name="estoqueMinimo" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produto.estoqueMinimo ?? '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Atual</label><input type="number" id="estoque" name="estoque" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoque ?? '' %>"></div>
+                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Mínimo</label><input type="number" id="estoqueMinimo" name="estoqueMinimo" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoqueMinimo ?? '' %>"></div>
                       </div>
                   </div>
 
@@ -121,14 +149,18 @@ Tema:
                           <div class="card-header bg-success text-white text-center"><strong>Imagem do Produto</strong></div>
                           <div class="card-body text-center d-flex flex-column justify-content-center">
                               <div class="preview-image" id="previewImagemProduto">
-                                  <span id="previewImagemPlaceholder" class="<%= produto.imagemSrc ? 'd-none' : '' %>">Nenhuma imagem</span>
-                                  <img id="previewImagemTag" class="<%= produto.imagemSrc ? '' : 'd-none' %>" src="<%= produto.imagemSrc || '' %>" alt="Imagem do Produto">
+                                  <span id="previewImagemPlaceholder" class="<%= produtoForm.imagemSrc ? 'd-none' : '' %>">Nenhuma imagem</span>
+                                  <img id="previewImagemTag" class="<%= produtoForm.imagemSrc ? '' : 'd-none' %>" src="<%= produtoForm.imagemSrc || '' %>" alt="Imagem do Produto">
                               </div>
-                              <button class="btn btn-success w-100 mt-3" type="button" onclick="document.getElementById('inputImagemProduto').click();">📷 Selecionar Imagem</button>
-                              <input type="file" id="inputImagemProduto" accept="image/*" class="d-none" onchange="handleImagemSelecionada(event)">
-                              <button class="btn btn-outline-success w-100 mt-2" type="button" onclick="abrirCamera()">📸 Usar Câmera</button>
-                              <div id="nomeArquivoImagem" class="small text-secondary mt-2 text-truncate"><%= produto.imagemNome || produto.nomeArquivoImagem || 'Nenhuma imagem selecionada' %></div>
-                              <button id="btnRemoverImagem" type="button" class="btn btn-outline-danger w-100 mt-2 d-none" onclick="removerImagem()">Remover Imagem</button>
+                              <% if (podeEditar) { %>
+                                  <button class="btn btn-success w-100 mt-3" type="button" onclick="document.getElementById('inputImagemProduto').click();">📷 Selecionar Imagem</button>
+                                  <input type="file" id="inputImagemProduto" accept="image/*" class="d-none" onchange="handleImagemSelecionada(event)">
+                                  <button class="btn btn-outline-success w-100 mt-2" type="button" onclick="abrirCamera()">📸 Usar Câmera</button>
+                              <% } %>
+                              <div id="nomeArquivoImagem" class="small text-secondary mt-2 text-truncate"><%= produtoForm.imagemNome || produtoForm.nomeArquivoImagem || 'Nenhuma imagem selecionada' %></div>
+                              <% if (podeEditar) { %>
+                                  <button id="btnRemoverImagem" type="button" class="btn btn-outline-danger w-100 mt-2 d-none" onclick="removerImagem()">Remover Imagem</button>
+                              <% } %>
                           </div>
                       </div>
                   </div>
@@ -138,7 +170,7 @@ Tema:
                   <div class="col-lg-8">
                       <h5 class="titulo-secao mb-3">Descrição</h5>
                       <div class="mb-4">
-                          <textarea id="descricao" name="descricao" class="form-control" rows="4" maxlength="10000" placeholder="Detalhes técnicos adicionais..."><%= produto.descricao || '' %></textarea>
+                          <textarea id="descricao" name="descricao" class="form-control" rows="4" maxlength="10000" placeholder="Detalhes técnicos adicionais..."><%= produtoForm.descricao || '' %></textarea>
                       </div>
                   </div>
               </div>
@@ -209,4 +241,3 @@ Tema:
 
 </body>
 </html>
-

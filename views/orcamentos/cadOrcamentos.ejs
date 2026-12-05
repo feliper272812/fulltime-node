@@ -1,3 +1,22 @@
+<!-- =========================================================
+  ARQUIVO: views/orcamentos/cadOrcamentos.ejs
+
+  FORMULÁRIO DE CADASTRO E IMPRESSÃO DE ORÇAMENTOS
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
@@ -17,6 +36,12 @@
 </head>
 <body>
     <%- include('../partials/navbar') %>
+    <% const orcamentoForm = (typeof locals !== 'undefined' && locals.orcamento) ? locals.orcamento : {}; %>
+    <% const totalOrcamentosForm = (typeof locals !== 'undefined' && typeof locals.totalOrcamentos !== 'undefined') ? locals.totalOrcamentos : 0; %>
+    <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
+    <% const empresaForm = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {}; %>
+    <% const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
+    <% const podeEditar = !usuarioAtualForm || usuarioAtualForm.perfil === 'admin'; %>
     <main class="container-fluid px-2">
         <div class="card card-custom border-0 mt-3">
             <div class="card-header bg-success text-white">
@@ -24,14 +49,16 @@
             </div>
             <div class="toolbar sticky-top bg-body pt-2 pb-2 mb-3 border-bottom" style="z-index:1020">
                 <div class="d-flex flex-wrap align-items-center gap-1">
-                    <button type="button" class="btn btn-sm btn-primary text-light" onclick="novoOrcamento()">➕ Novo</button>
-                    <button type="button" class="btn btn-sm btn-secondary text-light" onclick="salvarOrcamento(event)">💾 Salvar</button>
-                    <button type="button" class="btn btn-sm btn-secondary text-light" onclick="limparFormulario()">🧹 Limpar</button>
+                    <% if (podeEditar) { %>
+                        <button type="button" class="btn btn-sm btn-primary text-light" onclick="novoOrcamento()">➕ Novo</button>
+                        <button type="button" class="btn btn-sm btn-secondary text-light" onclick="salvarOrcamento(event)">💾 Salvar</button>
+                        <button type="button" class="btn btn-sm btn-secondary text-light" onclick="limparFormulario()">🧹 Limpar</button>
+                    <% } %>
                     <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
                     <button type="button" class="btn btn-sm btn-success" onclick="exportarParaCSV()">📄 CSV</button>
                     <button type="button" class="btn btn-sm btn-dark" onclick="window.print()">🖨️ Imprimir</button>
                     <a href="/orcamentos" class="btn btn-sm btn-outline-success">📋 Tabela</a>
-                    <span class="badge text-bg-secondary p-2">Total de orçamentos: <strong><%= totalOrcamentos %></strong></span>
+                    <span class="badge text-bg-secondary p-2">Total de orçamentos: <strong><%= totalOrcamentosForm %></strong></span>
                     <div class="input-group input-group-sm ms-md-auto" style="max-width:380px">
                         <input id="inputOrcamentoNav" class="form-control" placeholder="Pesquisar orçamento por cliente">
                         <button type="button" class="btn btn-outline-success" onclick="pesquisarOrcamento(event)">🔍</button>
@@ -39,34 +66,34 @@
                 </div>
             </div>
             <div class="card-body">
-                <% if (mensagem) { %><div class="alert alert-danger" role="alert"><%= mensagem %></div><% } %>
+                <% if (mensagemForm) { %><div class="alert alert-danger" role="alert"><%= mensagemForm %></div><% } %>
                 <div id="cabecalho-impressao-timbrado" class="text-center">
-                    <h2 class="fw-bold text-success mb-1 text-uppercase"><%= empresa.nomeFantasia %></h2>
-                    <p class="text-muted small mb-0"><%= empresa.razaoSocial %> &bull; CNPJ: <%= empresa.cnpj %></p>
-                    <p class="text-muted small mb-2"><%= empresa.cidade %>/<%= empresa.uf %> &bull; Tel: <%= empresa.telefone %> &bull; <%= empresa.email %></p>
+                    <h2 class="fw-bold text-success mb-1 text-uppercase"><%= empresaForm.nomeFantasia || 'FullTime Technology' %></h2>
+                    <p class="text-muted small mb-0"><%= empresaForm.razaoSocial || '' %><% if (empresaForm.cnpj) { %> &bull; CNPJ: <%= empresaForm.cnpj %><% } %></p>
+                    <p class="text-muted small mb-2"><%= [empresaForm.cidade, empresaForm.uf].filter(Boolean).join('/') %><% if (empresaForm.telefone) { %> &bull; Tel: <%= empresaForm.telefone %><% } %><% if (empresaForm.email) { %> &bull; <%= empresaForm.email %><% } %></p>
                     <h4 class="fw-semibold border-top border-bottom py-1 text-uppercase text-secondary">Relatório Comercial de Orçamento</h4>
                 </div>
-
-                <form id="formOrcamento" data-edit-id="<%= orcamento.id || '' %>" onsubmit="salvarOrcamento(event); return false;" autocomplete="off">
+                <form id="formOrcamento" data-edit-id="<%= orcamentoForm.id || '' %>" onsubmit="salvarOrcamento(event); return false;" autocomplete="off">
                     <section class="mb-4">
                         <h5 class="titulo-secao">Dados Gerais do Cliente</h5>
                         <div class="row">
                             <div class="col-md-2 mb-3">
                                 <label class="form-label" for="orcamentoIdDisplay">ID Orçamento</label>
-                                <input type="text" id="orcamentoIdDisplay" class="form-control bg-body-secondary text-muted" value="<%= orcamento.id || '(auto)' %>" disabled>
+                                <input type="text" id="orcamentoIdDisplay" class="form-control bg-body-secondary text-muted" value="<%= orcamentoForm.id || '(auto)' %>" disabled>
                             </div>
                             <div class="col-md-10 mb-3">
                                 <label class="form-label" for="cliente">Cliente</label>
                                 <div class="input-group">
-    <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamento.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
-    <button type="button" class="btn btn-outline-success" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; } })">🔍 Buscar Cliente</button>
-</div>
+                                    <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamentoForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
+                                    <button type="button" class="btn btn-outline-success" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; } })">🔍 Buscar Cliente</button>
+                                </div>
                             </div>
                         </div>
                     </section>
 
                     <section>
                         <h5 class="titulo-secao">Itens / Serviços do Orçamento</h5>
+                        <% if (podeEditar) { %>
                         <div id="bloco-formulario-adicionar" class="row g-2 align-items-end p-3 rounded mb-3 bg-body-secondary border">
                             <div class="col-md-2 col-12">
                                 <button type="button" class="btn btn-sm btn-success w-100 fw-bold" onclick="adicionarItemNaGrade()">➕ Adicionar Item</button>
@@ -84,6 +111,7 @@
                                 <input type="number" id="itemValorUnitario" class="form-control form-control-sm" min="0.01" step="0.01" placeholder="0.00">
                             </div>
                         </div>
+                        <% } %>
                         <div class="table-responsive rounded border mb-3">
                             <table class="table table-hover table-striped align-middle mb-0" style="font-size:.9rem">
                                 <thead class="table-success text-uppercase" style="font-size:.78rem;letter-spacing:.5px">
@@ -110,10 +138,8 @@
     </main>
     <%- include('../partials/footer') %>
     <%- include('../partials/scripts') %>
-    <script type="application/json" id="orcamentoInicial"><%- JSON.stringify(orcamento).replace(/</g, '\\u003c') %></script>
+    <script type="application/json" id="orcamentoInicial"><%- JSON.stringify(orcamentoForm).replace(/</g, '\\u003c') %></script>
     <script src="/js/cadOrcamentos.js"></script>
     <script src="/js/buscar-cliente-modal.js"></script>
 </body>
 </html>
-
-

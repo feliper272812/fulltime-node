@@ -1,21 +1,22 @@
 <!-- =========================================================
-ARQUIVO: frenteDeCaixa.ejs
+  ARQUIVO: views/pdv/frenteDeCaixa.ejs
 
-TELA DE FRENTE DE CAIXA PDV COM CORREÇÃO DE ALTURA (SEM CORTE)
+  TELA DE FRENTE DE CAIXA PDV COM CORREÇÃO DE ALTURA (SEM CORTE)
 
   Tecnologias:
-  - HTML5
-  - CSS3
-  - Bootstrap 5.3
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
 
-  Tema:
-  - Light
-  - Dark
-  - Auto
+Tema:
+- Light
+- Dark
+- Auto
 
-Autor: Felipe Rodrigues - FullTime Technology
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= -->
-
 <!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
@@ -83,10 +84,6 @@ Autor: Felipe Rodrigues - FullTime Technology
       flex-direction: column !important;
       padding: 12px 15px 6px 15px !important;
       height: 100% !important;
-    }
-    #carrinho {
-      flex: 1 1 auto !important;
-      min-height: 0 !important;
     }
     #carrinho {
       flex: 1 1 auto !important;
@@ -167,9 +164,10 @@ Autor: Felipe Rodrigues - FullTime Technology
   </style>
 </head>
 <body>
+  <% const empresaPdv = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {}; %>
 
   <!-- AREA OCULTA PARA EMISSÃO DO CUPOM IMPRESSO -->
-  <div id="area-impressao-cupom" data-nome-fantasia="<%= empresa.nomeFantasia %>" data-razao-social="<%= empresa.razaoSocial %>" data-cnpj="<%= empresa.cnpj %>" data-telefone="<%= empresa.telefone %>" data-cidade="<%= empresa.cidade %>" data-uf="<%= empresa.uf %>"></div>
+  <div id="area-impressao-cupom" data-nome-fantasia="<%= empresaPdv.nomeFantasia || '' %>" data-razao-social="<%= empresaPdv.razaoSocial || '' %>" data-cnpj="<%= empresaPdv.cnpj || '' %>" data-telefone="<%= empresaPdv.telefone || '' %>" data-cidade="<%= empresaPdv.cidade || '' %>" data-uf="<%= empresaPdv.uf || '' %>"></div>
 
   <!-- MODAL DE ESCANEAMENTO DE CÓDIGO DE BARRAS (CÂMERA + ARQUIVO LOCAL) -->
   <div class="modal fade" id="modalScanner" tabindex="-1" aria-hidden="true">
@@ -215,7 +213,6 @@ Autor: Felipe Rodrigues - FullTime Technology
   <header>
     <%- include('../partials/nav-sistema') %>
   </header>
-
   <div class="pdv-container">
     <!-- ESQUERDA - CATÁLOGO DE PRODUTOS -->
     <div class="pdv-left">
@@ -234,8 +231,8 @@ Autor: Felipe Rodrigues - FullTime Technology
     <!-- DIREITA - CARRINHO COMPACTO -->
     <div class="pdv-right bg-body text-body" id="carrinho-container">
       <div class="border-bottom pb-2 mb-2">
-        <div class="fw-bold text-success text-uppercase small"><%= empresa.nomeFantasia %></div>
-        <div class="text-muted" style="font-size: 0.75rem;"><%= empresa.razaoSocial %> &bull; CNPJ: <%= empresa.cnpj %></div>
+        <div class="fw-bold text-success text-uppercase small"><%= empresaPdv.nomeFantasia || 'FullTime Technology' %></div>
+        <div class="text-muted" style="font-size: 0.75rem;"><%= empresaPdv.razaoSocial || '' %><% if (empresaPdv.cnpj) { %> &bull; CNPJ: <%= empresaPdv.cnpj %><% } %></div>
       </div>
       <div class="border-bottom pb-2 mb-2 d-flex align-items-center justify-content-between gap-2">
         <div class="small text-truncate">
@@ -251,22 +248,22 @@ Autor: Felipe Rodrigues - FullTime Technology
       <div id="carrinho" class="flex-grow-1 overflow-auto pe-1 my-2"></div>
       <hr class="my-2 text-secondary">
       <div style="margin-top: auto !important; padding-bottom: 0 !important;">
-      <div class="total-box d-flex justify-content-between align-items-center">
-        <span>Total:</span>
-        <div>
-          <span class="text-success">R$ </span>
-          <span id="total" class="text-success">0,00</span>
+        <div class="total-box d-flex justify-content-between align-items-center">
+          <span>Total:</span>
+          <div>
+            <span class="text-success">R$ </span>
+            <span id="total" class="text-success">0,00</span>
+          </div>
         </div>
-      </div>
 
-      <div class="row g-2 mt-1 mb-0">
-        <div class="col-6">
-          <button class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" onclick="cancelarVenda()"> ❌ Cancelar Venda </button>
+        <div class="row g-2 mt-1 mb-0">
+          <div class="col-6">
+            <button class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" onclick="cancelarVenda()"> ❌ Cancelar Venda </button>
+          </div>
+          <div class="col-6">
+            <button class="btn btn-success w-100 fw-bold py-2 shadow-sm" onclick="finalizarVenda()"> 💳 Finalizar Venda </button>
+          </div>
         </div>
-        <div class="col-6">
-          <button class="btn btn-success w-100 fw-bold py-2 shadow-sm" onclick="finalizarVenda()"> 💳 Finalizar Venda </button>
-        </div>
-      </div>
       </div>
     </div>
   </div>
@@ -285,8 +282,3 @@ Autor: Felipe Rodrigues - FullTime Technology
   <script src="/js/buscar-cliente-modal.js"></script>
 </body>
 </html>
-
-
-
-
-

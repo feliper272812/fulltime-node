@@ -1,4 +1,23 @@
-﻿<!doctype html>
+﻿<!-- =========================================================
+  ARQUIVO: views/markdown-editor/markdown-editor.ejs
+
+  EDITOR E VISUALIZADOR DE ARQUIVOS MARKDOWN COM MERMAID
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
     <%- include('../partials/head', { pageTitle: 'Editor Markdown | FullTime Technology' }) %>
@@ -6,6 +25,12 @@
 </head>
 <body>
     <%- include('../partials/nav-sistema') %>
+    <% const mensagemEditor = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
+    <% const listaArquivosMd = (typeof locals !== 'undefined' && Array.isArray(locals.files)) ? locals.files : []; %>
+    <% const arquivoAtualMd = (typeof locals !== 'undefined' && locals.currentFile) ? locals.currentFile : ''; %>
+    <% const conteudoMd = (typeof locals !== 'undefined' && typeof locals.content !== 'undefined') ? locals.content : ''; %>
+    <% const listaImagensMd = (typeof locals !== 'undefined' && Array.isArray(locals.images)) ? locals.images : []; %>
+
     <main class="container-fluid markdown-editor-page">
         <section class="card border-0 shadow-sm markdown-editor-card" aria-labelledby="editor-title">
             <header class="card-header bg-success text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -13,35 +38,34 @@
                 <span class="small">Os arquivos são salvos em <code class="text-white">ReadMe/</code></span>
             </header>
             <div class="card-body">
-                <% if (mensagem) { %>
-                    <div class="alert alert-success py-2 markdown-no-print" role="status"><%= mensagem %></div>
+                <% if (mensagemEditor) { %>
+                    <div class="alert alert-success py-2 markdown-no-print" role="status"><%= mensagemEditor %></div>
                 <% } %>
-                <% if (!files.length) { %>
+                <% if (!listaArquivosMd.length) { %>
                     <div class="alert alert-warning markdown-no-print" role="status">Não há arquivos .md na pasta ReadMe/.</div>
                 <% } %>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3 markdown-no-print">
                     <label class="form-label mb-0 fw-semibold" for="markdown-file">Arquivo</label>
-                    <select class="form-select form-select-sm markdown-file-select" id="markdown-file" <%= files.length ? '' : 'disabled' %>>
-                        <% files.forEach(file => { %>
-                            <option value="<%= file %>" <%= file === currentFile ? 'selected' : '' %>><%= file %></option>
+                    <select class="form-select form-select-sm markdown-file-select" id="markdown-file" <%= listaArquivosMd.length ? '' : 'disabled' %>>
+                        <% listaArquivosMd.forEach(file => { %>
+                            <option value="<%= file %>" <%= file === arquivoAtualMd ? 'selected' : '' %>><%= file %></option>
                         <% }); %>
                     </select>
-                    <button class="btn btn-success btn-sm" id="save-markdown" type="button" <%= currentFile ? '' : 'disabled' %>>
+                    <button class="btn btn-success btn-sm" id="save-markdown" type="button" <%= arquivoAtualMd ? '' : 'disabled' %>>
                         <span aria-hidden="true">💾</span> Salvar
                     </button>
-                    <button class="btn btn-outline-primary btn-sm" id="export-pdf" type="button" <%= currentFile ? '' : 'disabled' %>>
+                    <button class="btn btn-outline-primary btn-sm" id="export-pdf" type="button" <%= arquivoAtualMd ? '' : 'disabled' %>>
                         <span aria-hidden="true">🖨️</span> Exportar PDF
                     </button>
-                    <button class="btn btn-outline-success btn-sm" id="export-png" type="button" <%= currentFile ? '' : 'disabled' %>>
+                    <button class="btn btn-outline-success btn-sm" id="export-png" type="button" <%= arquivoAtualMd ? '' : 'disabled' %>>
                         <span aria-hidden="true">🖼️</span> Exportar PNG
                     </button>
-                    <button class="btn btn-outline-warning btn-sm" id="export-slides" type="button" <%= currentFile ? '' : 'disabled' %>>
+                    <button class="btn btn-outline-warning btn-sm" id="export-slides" type="button" <%= arquivoAtualMd ? '' : 'disabled' %>>
                         <span aria-hidden="true">📐</span> Exportar Slides (4:5)
                     </button>
                     <span class="small text-body-secondary" id="save-status" role="status" aria-live="polite"></span>
                 </div>
-
                 <div class="btn-toolbar markdown-toolbar mb-2 markdown-no-print" role="toolbar" aria-label="Formatação Markdown">
                     <div class="btn-group btn-group-sm me-2 mb-1" role="group" aria-label="Ênfase">
                         <button class="btn btn-outline-secondary" type="button" data-md-action="bold" title="Negrito" aria-label="Negrito"><strong>B</strong></button>
@@ -70,7 +94,7 @@
                 <div class="row g-3">
                     <div class="col-12 col-xl-6 markdown-source-col">
                         <label class="form-label fw-semibold" for="markdown-content">Conteúdo Markdown</label>
-                        <textarea class="form-control markdown-source" id="markdown-content" spellcheck="false"><%= content %></textarea>
+                        <textarea class="form-control markdown-source" id="markdown-content" spellcheck="false"><%= conteudoMd %></textarea>
                     </div>
                     <div class="col-12 col-xl-6 markdown-preview-col">
                         <div class="d-flex justify-content-between align-items-center mb-2 markdown-preview-header">
@@ -95,11 +119,11 @@
                     <label class="form-label" for="existing-image">Imagens existentes</label>
                     <div class="input-group mb-3">
                         <select class="form-select" id="existing-image">
-                            <% images.forEach(image => { %>
+                            <% listaImagensMd.forEach(image => { %>
                                 <option value="<%= image.path %>"><%= image.label %></option>
                             <% }); %>
                         </select>
-                        <button class="btn btn-outline-success" type="button" id="insert-existing-image" <%= images.length ? '' : 'disabled' %>>Inserir</button>
+                        <button class="btn btn-outline-success" type="button" id="insert-existing-image" <%= listaImagensMd.length ? '' : 'disabled' %>>Inserir</button>
                     </div>
                     <hr>
                     <label class="form-label" for="new-image">Enviar uma imagem (PNG, JPEG, GIF ou WebP; até 10 MB)</label>
@@ -119,5 +143,3 @@
 
 </body>
 </html>
-
-

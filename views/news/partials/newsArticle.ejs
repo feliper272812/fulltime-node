@@ -1,3 +1,20 @@
+<!-- =========================================================
+  ARQUIVO: views/news/partials/newsArticle.ejs
+
+  RENDERIZAÇÃO PARCIAL DE MATÉRIA POR FORMATO NO JORNAL
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Papel Impresso / Creme (Exclusivo do Jornal)
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
 <%
 const link = String(materia.link || '#').trim();
 const linkSeguro = /^(javascript|data|vbscript):/i.test(link) ? '#' : link;
@@ -5,7 +22,7 @@ const margem = ultimo ? '' : ' mb-4';
 const imagem = materia.imagem || '';
 %>
 <% if (materia.tipo === 'manchete') { %>
-    <div>
+    <div style="padding-top:1rem;">
         <p class="article-label" style="border-bottom: 2px solid var(--accent); padding-bottom: 0.3rem; display:inline-block;">Manchete Principal</p>
         <h2 class="featured-headline"><a href="<%= linkSeguro %>"><%= materia.titulo %></a></h2>
         <% if (imagem) { %><img class="featured-img mt-2" src="<%= imagem %>" alt="<%= materia.titulo %>"><% } %>
@@ -17,7 +34,7 @@ const imagem = materia.imagem || '';
     </div>
     <% if (!ultimo) { %><hr style="border-color:var(--rule); margin:1.5rem 0;"><% } %>
 <% } else if (materia.tipo === 'foto-esquerda') { %>
-    <div class="article-photo-left<%= margem %>"<%= primeiro ? ' style="border-top:none; padding-top:0;"' : '' %>>
+    <div class="article-photo-left<%= margem %>"<%= primeiro ? ' style="border-top:none; padding-top:1rem;"' : '' %>>
         <% if (materia.categoria) { %><p class="article-label"><%= materia.categoria %></p><% } %>
         <% if (imagem) { %><div class="photo-thumb"><img src="<%= imagem %>" alt="<%= materia.titulo %>"></div><% } %>
         <div class="photo-text">
@@ -29,7 +46,7 @@ const imagem = materia.imagem || '';
         </div>
     </div>
 <% } else if (materia.tipo === 'imagem-grande') { %>
-    <div class="<%= margem.trim() %>">
+    <div class="<%= margem.trim() %>" style="padding-top:1rem;">
         <% if (materia.categoria) { %><p class="article-label"><%= materia.categoria %></p><% } %>
         <h2 class="article-headline"><a href="<%= linkSeguro %>"><%= materia.titulo %></a></h2>
         <% if (imagem) { %><img class="img-story" src="<%= imagem %>" alt="<%= materia.titulo %>"><% } %>
@@ -47,7 +64,7 @@ const imagem = materia.imagem || '';
         <% if (materia.autor) { %><p style="font-size:.82rem; font-style:italic; color:var(--muted); margin:0;">Por <strong><%= materia.autor %></strong>, colunista</p><% } %>
     </div>
 <% } else { %>
-    <div class="<%= margem.trim() %>"<%= primeiro ? '' : ' style="border-top:1px solid var(--rule); padding-top:1rem;"' %>>
+    <div class="<%= margem.trim() %>" style="<%= primeiro ? 'padding-top:1rem;' : 'border-top:1px solid var(--rule); padding-top:1rem;' %>">
         <% if (materia.categoria) { %><p class="article-label"><%= materia.categoria %></p><% } %>
         <h2 class="article-headline" style="font-size:1.05rem;"><a href="<%= linkSeguro %>"><%= materia.titulo %></a></h2>
         <% if (materia.resumo) { %><p class="article-deck" style="font-size:.85rem; white-space:pre-line;"><%= materia.resumo %></p><% } %>

@@ -1,21 +1,22 @@
-﻿<!-- =========================================================
-  ARQUIVO: retaguarda.ejs
+<!-- =========================================================
+  ARQUIVO: views/retaguarda/retaguarda.ejs
 
   TELA DE RETAGUARDA DO SISTEMA
 
   Tecnologias:
-  - HTML5
-  - CSS3
-  - Bootstrap 5.3
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
 
-  Tema:
-  - Light
-  - Dark
-  - Auto
+Tema:
+- Light
+- Dark
+- Auto
 
-  Autor: Felipe Rodrigues - FullTime Technology
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= -->
-
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
@@ -35,6 +36,7 @@
 </head>
 <body class="d-flex flex-column">
     <%- include('../partials/navbar') %>
+    <% const usuarioRetaguarda = (typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null; %>
     <main class="container-fluid retaguarda-stage">
         <section class="text-center" aria-labelledby="tituloRetaguarda">
             <h1 id="tituloRetaguarda" class="visually-hidden">Retaguarda FullTime Technology</h1>
@@ -44,7 +46,7 @@
                 </div>
             </div>
             <p class="lead text-success-emphasis fw-semibold mt-3 mb-0">
-                Bem-vindo<% if (usuarioLogado) { %>, <%= usuarioLogado.usuario %><% } %>
+                Bem-vindo<% if (usuarioRetaguarda) { %>, <%= usuarioRetaguarda.usuario %><% } %>
             </p>
         </section>
     </main>

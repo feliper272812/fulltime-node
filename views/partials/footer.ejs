@@ -5,7 +5,7 @@
 <footer class="footer mt-auto py-2 bg-body-tertiary fixed-bottom">
   <div class="container-fluid">
     <p class="text-center text-success-emphasis mb-0 small">
-      &copy; 2026 Felipe Rodrigues - <%= (typeof empresa !== 'undefined' && empresa.nomeFantasia) ? empresa.nomeFantasia : 'FullTime Technology' %>
+      &copy; 2026 Felipe Rodrigues - <%= (typeof locals !== 'undefined' && locals.empresa && locals.empresa.nomeFantasia) ? locals.empresa.nomeFantasia : 'FullTime Technology' %>
     </p>
   </div>
 </footer>

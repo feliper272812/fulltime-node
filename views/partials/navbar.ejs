@@ -2,7 +2,9 @@
 <!-- ///////      BARRA DE NAVEGAÇÃO FIXA (NAVBAR) /////////////////////////////////// -->
 <!-- //////////////////////////////////////////////////////////////////////////////////-->
 
-<nav class="navbar navbar-expand-md navbar-dark fixed-top bg-success shadow-sm">
+<% const rotaAtualNavbar = (typeof locals !== 'undefined' && locals.currentPath) ? locals.currentPath : ''; %>
+
+<nav id="navbarPrincipal" class="navbar navbar-expand-md navbar-dark fixed-top bg-success shadow-sm">
   <div class="container-fluid">
 <%- include('./nav-dropdown-perfil') %>
 
@@ -13,13 +15,13 @@
 
     <div class="collapse navbar-collapse" id="navbarCollapse">
       <ul class="navbar-nav me-auto mb-2 mb-md-0">
-        <li class="nav-item"><a class="nav-link active text-light" href="/">Inicio</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/clientes">Clientes</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/fornecedores">Fornecedor</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/produtos">Produto</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/orcamentos">Orçamentos</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/os">O.S.</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/usuarios">Usuários</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar === '/' ? ' active fw-semibold' : '' %>" data-nav-inicio="true" href="/">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/clientes') ? ' active fw-semibold' : '' %>" href="/clientes">Clientes</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/fornecedores') ? ' active fw-semibold' : '' %>" href="/fornecedores">Fornecedor</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/produtos') ? ' active fw-semibold' : '' %>" href="/produtos">Produto</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/orcamentos') ? ' active fw-semibold' : '' %>" href="/orcamentos">Orçamentos</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/os') ? ' active fw-semibold' : '' %>" href="/os">O.S.</a></li>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/usuarios') ? ' active fw-semibold' : '' %>" href="/usuarios">Usuários</a></li>
         <li class="nav-item"><a class="nav-link text-light" href="/">Sistema</a></li>
       </ul>
 
@@ -27,6 +29,29 @@
     </div>
   </div>
 </nav>
+
+<script>
+  (function () {
+    const pathnameAtual = window.location.pathname.replace(/\/+$/, '') || '/';
+    const linksNav = document.querySelectorAll('#navbarPrincipal .navbar-nav .nav-link[href]');
+
+    linksNav.forEach((link) => {
+      const hrefLink = (link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+      const ehInicio = link.getAttribute('data-nav-inicio') === 'true';
+      const corresponde = hrefLink === '/'
+        ? (pathnameAtual === '/' && ehInicio)
+        : (pathnameAtual === hrefLink || pathnameAtual.startsWith(hrefLink + '/'));
+
+      link.classList.toggle('active', corresponde);
+      link.classList.toggle('fw-semibold', corresponde);
+      if (corresponde) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  })();
+</script>
 
 <script src="/js/nav-content-spacing.js" defer></script>
 

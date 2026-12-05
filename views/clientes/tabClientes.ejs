@@ -1,3 +1,23 @@
+<!-- =========================================================
+  ARQUIVO: views/clientes/TabClientes.ejs
+
+  TABELA DE CADASTRO DE CLIENTES
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
@@ -5,33 +25,39 @@
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const perfilAtual = (typeof usuario !== 'undefined' && usuario?.perfil) || (typeof usuarioAtual !== 'undefined' && usuarioAtual?.perfil) || 'admin'; %>
+    <% const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
+    <% const perfilAtual = usuarioTabela?.perfil || 'admin'; %>
     <% const podeEditar = perfilAtual === 'admin'; %>
+    <% const listaClientes = (typeof locals !== 'undefined' && Array.isArray(locals.clientes)) ? locals.clientes : []; %>
+    <% const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
+    <% const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
+    <% const tipoFiltroTabela = (typeof locals !== 'undefined' && locals.tipoFiltro) ? locals.tipoFiltro : ''; %>
+    <% const formatarDoc = (typeof locals !== 'undefined' && typeof locals.formatarDocumento === 'function') ? locals.formatarDocumento : (v) => v || ''; %>
     <main class="container-fluid">
         <div class="card card-custom border-0">
             <div class="card-header bg-success text-white">
                 <h3 class="mb-0 text-center">Tabela de Clientes</h3>
             </div>
             <div class="card-body">
-                <% if (mensagem) { %><div class="alert alert-success" role="status"><%= mensagem %></div><% } %>
+                <% if (mensagemTabela) { %><div class="alert alert-success" role="status"><%= mensagemTabela %></div><% } %>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     <% if (podeEditar) { %>
                         <a class="btn btn-success btn-sm" href="/clientes/novo">🆕 Novo</a>
                     <% } %>
-                    <a class="btn btn-outline-success btn-sm" href="/clientes/exportar.csv?<%= new URLSearchParams({ q: busca || '', tipo: tipoFiltro || '' }).toString() %>">📊 CSV</a>
-                    <span class="badge text-bg-secondary">Total: <strong><%= (clientes || []).length %></strong></span>
+                    <a class="btn btn-outline-success btn-sm" href="/clientes/exportar.csv?<%= new URLSearchParams({ q: buscaTabela, tipo: tipoFiltroTabela }).toString() %>">📊 CSV</a>
+                    <span class="badge text-bg-secondary">Total: <strong><%= listaClientes.length %></strong></span>
                     <div class="btn-group btn-group-sm" role="group" aria-label="Filtro por tipo">
-                        <a class="btn <%= !tipoFiltro ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: busca || '' }).toString() %>">Todos</a>
-                        <a class="btn <%= tipoFiltro === 'PF' ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: busca || '', tipo: 'PF' }).toString() %>">PF</a>
-                        <a class="btn <%= tipoFiltro === 'PJ' ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: busca || '', tipo: 'PJ' }).toString() %>">PJ</a>
+                        <a class="btn <%= !tipoFiltroTabela ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: buscaTabela }).toString() %>">Todos</a>
+                        <a class="btn <%= tipoFiltroTabela === 'PF' ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: buscaTabela, tipo: 'PF' }).toString() %>">PF</a>
+                        <a class="btn <%= tipoFiltroTabela === 'PJ' ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: buscaTabela, tipo: 'PJ' }).toString() %>">PJ</a>
                     </div>
                     <form class="input-group input-group-sm ms-md-auto" action="/clientes" method="get" style="max-width:420px">
-                        <% if (tipoFiltro) { %><input type="hidden" name="tipo" value="<%= tipoFiltro %>"><% } %>
-                        <input name="q" type="search" class="form-control" placeholder="Nome, razão, CPF/CNPJ, fantasia, e-mail ou rua" value="<%= busca || '' %>" aria-label="Pesquisar clientes">
+                        <% if (tipoFiltroTabela) { %><input type="hidden" name="tipo" value="<%= tipoFiltroTabela %>"><% } %>
+                        <input name="q" type="search" class="form-control" placeholder="Nome, razão, CPF/CNPJ, fantasia, e-mail ou rua" value="<%= buscaTabela %>" aria-label="Pesquisar clientes">
                         <button class="btn btn-outline-success" type="submit">🔍</button>
                     </form>
                 </div>
-                <% if (!clientes || clientes.length === 0) { %>
+                <% if (listaClientes.length === 0) { %>
                     <div class="alert alert-info mb-0">
                         Nenhum cliente encontrado. <% if (podeEditar) { %><a href="/clientes/novo">Cadastrar agora</a><% } %>
                     </div>
@@ -54,7 +80,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <% clientes.forEach(c => { %>
+                                <% listaClientes.forEach(c => { %>
                                     <tr>
                                         <td><%= c.id %></td>
                                         <% if (podeEditar) { %>
@@ -69,7 +95,7 @@
                                         <td class="fw-semibold"><%= c.nomeRazao %></td>
                                         <td><%= c.nomeFantasia || '—' %></td>
                                         <td>
-                                            <%= formatarDocumento(c.documento) %>
+                                            <%= formatarDoc(c.documento) %>
                                             <% if (c.documentoValido === false) { %><span class="badge text-bg-warning ms-1">Legado</span><% } %>
                                         </td>
                                         <td><%= c.telefone || '—' %></td>

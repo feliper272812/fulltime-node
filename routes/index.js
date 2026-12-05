@@ -1,12 +1,20 @@
-const { obterVitrinePorSlug } = require('../private/js/vitrine-config');
 /* =========================================================
-   ARQUIVO: routes/index.js
-   Rotas principais, autenticação e telas gerais do sistema
-   Autor: Felipe Rodrigues - FullTime Technology
+  ARQUIVO: routes/index.js
+
+  ROTAS PRINCIPAIS, AUTENTICAÇÃO E TELAS GERAIS DO SISTEMA
+
+  Tecnologias:
+- Node.js
+- ExpressJS
+- MySQL2
+- EJS (Embedded JavaScript)
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');
 const mysql = require('mysql2/promise');
+const { obterVitrinePorSlug } = require('../private/js/vitrine-config');
 const { hashPassword, verifyPassword, isPasswordHash } = require('../private/js/password-utils');
 const { dbConfig, DB_NAME, exigirAutenticacao, obterConexao } = require('../private/js/shared');
 
@@ -66,7 +74,6 @@ router.get('/', async (req, res) => {
     totalUsuarios
   });
 });
-
 // Rota de Autenticação (Login via MySQL)
 router.post('/login', async (req, res) => {
   const { usuario, senha } = req.body;
@@ -114,6 +121,7 @@ router.post('/login', async (req, res) => {
     if (conn) await conn.end();
   }
 });
+
 // Rota protegida para importação inicial controlada de usuários
 router.post('/importar-usuarios', exigirAutenticacao, async (req, res) => {
   if (process.env.ALLOW_USER_IMPORT !== 'true') {
@@ -162,7 +170,6 @@ router.post('/importar-usuarios', exigirAutenticacao, async (req, res) => {
     if (conn) await conn.end();
   }
 });
-
 // Rotas de Logout
 router.post('/logout', (req, res) => {
   req.session.destroy(() => {
@@ -176,26 +183,29 @@ router.get('/logout', (req, res) => {
   });
 });
 
-// Rotas de telas gerais do sistema (apontando para views/index/)
+// Rotas de telas gerais do sistema
 router.get('/index-sistema', exigirAutenticacao, (req, res) => res.render('index/index-sistema'));
-router.get('/retaguarda', exigirAutenticacao, (req, res) => res.render('index/retaguarda'));
+router.get('/retaguarda', exigirAutenticacao, (req, res) => res.render('retaguarda/retaguarda'));
 router.get('/terra', exigirAutenticacao, async (req, res) => res.render('index/index-terra', { vitrine: await obterVitrinePorSlug('terra') }));
-router.get('/about', exigirAutenticacao, async (req, res) => res.render('index/about', { vitrine: await obterVitrinePorSlug('about') }));
-router.get('/fulltime', exigirAutenticacao, async (req, res) => res.render('index/index-fulltime', { vitrine: await obterVitrinePorSlug('fulltime') }));
-router.get('/brasil', exigirAutenticacao, async (req, res) => res.render('index/index-brasil', { vitrine: await obterVitrinePorSlug('brasil') }));
-router.get('/rs', exigirAutenticacao, async (req, res) => res.render('index/index-rs', { vitrine: await obterVitrinePorSlug('rs') }));
-router.get('/canoas', exigirAutenticacao, async (req, res) => res.render('index/index-canoas', { vitrine: await obterVitrinePorSlug('canoas') }));
-router.get('/sesc', exigirAutenticacao, async (req, res) => res.render('index/index-sesc', { vitrine: await obterVitrinePorSlug('sesc') }));
-router.get('/constantino', exigirAutenticacao, async (req, res) => res.render('index/index-constantino', { vitrine: await obterVitrinePorSlug('constantino') }));
-router.get('/gabriel-constantino', exigirAutenticacao, async (req, res) => res.render('index/gabriel-constantino', { vitrine: await obterVitrinePorSlug('gabriel-constantino') }));
-router.get('/felipe', exigirAutenticacao, async (req, res) => res.render('index/felipe', { vitrine: await obterVitrinePorSlug('felipe') }));
-router.get('/pt', exigirAutenticacao, async (req, res) => res.render('index/index-pt', { vitrine: await obterVitrinePorSlug('pt') }));
+
+// Rotas institucionais e perfis (views/institucional/)
+router.get('/about', exigirAutenticacao, async (req, res) => res.render('institucional/about', { vitrine: await obterVitrinePorSlug('about') }));
+router.get('/fulltime', exigirAutenticacao, async (req, res) => res.render('institucional/index-fulltime', { vitrine: await obterVitrinePorSlug('fulltime') }));
+router.get('/gabriel-constantino', exigirAutenticacao, async (req, res) => res.render('institucional/gabriel-constantino', { vitrine: await obterVitrinePorSlug('gabriel-constantino') }));
+router.get('/felipe', exigirAutenticacao, async (req, res) => res.render('institucional/felipe', { vitrine: await obterVitrinePorSlug('felipe') }));
+
+// Rotas de símbolos e páginas temáticas (views/simbolos/)
+router.get('/brasil', exigirAutenticacao, async (req, res) => res.render('simbolos/index-brasil', { vitrine: await obterVitrinePorSlug('brasil') }));
+router.get('/rs', exigirAutenticacao, async (req, res) => res.render('simbolos/index-rs', { vitrine: await obterVitrinePorSlug('rs') }));
+router.get('/canoas', exigirAutenticacao, async (req, res) => res.render('simbolos/index-canoas', { vitrine: await obterVitrinePorSlug('canoas') }));
+router.get('/sesc', exigirAutenticacao, async (req, res) => res.render('simbolos/index-sesc', { vitrine: await obterVitrinePorSlug('sesc') }));
+router.get('/constantino', exigirAutenticacao, async (req, res) => res.render('simbolos/index-constantino', { vitrine: await obterVitrinePorSlug('constantino') }));
+router.get('/pt', exigirAutenticacao, async (req, res) => res.render('simbolos/index-pt', { vitrine: await obterVitrinePorSlug('pt') }));
 
 router.get('/sistema', exigirAutenticacao, (req, res) => {
   res.redirect('/index-sistema');
 });
 
 module.exports = router;
-
 
 

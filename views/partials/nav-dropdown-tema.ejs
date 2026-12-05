@@ -6,20 +6,52 @@
           </a>
           <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="themeDropdown">
             <li>
-              <button type="button" class="dropdown-item" onclick="document.documentElement.setAttribute('data-bs-theme', 'light'); localStorage.setItem('theme', 'light')">
+              <button type="button" class="dropdown-item" data-theme-value="light" onclick="definirTemaSistema('light')">
                 ☀️ Modo Claro
               </button>
             </li>
             <li>
-              <button type="button" class="dropdown-item" onclick="document.documentElement.setAttribute('data-bs-theme', 'dark'); localStorage.setItem('theme', 'dark')">
+              <button type="button" class="dropdown-item" data-theme-value="dark" onclick="definirTemaSistema('dark')">
                 🌙 Modo Escuro
               </button>
             </li>
             <li>
-              <button type="button" class="dropdown-item" onclick="document.documentElement.setAttribute('data-bs-theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); localStorage.setItem('theme', 'auto')">
+              <button type="button" class="dropdown-item" data-theme-value="auto" onclick="definirTemaSistema('auto')">
                 💻 Automático
               </button>
             </li>
           </ul>
         </li>
       </ul>
+
+      <script>
+        (function () {
+          const mediaQueryTema = window.matchMedia('(prefers-color-scheme: dark)');
+
+          const aplicarTemaAtivo = (temaEscolhido) => {
+            const temaEfetivo = temaEscolhido === 'auto'
+              ? (mediaQueryTema.matches ? 'dark' : 'light')
+              : temaEscolhido;
+
+            document.documentElement.setAttribute('data-bs-theme', temaEfetivo);
+
+            document.querySelectorAll('[data-theme-value]').forEach((btn) => {
+              btn.classList.toggle('active', btn.getAttribute('data-theme-value') === temaEscolhido);
+            });
+          };
+
+          window.definirTemaSistema = (tema) => {
+            localStorage.setItem('theme', tema);
+            aplicarTemaAtivo(tema);
+          };
+
+          mediaQueryTema.addEventListener('change', () => {
+            const temaSalvo = localStorage.getItem('theme') || 'auto';
+            if (temaSalvo === 'auto') {
+              aplicarTemaAtivo('auto');
+            }
+          });
+
+          aplicarTemaAtivo(localStorage.getItem('theme') || 'auto');
+        })();
+      </script>

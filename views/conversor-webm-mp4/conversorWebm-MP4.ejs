@@ -1,24 +1,25 @@
 <!-- =========================================================
-  ARQUIVO: conversorWebm-MP4.ejs
+  ARQUIVO: views/conversor-webm-mp4/conversorWebm-MP4.ejs
 
   CONVERSOR DE VÍDEO WEBM PARA MP4 NO NAVEGADOR
 
   Tecnologias:
-  - HTML5
-  - CSS3
-  - Bootstrap 5.3
-  - MediaRecorder / Canvas / Web Audio API / Web Worker
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+- MediaRecorder / Canvas / Web Audio API / Web Worker
 
-  Tema:
-  - Light
-  - Dark
-  - Auto
+Tema:
+- Light
+- Dark
+- Auto
 
-  Autor: Felipe Rodrigues - FullTime Technology
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= -->
-
 <!doctype html>
-<html lang="pt-br" data-bs-theme="auto">
+<html lang="pt-BR" data-bs-theme="auto">
   <head>
     <%- include('../partials/head', { pageTitle: 'Conversor WebM para MP4' }) %>
 
@@ -50,7 +51,6 @@
   <body class="d-flex flex-column min-vh-100">
 
     <%- include('../partials/nav-sistema') %>
-    <br><br><br>
 
     <main class="container py-4 mb-5 flex-grow-1" style="max-width: 760px;">
 
@@ -69,7 +69,6 @@
             Arraste seu arquivo <strong>.webm</strong> aqui ou clique para escolher
           </div>
           <input id="fi" type="file" accept="video/webm,video/*,.webm" hidden>
-
           <!-- PAINEL DE CONVERSÃO -->
           <div id="panel" class="card bg-body-tertiary border mt-3" hidden>
             <div class="card-body">
@@ -132,6 +131,3 @@
 
   </body>
 </html>
-
-
-

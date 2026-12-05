@@ -1,33 +1,61 @@
+<!-- =========================================================
+  ARQUIVO: views/clientes/cadClientes.ejs
+
+  FORMULÁRIO DE CADASTRO E EDIÇÃO DE CLIENTES (PF E PJ)
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <%- include('../partials/head', { pageTitle: cliente.id ? 'Editar Cliente' : 'Cadastro de Clientes' }) %>
+    <% const clienteForm = (typeof locals !== 'undefined' && locals.cliente) ? locals.cliente : {}; %>
+    <%- include('../partials/head', { pageTitle: clienteForm.id ? 'Editar Cliente' : 'Cadastro de Clientes' }) %>
 </head>
 <body>
     <%- include('../partials/navbar') %>
+    <% const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
+    <% const podeEditar = !usuarioAtualForm || usuarioAtualForm.perfil === 'admin'; %>
+    <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
+    <% const buscaForm = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
+    <% const listaEstados = (typeof locals !== 'undefined' && Array.isArray(locals.estados)) ? locals.estados : []; %>
     <main class="container-fluid">
         <div class="card card-custom border-0">
             <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center"><%= cliente.id ? 'Editar Cliente' : 'Cadastro de Clientes' %></h3>
+                <h3 class="mb-0 text-center"><%= clienteForm.id ? 'Editar Cliente' : 'Cadastro de Clientes' %></h3>
             </div>
             <div class="sticky-top bg-body pt-2 pb-2 mb-3 border-bottom">
                 <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
-                    <a class="btn btn-sm btn-primary" href="/clientes/novo">🆕 Novo</a>
-                    <button class="btn btn-sm btn-success" type="submit" form="formCliente">💾 Salvar</button>
-                    <a class="btn btn-sm btn-secondary" href="/clientes/novo">🧹 Limpar</a>
+                    <% if (podeEditar) { %>
+                        <a class="btn btn-sm btn-primary" href="/clientes/novo">🆕 Novo</a>
+                        <button class="btn btn-sm btn-success" type="submit" form="formCliente">💾 Salvar</button>
+                        <a class="btn btn-sm btn-secondary" href="/clientes/novo">🧹 Limpar</a>
+                    <% } %>
                     <a class="btn btn-sm btn-outline-success" href="/clientes">📋 Tabela</a>
                     <form class="input-group input-group-sm ms-md-auto" action="/clientes" method="get" style="max-width:420px">
-                        <input name="q" class="form-control" placeholder="Buscar nome, razão, CPF/CNPJ, e-mail ou rua" value="<%= busca || '' %>">
+                        <input name="q" class="form-control" placeholder="Buscar nome, razão, CPF/CNPJ, e-mail ou rua" value="<%= buscaForm %>">
                         <button class="btn btn-outline-success" type="submit">🔍</button>
                     </form>
                 </div>
             </div>
             <div class="card-body">
-                <% if (mensagem) { %><div class="alert alert-danger" role="alert"><%= mensagem %></div><% } %>
-                <% if (cliente.id && cliente.documentoValido === false) { %>
+                <% if (mensagemForm) { %><div class="alert alert-danger" role="alert"><%= mensagemForm %></div><% } %>
+                <% if (clienteForm.id && clienteForm.documentoValido === false) { %>
                     <div class="alert alert-warning" role="alert">Documento legado inválido: salve outros campos mantendo o documento ou informe um CPF/CNPJ válido.</div>
                 <% } %>
-                <form id="formCliente" action="<%= cliente.id ? '/clientes/' + cliente.id : '/clientes' %>" method="post" autocomplete="off">
+                <form id="formCliente" action="<%= clienteForm.id ? '/clientes/' + clienteForm.id : '/clientes' %>" method="post" autocomplete="off">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                         <h5 class="titulo-secao mb-0">Identificação do Cliente</h5>
                         <span id="badgeTipoCliente" class="badge text-bg-success fs-6">👤 Pessoa Física (CPF)</span>
@@ -36,76 +64,75 @@
                         <div class="col-md-4 mb-3">
                             <label for="tipoCliente" class="form-label">Tipo de Cadastro</label>
                             <select id="tipoCliente" name="tipo" class="form-select">
-                                <option value="PF" <%= (cliente.tipo || 'PF') === 'PF' ? 'selected' : '' %>>Pessoa Física (CPF)</option>
-                                <option value="PJ" <%= cliente.tipo === 'PJ' ? 'selected' : '' %>>Pessoa Jurídica (CNPJ)</option>
+                                <option value="PF" <%= (clienteForm.tipo || 'PF') === 'PF' ? 'selected' : '' %>>Pessoa Física (CPF)</option>
+                                <option value="PJ" <%= clienteForm.tipo === 'PJ' ? 'selected' : '' %>>Pessoa Jurídica (CNPJ)</option>
                             </select>
                         </div>
                         <div class="col-md-8 mb-3">
                             <label for="documento" class="form-label">CPF / CNPJ</label>
-                            <input type="text" id="documento" name="documento" class="form-control" value="<%= cliente.documento || '' %>" data-original-documento="<%= cliente.documento || '' %>" maxlength="18" placeholder="000.000.000-00 ou 00.000.000/0000-00" autocomplete="off" required>
+                            <input type="text" id="documento" name="documento" class="form-control" value="<%= clienteForm.documento || '' %>" data-original-documento="<%= clienteForm.documento || '' %>" maxlength="18" placeholder="000.000.000-00 ou 00.000.000/0000-00" autocomplete="off" required>
                         </div>
                     </div>
                     <!-- BLOCO PESSOA FISICA (CONTROLADO PELO DOM) -->
-                    <% const isPJInicial = cliente.tipo === 'PJ'; %>
-<div id="blocoPF" class="<%= isPJInicial ? 'd-none' : '' %>">
+                    <% const isPJInicial = clienteForm.tipo === 'PJ'; %>
+                    <div id="blocoPF" class="<%= isPJInicial ? 'd-none' : '' %>">
                         <h5 class="titulo-secao mt-3 mb-3">Dados Pessoais</h5>
                         <div class="row">
                             <div class="col-md-12 mb-3">
                                 <label for="nomeCompleto" class="form-label">Nome Completo</label>
-                                <input type="text" id="nomeCompleto" name="nomeCompleto" class="form-control" value="<%= cliente.nomeRazao || cliente.nomeCompleto || '' %>" placeholder="Nome completo do cliente" autocomplete="name" maxlength="200" required>
+                                <input type="text" id="nomeCompleto" name="nomeCompleto" class="form-control" value="<%= clienteForm.nomeRazao || clienteForm.nomeCompleto || '' %>" placeholder="Nome completo do cliente" autocomplete="name" maxlength="200" required>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label for="dataNascimento" class="form-label">Data de Nascimento</label>
-                                <input type="date" id="dataNascimento" name="dataNascimento" class="form-control" value="<%= cliente.dataNascimento || '' %>">
+                                <input type="date" id="dataNascimento" name="dataNascimento" class="form-control" value="<%= clienteForm.dataNascimento || '' %>">
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="rg" class="form-label">RG</label>
-                                <input type="text" id="rg" name="rg" class="form-control" value="<%= cliente.rg || '' %>" maxlength="30" placeholder="00.000.000-0">
+                                <input type="text" id="rg" name="rg" class="form-control" value="<%= clienteForm.rg || '' %>" maxlength="30" placeholder="00.000.000-0">
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="sexo" class="form-label">Sexo</label>
                                 <select id="sexo" name="sexo" class="form-select">
                                     <option value="">Selecione</option>
                                     <% Array.of('Masculino', 'Feminino', 'Outro').forEach(opcao => { %>
-                                        <option value="<%= opcao %>" <%= cliente.sexo === opcao ? 'selected' : '' %>><%= opcao %></option>
+                                        <option value="<%= opcao %>" <%= clienteForm.sexo === opcao ? 'selected' : '' %>><%= opcao %></option>
                                     <% }) %>
                                 </select>
                             </div>
                         </div>
                     </div>
-
                     <!-- BLOCO PESSOA JURIDICA (CONTROLADO PELO DOM) -->
                     <div id="blocoPJ" class="<%= isPJInicial ? '' : 'd-none' %>">
                         <h5 class="titulo-secao mt-3 mb-3">Dados da Empresa</h5>
                         <div class="row">
                             <div class="col-md-12 mb-3">
                                 <label for="razaoSocial" class="form-label">Razão Social</label>
-                                <input type="text" id="razaoSocial" name="razaoSocial" class="form-control" value="<%= cliente.nomeRazao || cliente.razaoSocial || '' %>" maxlength="200" autocomplete="organization" required disabled>
+                                <input type="text" id="razaoSocial" name="razaoSocial" class="form-control" value="<%= clienteForm.nomeRazao || clienteForm.razaoSocial || '' %>" maxlength="200" autocomplete="organization" required disabled>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-8 mb-3">
                                 <label for="nomeFantasia" class="form-label">Nome Fantasia</label>
-                                <input type="text" id="nomeFantasia" name="nomeFantasia" class="form-control" value="<%= cliente.nomeFantasia || '' %>" maxlength="200" disabled>
+                                <input type="text" id="nomeFantasia" name="nomeFantasia" class="form-control" value="<%= clienteForm.nomeFantasia || '' %>" maxlength="200" disabled>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="ie" class="form-label">Inscrição Estadual</label>
-                                <input type="text" id="ie" name="ie" class="form-control" value="<%= cliente.ie || '' %>" maxlength="30" disabled>
+                                <input type="text" id="ie" name="ie" class="form-control" value="<%= clienteForm.ie || '' %>" maxlength="30" disabled>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label for="dataAbertura" class="form-label">Data de Abertura</label>
-                                <input type="date" id="dataAbertura" name="dataAbertura" class="form-control" value="<%= cliente.dataAbertura || '' %>" disabled>
+                                <input type="date" id="dataAbertura" name="dataAbertura" class="form-control" value="<%= clienteForm.dataAbertura || '' %>" disabled>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="porte" class="form-label">Porte da Empresa</label>
                                 <select id="porte" name="porte" class="form-select" disabled>
                                     <option value="">Selecione</option>
                                     <% Array.of('MEI', 'ME', 'EPP', 'Média', 'Grande').forEach(opcao => { %>
-                                        <option value="<%= opcao %>" <%= cliente.porte === opcao ? 'selected' : '' %>><%= opcao %></option>
+                                        <option value="<%= opcao %>" <%= clienteForm.porte === opcao ? 'selected' : '' %>><%= opcao %></option>
                                     <% }) %>
                                 </select>
                             </div>
@@ -114,7 +141,7 @@
                                 <select id="regimeTributario" name="regimeTributario" class="form-select" disabled>
                                     <option value="">Selecione</option>
                                     <% Array.of('Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI').forEach(opcao => { %>
-                                        <option value="<%= opcao %>" <%= cliente.regimeTributario === opcao ? 'selected' : '' %>><%= opcao %></option>
+                                        <option value="<%= opcao %>" <%= clienteForm.regimeTributario === opcao ? 'selected' : '' %>><%= opcao %></option>
                                     <% }) %>
                                 </select>
                             </div>
@@ -123,11 +150,11 @@
                         <div class="row">
                             <div class="col-md-8 mb-3">
                                 <label for="nomeResponsavel" class="form-label">Nome do Responsável</label>
-                                <input type="text" id="nomeResponsavel" name="nomeResponsavel" class="form-control" value="<%= cliente.nomeResponsavel || '' %>" maxlength="200" disabled>
+                                <input type="text" id="nomeResponsavel" name="nomeResponsavel" class="form-control" value="<%= clienteForm.nomeResponsavel || '' %>" maxlength="200" disabled>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="cargo" class="form-label">Cargo</label>
-                                <input type="text" id="cargo" name="cargo" class="form-control" value="<%= cliente.cargo || '' %>" maxlength="100" disabled>
+                                <input type="text" id="cargo" name="cargo" class="form-control" value="<%= clienteForm.cargo || '' %>" maxlength="100" disabled>
                             </div>
                         </div>
                     </div>
@@ -135,15 +162,15 @@
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label id="labelTelefone" for="telefone" class="form-label"><%= isPJInicial ? 'Telefone Comercial' : 'Telefone Residencial' %></label>
-                            <input type="text" id="telefone" name="telefone" class="form-control" value="<%= cliente.telefone || '' %>" maxlength="30" placeholder="(51) 3333-3333">
+                            <input type="text" id="telefone" name="telefone" class="form-control" value="<%= clienteForm.telefone || '' %>" maxlength="30" placeholder="(51) 3333-3333">
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="celular" class="form-label">Celular / WhatsApp</label>
-                            <input type="text" id="celular" name="celular" class="form-control" value="<%= cliente.celular || '' %>" maxlength="30" placeholder="(51) 99999-9999">
+                            <input type="text" id="celular" name="celular" class="form-control" value="<%= clienteForm.celular || '' %>" maxlength="30" placeholder="(51) 99999-9999">
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="email" class="form-label">E-mail</label>
-                            <input type="email" id="email" name="email" class="form-control" value="<%= cliente.email || '' %>" maxlength="254" placeholder="cliente@email.com">
+                            <input type="email" id="email" name="email" class="form-control" value="<%= clienteForm.email || '' %>" maxlength="254" placeholder="cliente@email.com">
                         </div>
                     </div>
 
@@ -151,32 +178,32 @@
                     <div class="row">
                         <div class="col-md-3 mb-3">
                             <label for="cep" class="form-label">CEP</label>
-                            <input type="text" id="cep" name="cep" class="form-control" value="<%= cliente.cep || '' %>" maxlength="9" placeholder="00000-000">
+                            <input type="text" id="cep" name="cep" class="form-control" value="<%= clienteForm.cep || '' %>" maxlength="9" placeholder="00000-000">
                         </div>
                         <div class="col-md-7 mb-3">
                             <label for="rua" class="form-label">Rua</label>
-                            <input type="text" id="rua" name="rua" class="form-control" value="<%= cliente.rua || '' %>" maxlength="255">
+                            <input type="text" id="rua" name="rua" class="form-control" value="<%= clienteForm.rua || '' %>" maxlength="255">
                         </div>
                         <div class="col-md-2 mb-3">
                             <label for="numero" class="form-label">Número</label>
-                            <input type="text" id="numero" name="numero" class="form-control" value="<%= cliente.numero || '' %>" maxlength="40">
+                            <input type="text" id="numero" name="numero" class="form-control" value="<%= clienteForm.numero || '' %>" maxlength="40">
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label for="bairro" class="form-label">Bairro</label>
-                            <input type="text" id="bairro" name="bairro" class="form-control" value="<%= cliente.bairro || '' %>" maxlength="150">
+                            <input type="text" id="bairro" name="bairro" class="form-control" value="<%= clienteForm.bairro || '' %>" maxlength="150">
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="cidade" class="form-label">Cidade</label>
-                            <input type="text" id="cidade" name="cidade" class="form-control" value="<%= cliente.cidade || '' %>" maxlength="150">
+                            <input type="text" id="cidade" name="cidade" class="form-control" value="<%= clienteForm.cidade || '' %>" maxlength="150">
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="estado" class="form-label">Estado</label>
                             <select id="estado" name="estado" class="form-select">
                                 <option value="">Selecione</option>
-                                <% estados.forEach(estado => { %>
-                                    <option value="<%= estado %>" <%= cliente.estado === estado ? 'selected' : '' %>><%= estado %></option>
+                                <% listaEstados.forEach(estado => { %>
+                                    <option value="<%= estado %>" <%= clienteForm.estado === estado ? 'selected' : '' %>><%= estado %></option>
                                 <% }) %>
                             </select>
                         </div>
@@ -184,7 +211,7 @@
 
                     <div class="mt-4">
                         <label for="observacoes" class="form-label titulo-secao">Observações</label>
-                        <textarea id="observacoes" name="observacoes" class="form-control" rows="4" maxlength="10000" placeholder="Digite observações adicionais..."><%= cliente.observacoes || '' %></textarea>
+                        <textarea id="observacoes" name="observacoes" class="form-control" rows="4" maxlength="10000" placeholder="Digite observações adicionais..."><%= clienteForm.observacoes || '' %></textarea>
                     </div>
                 </form>
             </div>

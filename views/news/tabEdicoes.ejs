@@ -1,3 +1,22 @@
+<!-- =========================================================
+  ARQUIVO: views/news/tabEdicoes.ejs
+
+  TABELA E GERENCIAMENTO DE EDIÇÕES DO CONSTANTINO NEWS
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
@@ -10,36 +29,49 @@
 </head>
 <body>
     <%- include('../partials/nav-sistema') %>
+    <% const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
+    <% const podeEditar = !usuarioTabela || usuarioTabela.perfil === 'admin'; %>
+    <% const listaEdicoes = (typeof locals !== 'undefined' && Array.isArray(locals.edicoes)) ? locals.edicoes : []; %>
+    <% const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
+    <% const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
+    <% const filtroStatusTabela = (typeof locals !== 'undefined' && locals.filtroStatus) ? locals.filtroStatus : ''; %>
+    <% const listaStatusEdicoes = (typeof locals !== 'undefined' && Array.isArray(locals.STATUS_EDICOES)) ? locals.STATUS_EDICOES : ['Editando', 'Fechada']; %>
+    <% const erroFormModal = (typeof locals !== 'undefined' && locals.erroFormulario) ? locals.erroFormulario : null; %>
+    <% const edicaoModal = (typeof locals !== 'undefined' && locals.edicaoForm) ? locals.edicaoForm : {}; %>
+    <% const deveAbrirModal = Boolean(typeof locals !== 'undefined' && locals.abrirModal); %>
+    <% const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function') ? locals.formatarDataBR : (v) => v || ''; %>
+    <% const formatarDataHora = (typeof locals !== 'undefined' && typeof locals.formatarDataHoraBR === 'function') ? locals.formatarDataHoraBR : (v) => v || ''; %>
     <main class="container-fluid px-2">
         <div class="card card-custom border-0">
             <div class="card-header bg-success text-white">
                 <h1 class="h4 mb-0 text-center">Edições do Constantino News</h1>
             </div>
             <div class="card-body">
-                <% if (mensagem) { %><div class="alert alert-info" role="status"><%= mensagem %></div><% } %>
+                <% if (mensagemTabela) { %><div class="alert alert-info" role="status"><%= mensagemTabela %></div><% } %>
                 <p class="text-body-secondary small">
                     As edições e matérias são armazenadas no MySQL. Só pode haver uma edição em andamento por vez.
                 </p>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <button type="button" class="btn btn-sm btn-success" id="btnNovaEdicao">🆕 Nova edição</button>
+                    <% if (podeEditar) { %>
+                        <button type="button" class="btn btn-sm btn-success" id="btnNovaEdicao">🆕 Nova edição</button>
+                    <% } %>
                     <a href="/edicoes/exportar.json" class="btn btn-sm btn-outline-secondary">⬇ Exportar JSON</a>
-                    <span class="badge text-bg-secondary">Edições: <strong><%= edicoes.length %></strong></span>
+                    <span class="badge text-bg-secondary">Edições: <strong><%= listaEdicoes.length %></strong></span>
                     <form class="input-group input-group-sm ms-md-auto" action="/edicoes" method="get" style="max-width: 470px">
                         <select name="status" class="form-select" aria-label="Filtrar por status" style="max-width: 140px">
                             <option value="">Todos os status</option>
-                            <% STATUS_EDICOES.forEach(item => { %>
-                                <option value="<%= item %>" <%= filtroStatus === item ? 'selected' : '' %>><%= item %></option>
+                            <% listaStatusEdicoes.forEach(item => { %>
+                                <option value="<%= item %>" <%= filtroStatusTabela === item ? 'selected' : '' %>><%= item %></option>
                             <% }) %>
                         </select>
-                        <input name="q" class="form-control" type="search" placeholder="Título, nº, data ou responsável" value="<%= busca %>" aria-label="Pesquisar edições">
+                        <input name="q" class="form-control" type="search" placeholder="Título, nº, data ou responsável" value="<%= buscaTabela %>" aria-label="Pesquisar edições">
                         <button class="btn btn-outline-success" type="submit">🔍</button>
                     </form>
                 </div>
-
-                <% if (!edicoes.length) { %>
+                <% if (!listaEdicoes.length) { %>
                     <div class="alert alert-info mb-0">
-                        Nenhuma edição encontrada. <a href="#" id="linkCriarPrimeira">Criar uma edição</a>
+                        Nenhuma edição encontrada. <% if (podeEditar) { %><a href="#" id="linkCriarPrimeira">Criar uma edição</a><% } %>
                     </div>
                 <% } else { %>
                     <div class="table-responsive border rounded">
@@ -59,10 +91,10 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <% edicoes.forEach(edicao => { const fechada = edicao.status === 'Fechada'; %>
+                                <% listaEdicoes.forEach(edicao => { const fechada = edicao.status === 'Fechada'; %>
                                     <tr>
                                         <td class="text-center fw-bold"><%= edicao.numero %></td>
-                                        <td class="text-nowrap"><%= formatarDataBR(edicao.data) %></td>
+                                        <td class="text-nowrap"><%= formatarData(edicao.data) %></td>
                                         <td class="titulo-edicao">
                                             <div class="fw-semibold"><%= edicao.titulo %></div>
                                             <% if (edicao.observacao) { %><div class="small text-body-secondary"><%= edicao.observacao %></div><% } %>
@@ -77,12 +109,12 @@
                                             <% } %>
                                         </td>
                                         <td><%= edicao.responsavel %></td>
-                                        <td class="text-nowrap small"><%= formatarDataHoraBR(edicao.atualizadoEm) %></td>
-                                        <td class="text-nowrap small"><%= fechada ? formatarDataHoraBR(edicao.fechadaEm) : '' %></td>
+                                        <td class="text-nowrap small"><%= formatarDataHora(edicao.atualizadoEm) %></td>
+                                        <td class="text-nowrap small"><%= fechada ? formatarDataHora(edicao.fechadaEm) : '' %></td>
                                         <td><code class="small"><%= edicao.arquivo %></code></td>
                                         <td class="text-end text-nowrap action-cell">
                                             <a class="btn btn-xs btn-outline-primary" href="/edicoes/<%= encodeURIComponent(edicao.id) %>/materias"><%= fechada ? 'Ver grade' : 'Grade' %></a>
-                                            <% if (!fechada) { %>
+                                            <% if (!fechada && podeEditar) { %>
                                                 <button type="button" class="btn btn-xs btn-outline-secondary" data-edicao-editar
                                                     data-id="<%= edicao.id %>" data-numero="<%= edicao.numero %>"
                                                     data-data="<%= edicao.data %>" data-titulo="<%= edicao.titulo %>"
@@ -98,14 +130,16 @@
                                                     onsubmit="return confirm('Excluir esta edição e todas as suas matérias?');">
                                                     <button class="btn btn-xs btn-outline-danger" type="submit">Excluir</button>
                                                 </form>
-                                            <% } else { %>
+                                            <% } else if (fechada) { %>
                                                 <a class="btn btn-xs btn-outline-secondary" href="/edicoes/<%= encodeURIComponent(edicao.id) %>/exportar.json">JSON</a>
-                                                <form class="d-inline" method="post" action="/edicoes/<%= encodeURIComponent(edicao.id) %>/status"
-                                                    onsubmit="return confirm('Reabrir esta edição para alterações?');">
-                                                    <input type="hidden" name="status" value="Editando">
-                                                    <button class="btn btn-xs btn-outline-warning" type="submit">Reabrir</button>
-                                                </form>
-                                                <button class="btn btn-xs btn-outline-danger" type="button" disabled title="Reabra a edição antes de excluir">Excluir</button>
+                                                <% if (podeEditar) { %>
+                                                    <form class="d-inline" method="post" action="/edicoes/<%= encodeURIComponent(edicao.id) %>/status"
+                                                        onsubmit="return confirm('Reabrir esta edição para alterações?');">
+                                                        <input type="hidden" name="status" value="Editando">
+                                                        <button class="btn btn-xs btn-outline-warning" type="submit">Reabrir</button>
+                                                    </form>
+                                                    <button class="btn btn-xs btn-outline-danger" type="button" disabled title="Reabra a edição antes de excluir">Excluir</button>
+                                                <% } %>
                                             <% } %>
                                         </td>
                                     </tr>
@@ -118,8 +152,8 @@
         </div>
     </main>
     <div class="modal fade" id="modalEdicao" tabindex="-1" aria-labelledby="tituloModalEdicao" aria-hidden="true"
-         data-max-numero="<%= Math.max(0, ...edicoes.map(edicao => edicao.numero)) + 1 %>"
-         data-abrir-modal="<%= Boolean(abrirModal) %>">
+         data-max-numero="<%= Math.max(0, ...listaEdicoes.map(edicao => edicao.numero)) + 1 %>"
+         data-abrir-modal="<%= deveAbrirModal %>">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <form id="formEdicao" method="post" action="/edicoes">
@@ -128,29 +162,29 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                     </div>
                     <div class="modal-body">
-                        <% if (erroFormulario) { %><div class="alert alert-danger py-2"><%= erroFormulario %></div><% } %>
-                        <input type="hidden" name="id" id="edId" value="<%= edicaoForm.id || '' %>">
+                        <% if (erroFormModal) { %><div class="alert alert-danger py-2"><%= erroFormModal %></div><% } %>
+                        <input type="hidden" name="id" id="edId" value="<%= edicaoModal.id || '' %>">
                         <div class="row g-3">
                             <div class="col-4">
                                 <label for="edNumero" class="form-label">Nº *</label>
-                                <input type="number" min="1" step="1" required class="form-control" name="numero" id="edNumero" value="<%= edicaoForm.numero || '' %>">
+                                <input type="number" min="1" step="1" required class="form-control" name="numero" id="edNumero" value="<%= edicaoModal.numero || '' %>">
                             </div>
                             <div class="col-8">
                                 <label for="edData" class="form-label">Data *</label>
-                                <input type="date" required class="form-control" name="data" id="edData" value="<%= edicaoForm.data || '' %>">
+                                <input type="date" required class="form-control" name="data" id="edData" value="<%= edicaoModal.data || '' %>">
                             </div>
                             <div class="col-12">
                                 <label for="edTitulo" class="form-label">Título</label>
-                                <input type="text" maxlength="120" class="form-control" name="titulo" id="edTitulo" value="<%= edicaoForm.titulo || '' %>">
+                                <input type="text" maxlength="120" class="form-control" name="titulo" id="edTitulo" value="<%= edicaoModal.titulo || '' %>">
                                 <div class="form-text">Se ficar em branco, será usado o título padrão pela data.</div>
                             </div>
                             <div class="col-12">
                                 <label for="edResponsavel" class="form-label">Responsável</label>
-                                <input type="text" maxlength="120" class="form-control" name="responsavel" id="edResponsavel" value="<%= edicaoForm.responsavel || '' %>">
+                                <input type="text" maxlength="120" class="form-control" name="responsavel" id="edResponsavel" value="<%= edicaoModal.responsavel || '' %>">
                             </div>
                             <div class="col-12">
                                 <label for="edObservacao" class="form-label">Observação</label>
-                                <textarea maxlength="400" class="form-control" name="observacao" id="edObservacao" rows="2"><%= edicaoForm.observacao || '' %></textarea>
+                                <textarea maxlength="400" class="form-control" name="observacao" id="edObservacao" rows="2"><%= edicaoModal.observacao || '' %></textarea>
                             </div>
                             <div class="col-12 form-text">Arquivo previsto: <code id="edArquivo"></code></div>
                         </div>
@@ -168,6 +202,3 @@
     <script src="/js/tabEdicoes.js"></script>
 </body>
 </html>
-
-
-

@@ -1,38 +1,67 @@
+<!-- =========================================================
+  ARQUIVO: views/news/cadMaterias.ejs
+
+  FORMULÁRIO DE CADASTRO E EDIÇÃO DE MATÉRIAS DO CONSTANTINO NEWS
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <%- include('../partials/head', { pageTitle: materia.id ? 'Editar matéria' : 'Nova matéria' }) %>
+    <% const materiaForm = (typeof locals !== 'undefined' && locals.materia) ? locals.materia : {}; %>
+    <% const edicaoForm = (typeof locals !== 'undefined' && locals.edicao) ? locals.edicao : {}; %>
+    <%- include('../partials/head', { pageTitle: materiaForm.id ? 'Editar matéria' : 'Nova matéria' }) %>
     <style>
         #previewImg { max-height: 180px; max-width: 100%; object-fit: contain; }
     </style>
 </head>
 <body>
     <%- include('../partials/nav-sistema') %>
+    <% const usuarioMateria = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
+    <% const podeEditar = !usuarioMateria || usuarioMateria.perfil === 'admin'; %>
+    <% const modoSomenteLeitura = Boolean(typeof locals !== 'undefined' && locals.somenteLeitura) || !podeEditar; %>
+    <% const erroFormMateria = (typeof locals !== 'undefined' && locals.erroFormulario) ? locals.erroFormulario : null; %>
+    <% const listaTiposMateria = (typeof locals !== 'undefined' && Array.isArray(locals.tiposMateria)) ? locals.tiposMateria : ['manchete', 'foto-esquerda', 'imagem-grande', 'texto', 'opiniao']; %>
+    <% const listaStatusMateria = (typeof locals !== 'undefined' && Array.isArray(locals.statusMateria)) ? locals.statusMateria : ['Ativo', 'Inativo']; %>
+    <% const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function') ? locals.formatarDataBR : (v) => v || ''; %>
+
     <main class="container-fluid px-2">
         <div class="card card-custom border-0 mt-3">
             <div class="card-header bg-success text-white">
-                <h1 class="h4 mb-0 text-center"><%= materia.id ? 'Editar matéria' : 'Cadastrar matéria' %></h1>
+                <h1 class="h4 mb-0 text-center"><%= materiaForm.id ? 'Editar matéria' : 'Cadastrar matéria' %></h1>
             </div>
             <div class="card-body">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <a href="/edicoes/<%= encodeURIComponent(edicao.id) %>/materias" class="btn btn-sm btn-outline-success">📋 Grade de matérias</a>
+                    <a href="/edicoes/<%= encodeURIComponent(edicaoForm.id) %>/materias" class="btn btn-sm btn-outline-success">📋 Grade de matérias</a>
                     <a href="/edicoes" class="btn btn-sm btn-outline-secondary">📰 Edições</a>
-                    <a href="/edicoes/<%= encodeURIComponent(edicao.id) %>/exportar.json" class="btn btn-sm btn-outline-secondary">⬇ JSON da edição</a>
-                    <% if (!somenteLeitura) { %>
-                        <a href="/edicoes/<%= encodeURIComponent(edicao.id) %>/materias/nova" class="btn btn-sm btn-outline-success">🆕 Nova</a>
+                    <a href="/edicoes/<%= encodeURIComponent(edicaoForm.id) %>/exportar.json" class="btn btn-sm btn-outline-secondary">⬇ JSON da edição</a>
+                    <% if (!modoSomenteLeitura) { %>
+                        <a href="/edicoes/<%= encodeURIComponent(edicaoForm.id) %>/materias/nova" class="btn btn-sm btn-outline-success">🆕 Nova</a>
                         <button type="submit" form="formMateria" class="btn btn-sm btn-success">💾 Salvar</button>
                     <% } %>
-                    <span class="badge text-bg-secondary"><%= edicao.titulo %> · <%= formatarDataBR(edicao.data) %></span>
+                    <span class="badge text-bg-secondary"><%= edicaoForm.titulo || '' %> · <%= formatarData(edicaoForm.data) %></span>
                 </div>
 
-                <% if (somenteLeitura) { %>
+                <% if (Boolean(typeof locals !== 'undefined' && locals.somenteLeitura)) { %>
                     <div class="alert alert-warning">Esta edição está fechada e somente pode ser consultada. Reabra-a na lista de edições para alterar matérias.</div>
                 <% } %>
-                <% if (erroFormulario) { %><div class="alert alert-danger" role="alert"><%= erroFormulario %></div><% } %>
+                <% if (erroFormMateria) { %><div class="alert alert-danger" role="alert"><%= erroFormMateria %></div><% } %>
 
-                <form method="post" action="/edicoes/<%= encodeURIComponent(edicao.id) %>/materias" id="formMateria">
-                    <input type="hidden" name="id" value="<%= materia.id || '' %>">
-                    <fieldset <%= somenteLeitura ? 'disabled' : '' %>>
+                <form method="post" action="/edicoes/<%= encodeURIComponent(edicaoForm.id) %>/materias" id="formMateria">
+                    <input type="hidden" name="id" value="<%= materiaForm.id || '' %>">
+                    <fieldset <%= modoSomenteLeitura ? 'disabled' : '' %>>
                         <section class="card mb-3">
                             <div class="card-header fw-semibold text-success">Posição na página</div>
                             <div class="card-body">
@@ -42,20 +71,20 @@
                                         <select name="coluna" id="coluna" class="form-select" required>
                                             <option value="">Selecione...</option>
                                             <% [1, 2, 3].forEach(coluna => { %>
-                                                <option value="<%= coluna %>" <%= Number(materia.coluna) === coluna ? 'selected' : '' %>>Coluna <%= coluna %></option>
+                                                <option value="<%= coluna %>" <%= Number(materiaForm.coluna) === coluna ? 'selected' : '' %>>Coluna <%= coluna %></option>
                                             <% }) %>
                                         </select>
                                     </div>
                                     <div class="col-6 col-md-2">
                                         <label for="ordem" class="form-label">Ordem</label>
-                                        <input type="number" min="1" step="1" name="ordem" id="ordem" class="form-control" value="<%= materia.ordem || 1 %>">
+                                        <input type="number" min="1" step="1" name="ordem" id="ordem" class="form-control" value="<%= materiaForm.ordem || 1 %>">
                                         <div class="form-text">1 = topo da coluna.</div>
                                     </div>
                                     <div class="col-12 col-md-5">
                                         <label for="tipo" class="form-label">Formato da matéria *</label>
                                         <select name="tipo" id="tipo" class="form-select" required>
                                             <option value="">Selecione...</option>
-                                            <% tiposMateria.forEach(tipo => {
+                                            <% listaTiposMateria.forEach(tipo => {
                                                 const rotulos = {
                                                     'foto-esquerda': 'Foto pequena à esquerda',
                                                     'imagem-grande': 'Imagem grande com legenda',
@@ -64,7 +93,7 @@
                                                     opiniao: 'Opinião (caixa)'
                                                 };
                                             %>
-                                                <option value="<%= tipo %>" <%= materia.tipo === tipo ? 'selected' : '' %>><%= rotulos[tipo] || tipo %></option>
+                                                <option value="<%= tipo %>" <%= materiaForm.tipo === tipo ? 'selected' : '' %>><%= rotulos[tipo] || tipo %></option>
                                             <% }) %>
                                         </select>
                                         <div id="ajudaTipo" class="form-text"></div>
@@ -72,7 +101,7 @@
                                     <div class="col-12 col-md-2">
                                         <label for="status" class="form-label">Status</label>
                                         <select name="status" id="status" class="form-select">
-                                            <% statusMateria.forEach(status => { %><option value="<%= status %>" <%= materia.status === status ? 'selected' : '' %>><%= status %></option><% }) %>
+                                            <% listaStatusMateria.forEach(status => { %><option value="<%= status %>" <%= materiaForm.status === status ? 'selected' : '' %>><%= status %></option><% }) %>
                                         </select>
                                     </div>
                                 </div>
@@ -84,7 +113,7 @@
                                 <div class="row g-3">
                                     <div class="col-12 col-md-3">
                                         <label for="categoria" class="form-label">Categoria</label>
-                                        <input type="text" name="categoria" id="categoria" class="form-control" list="listaCategorias" maxlength="40" value="<%= materia.categoria || '' %>" placeholder="Ex.: Política">
+                                        <input type="text" name="categoria" id="categoria" class="form-control" list="listaCategorias" maxlength="40" value="<%= materiaForm.categoria || '' %>" placeholder="Ex.: Política">
                                         <datalist id="listaCategorias">
                                             <% ['Brasil', 'Mundo', 'Política', 'Economia', 'Negócios', 'Esporte', 'Tecnologia', 'Saúde', 'Cultura', 'Opinião'].forEach(categoria => { %>
                                                 <option value="<%= categoria %>"></option>
@@ -93,15 +122,15 @@
                                     </div>
                                     <div class="col-12 col-md-9">
                                         <label for="titulo" class="form-label">Título *</label>
-                                        <input type="text" name="titulo" id="titulo" class="form-control" maxlength="200" required value="<%= materia.titulo || '' %>">
+                                        <input type="text" name="titulo" id="titulo" class="form-control" maxlength="200" required value="<%= materiaForm.titulo || '' %>">
                                     </div>
                                     <div class="col-12">
                                         <label for="link" class="form-label">Link da matéria</label>
-                                        <input type="text" name="link" id="link" class="form-control" maxlength="2000" value="<%= materia.link || '#' %>" placeholder="# ou endereço da página">
+                                        <input type="text" name="link" id="link" class="form-control" maxlength="2000" value="<%= materiaForm.link || '#' %>" placeholder="# ou endereço da página">
                                     </div>
                                     <div class="col-12">
                                         <label for="resumo" class="form-label">Matéria</label>
-                                        <textarea name="resumo" id="resumo" class="form-control" rows="5" maxlength="5000"><%= materia.resumo || '' %></textarea>
+                                        <textarea name="resumo" id="resumo" class="form-control" rows="5" maxlength="5000"><%= materiaForm.resumo || '' %></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -113,16 +142,15 @@
                                 <div class="row g-3">
                                     <div class="col-12 col-md-8">
                                         <label for="autor" class="form-label">Autor(es)</label>
-                                        <input type="text" name="autor" id="autor" class="form-control" maxlength="120" value="<%= materia.autor || '' %>" placeholder="Ex.: Ana Ferreira">
+                                        <input type="text" name="autor" id="autor" class="form-control" maxlength="120" value="<%= materiaForm.autor || '' %>" placeholder="Ex.: Ana Ferreira">
                                     </div>
                                     <div class="col-12 col-md-4">
                                         <label for="tempo" class="form-label">Publicada</label>
-                                        <input type="text" name="tempo" id="tempo" class="form-control" maxlength="40" value="<%= materia.tempo || '' %>" placeholder="Ex.: 3h atrás">
+                                        <input type="text" name="tempo" id="tempo" class="form-control" maxlength="40" value="<%= materiaForm.tempo || '' %>" placeholder="Ex.: 3h atrás">
                                     </div>
                                 </div>
                             </div>
                         </section>
-
                         <section class="card mb-3">
                             <div class="card-header fw-semibold text-success">Imagem</div>
                             <div class="card-body">
@@ -131,7 +159,7 @@
                                         <div class="row g-3">
                                             <div class="col-12">
                                                 <label for="imagem" class="form-label">Caminho da imagem</label>
-                                                <input type="text" name="imagem" id="imagem" class="form-control" maxlength="16000000" value="<%= materia.imagem || '' %>" placeholder="Ex.: /imagens/materias/foto.jpg (ou só o nome do arquivo)">
+                                                <input type="text" name="imagem" id="imagem" class="form-control" maxlength="16000000" value="<%= materiaForm.imagem || '' %>" placeholder="Ex.: /imagens/materias/foto.jpg (ou só o nome do arquivo)">
                                                 <div class="form-text">O cadastro guarda o caminho. A seleção de arquivo não faz upload; copie a imagem para <code>public/images/Materias/</code>.</div>
                                             </div>
                                             <div class="col-12 col-md-8">
@@ -144,25 +172,25 @@
                                             </div>
                                             <div class="col-12">
                                                 <label for="legenda" class="form-label">Legenda</label>
-                                                <input type="text" name="legenda" id="legenda" class="form-control" maxlength="200" value="<%= materia.legenda || '' %>" placeholder="Legenda da imagem">
+                                                <input type="text" name="legenda" id="legenda" class="form-control" maxlength="200" value="<%= materiaForm.legenda || '' %>" placeholder="Legenda da imagem">
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-12 col-lg-4">
                                         <div class="form-label">Pré-visualização</div>
                                         <div class="border rounded p-2 text-center bg-body-tertiary">
-                                            <img id="previewImg" class="<%= materia.imagem ? '' : 'd-none' %>" src="<%= materia.imagem || '' %>" alt="Pré-visualização da imagem da matéria">
-                                            <span id="semImagem" class="text-body-secondary small <%= materia.imagem ? 'd-none' : '' %>">Nenhuma imagem selecionada</span>
+                                            <img id="previewImg" class="<%= materiaForm.imagem ? '' : 'd-none' %>" src="<%= materiaForm.imagem || '' %>" alt="Pré-visualização da imagem da matéria">
+                                            <span id="semImagem" class="text-body-secondary small <%= materiaForm.imagem ? 'd-none' : '' %>">Nenhuma imagem selecionada</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </section>
                     </fieldset>
-                    <% if (!somenteLeitura) { %>
+                    <% if (!modoSomenteLeitura) { %>
                         <div class="d-flex flex-wrap gap-2">
                             <button type="submit" class="btn btn-success">💾 Salvar matéria</button>
-                            <a href="/edicoes/<%= encodeURIComponent(edicao.id) %>/materias" class="btn btn-outline-secondary">Cancelar</a>
+                            <a href="/edicoes/<%= encodeURIComponent(edicaoForm.id) %>/materias" class="btn btn-outline-secondary">Cancelar</a>
                         </div>
                     <% } %>
                 </form>
@@ -174,6 +202,3 @@
     <script src="/js/cadMaterias.js"></script>
 </body>
 </html>
-
-
-
