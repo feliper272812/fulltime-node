@@ -7,10 +7,14 @@ Uma aplicação web full‑stack que combina:
 - Front‑end em **HTML 5**, **CSS 3** (Bootstrap 5) e **JavaScript ES6**
 
 ## Pré‑requisitos
-- **Node.js** (portável, já incluso em `/dev/nodejs`, inclui npm)
-- **MySQL** (portável, já incluso em `/dev/mysql`)
-- **NGINX** (portável, já incluso em `/dev/nginx`)
-- Permissão para abrir portas > 1024 (execução sem privilégios de administrador)
+
+- **Baixar o zip com os binários do Node.js** (Descompactar em `/dev/nodejs`, inclui npm)
+
+- **Baixar o zip com os binários do MySQL** (Descompactar em `/dev/mysql`)
+
+- **Baixar o zip com os binários do NGINX** (Descompactar em `/dev/nginx`)
+
+- Permissão para abrir portas acima de 1024 (execução sem privilégios de administrador)
 
 ## 🚀 Instalação do Zero (Sem Conta GitHub)
 
