@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -25,80 +25,179 @@ Tema:
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioTabela || usuarioTabela.perfil === 'admin'; %>
-    <% const listaFornecedores = (typeof locals !== 'undefined' && Array.isArray(locals.fornecedores)) ? locals.fornecedores : []; %>
-    <% const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
-    <% const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function') ? locals.formatarDataBR : (v) => v || ''; %>
-    <main class="container-fluid">
-        <div class="card card-custom border-0">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center">Tabela de Fornecedores</h3>
+    <%
+        const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual))
+            ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)
+            : null;
+        const perfilAtual = usuarioTabela?.perfil || 'admin';
+
+        const checarPermissaoFornecedor = (acao) => {
+            if (typeof locals !== 'undefined' && typeof locals.temPermissao === 'function') {
+                return locals.temPermissao('fornecedores', acao);
+            }
+            if (perfilAtual === 'admin' || perfilAtual === 'gerente') return true;
+            if (acao === 'visualizar' || acao === 'exportar') return true;
+            return false;
+        };
+
+        const podeVisualizarFornecedor = checarPermissaoFornecedor('visualizar');
+        const podeCriarFornecedor = checarPermissaoFornecedor('criar');
+        const podeEditarFornecedor = checarPermissaoFornecedor('editar');
+        const podeExcluirFornecedor = checarPermissaoFornecedor('excluir');
+
+        const listaFornecedores = (typeof locals !== 'undefined' && Array.isArray(locals.fornecedores)) ? locals.fornecedores : [];
+        const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null;
+        const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : '';
+        const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function')
+            ? locals.formatarDataBR
+            : (v) => v || '';
+        const queryExportarCsv = new URLSearchParams({ q: buscaTabela }).toString();
+    %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4">Tabela de Fornecedores</h3>
+                <% if (!podeEditarFornecedor && !podeCriarFornecedor) { %>
+                    <span class="badge text-bg-warning text-dark">Perfil de Consulta</span>
+                <% } %>
             </div>
-            <div class="card-body">
-                <% if (mensagemTabela) { %><div class="alert alert-success" role="status"><%= mensagemTabela %></div><% } %>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <% if (podeEditar) { %>
-                        <a class="btn btn-success btn-sm" href="/fornecedores/novo">🆕 Novo</a>
-                    <% } %>
-                    <a class="btn btn-outline-success btn-sm" href="/fornecedores/exportar.csv?<%= new URLSearchParams({ q: buscaTabela }).toString() %>">📊 CSV</a>
-                    <span class="badge text-bg-secondary">Total: <strong><%= listaFornecedores.length %></strong></span>
-                    <form class="input-group input-group-sm ms-md-auto" action="/fornecedores" method="get" style="max-width:420px">
-                        <input name="q" type="search" class="form-control" placeholder="Razão, CNPJ, fantasia, e-mail ou rua" value="<%= buscaTabela %>" aria-label="Pesquisar fornecedores">
-                        <button class="btn btn-outline-success" type="submit">🔍</button>
-                    </form>
-                </div>
+
+            <%- include('../partials/erp-toolbar', {
+                toolbar: {
+                    departamento: 'fornecedores',
+                    sticky: true,
+                    acoes: [
+                        {
+                            tipo: 'link',
+                            texto: 'Novo',
+                            icone: '🆕',
+                            classe: 'btn-success',
+                            href: '/fornecedores/novo',
+                            permissao: 'criar'
+                        },
+                        {
+                            tipo: 'link',
+                            texto: 'CSV',
+                            icone: '📊',
+                            classe: 'btn-outline-success',
+                            href: '/fornecedores/exportar.csv?' + queryExportarCsv,
+                            permissao: 'exportar'
+                        }
+                    ],
+                    total: listaFornecedores.length,
+                    labelTotal: 'Total',
+                    busca: {
+                        action: '/fornecedores',
+                        name: 'q',
+                        valor: buscaTabela,
+                        placeholder: 'Razão, CNPJ, fantasia, e-mail ou rua',
+                        ariaLabel: 'Pesquisar fornecedores',
+                        temFiltroAtivo: Boolean(buscaTabela),
+                        urlLimpar: '/fornecedores'
+                    }
+                }
+            }) %>
+
+            <div class="card-body pt-2">
+                <% if (mensagemTabela) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        <%= mensagemTabela %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                <% } %>
 
                 <% if (listaFornecedores.length === 0) { %>
-                    <div class="alert alert-info mb-0">
-                        Nenhum fornecedor encontrado. <% if (podeEditar) { %><a href="/fornecedores/novo">Cadastrar agora</a><% } %>
+                    <div class="alert alert-info mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span>Nenhum fornecedor encontrado<% if (buscaTabela) { %> para "<%= buscaTabela %>"<% } %>.</span>
+                        <div class="d-flex gap-2">
+                            <% if (buscaTabela) { %>
+                                <a class="btn btn-sm btn-outline-secondary" href="/fornecedores">Limpar filtro</a>
+                            <% } %>
+                            <% if (podeCriarFornecedor) { %>
+                                <a class="btn btn-sm btn-success" href="/fornecedores/novo">Cadastrar agora</a>
+                            <% } %>
+                        </div>
                     </div>
                 <% } else { %>
-                    <div class="table-responsive table-scroll shadow rounded border bg-body">
+                    <div class="table-responsive table-scroll shadow-sm rounded border bg-body">
                         <table class="table table-striped table-hover table-sm align-middle mb-0" style="min-width: 2800px;">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>ID</th><% if (podeEditar) { %><th>Ações</th><% } %><th>Razão Social</th><th>CNPJ</th><th>Nome Fantasia</th>
-                                    <th>IE</th><th>Abertura</th><th>Porte</th><th>Regime Tributário</th>
-                                    <th>Responsável</th><th>Cargo</th><th>Telefone</th><th>Celular</th><th>E-mail</th>
-                                    <th>CEP</th><th>Rua</th><th>Número</th><th>Bairro</th><th>Cidade</th><th>Estado</th>
-                                    <th>Observações</th><th>Cadastro</th><th>Alteração</th>
+                                    <th class="ps-2">ID</th>
+                                    <th>Ações</th>
+                                    <th>Razão Social</th>
+                                    <th>CNPJ</th>
+                                    <th>Nome Fantasia</th>
+                                    <th>IE</th>
+                                    <th>Abertura</th>
+                                    <th>Porte</th>
+                                    <th>Regime Tributário</th>
+                                    <th>Responsável</th>
+                                    <th>Cargo</th>
+                                    <th>Telefone</th>
+                                    <th>Celular</th>
+                                    <th>E-mail</th>
+                                    <th>CEP</th>
+                                    <th>Rua</th>
+                                    <th>Número</th>
+                                    <th>Bairro</th>
+                                    <th>Cidade</th>
+                                    <th>Estado</th>
+                                    <th>Observações</th>
+                                    <th>Cadastro</th>
+                                    <th class="pe-2">Alteração</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <% listaFornecedores.forEach(fornecedor => { %>
                                     <tr>
-                                        <td><%= fornecedor.id %></td>
-                                        <% if (podeEditar) { %>
-                                            <td class="text-nowrap action-cell">
-                                                <a class="btn btn-sm btn-outline-primary py-0" href="/fornecedores/<%= fornecedor.id %>/editar">Editar</a>
+                                        <td class="ps-2 text-muted"><%= fornecedor.id %></td>
+                                        <td class="text-nowrap action-cell">
+                                            <% if (podeEditarFornecedor) { %>
+                                                <a class="btn btn-sm btn-outline-primary py-0" href="/fornecedores/<%= fornecedor.id %>/editar" title="Editar fornecedor">Editar</a>
+                                            <% } else if (podeVisualizarFornecedor) { %>
+                                                <a class="btn btn-sm btn-outline-secondary py-0" href="/fornecedores/<%= fornecedor.id %>/editar" title="Visualizar ficha">Ver</a>
+                                            <% } %>
+
+                                            <% if (podeExcluirFornecedor) { %>
                                                 <form class="d-inline" method="post" action="/fornecedores/<%= fornecedor.id %>/excluir" onsubmit="return confirm('Excluir este fornecedor? Esta ação não pode ser desfeita.')">
-                                                    <button class="btn btn-sm btn-outline-danger py-0" type="submit">Excluir</button>
+                                                    <button class="btn btn-sm btn-outline-danger py-0" type="submit" title="Excluir fornecedor">Excluir</button>
                                                 </form>
-                                            </td>
-                                        <% } %>
-                                        <td class="text-nowrap"><%= fornecedor.razaoSocial %></td>
-                                        <td class="text-nowrap"><%= fornecedor.cnpj %></td>
-                                        <td><%= fornecedor.nomeFantasia %></td>
-                                        <td><%= fornecedor.ie %></td>
-                                        <td class="text-nowrap"><%= formatarData(fornecedor.dataAbertura) %></td>
-                                        <td><%= fornecedor.porte %></td>
-                                        <td><%= fornecedor.regimeTributario %></td>
-                                        <td><%= fornecedor.nomeResponsavel %></td>
-                                        <td><%= fornecedor.cargo %></td>
-                                        <td><%= fornecedor.telefone %></td>
-                                        <td><%= fornecedor.celular %></td>
-                                        <td><%= fornecedor.email %></td>
-                                        <td><%= fornecedor.cep %></td>
-                                        <td><%= fornecedor.rua %></td>
-                                        <td><%= fornecedor.numero %></td>
-                                        <td><%= fornecedor.bairro %></td>
-                                        <td><%= fornecedor.cidade %></td>
-                                        <td><%= fornecedor.estado %></td>
-                                        <td class="text-truncate" style="max-width:180px" title="<%= fornecedor.observacoes %>"><%= fornecedor.observacoes %></td>
-                                        <td class="text-nowrap"><%= formatarData(fornecedor.dataCadastro) %></td>
-                                        <td class="text-nowrap"><%= formatarData(fornecedor.dataAlteracao) %></td>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-nowrap fw-semibold"><%= fornecedor.razaoSocial %></td>
+                                        <td class="text-nowrap">
+                                            <%= fornecedor.cnpj %>
+                                            <% if (fornecedor.cnpjValido === false) { %>
+                                                <span class="badge text-bg-warning text-dark ms-1" title="CNPJ fora do padrão atual">Legado</span>
+                                            <% } %>
+                                        </td>
+                                        <td><%= fornecedor.nomeFantasia || '—' %></td>
+                                        <td><%= fornecedor.ie || '—' %></td>
+                                        <td class="text-nowrap"><%= formatarData(fornecedor.dataAbertura) || '—' %></td>
+                                        <td><%= fornecedor.porte || '—' %></td>
+                                        <td><%= fornecedor.regimeTributario || '—' %></td>
+                                        <td><%= fornecedor.nomeResponsavel || '—' %></td>
+                                        <td><%= fornecedor.cargo || '—' %></td>
+                                        <td class="text-nowrap"><%= fornecedor.telefone || '—' %></td>
+                                        <td class="text-nowrap"><%= fornecedor.celular || '—' %></td>
+                                        <td>
+                                            <% if (fornecedor.email) { %>
+                                                <a class="text-decoration-none" href="mailto:<%= fornecedor.email %>"><%= fornecedor.email %></a>
+                                            <% } else { %>
+                                                —
+                                            <% } %>
+                                        </td>
+                                        <td class="text-nowrap"><%= fornecedor.cep || '—' %></td>
+                                        <td><%= fornecedor.rua || '—' %></td>
+                                        <td><%= fornecedor.numero || '—' %></td>
+                                        <td><%= fornecedor.bairro || '—' %></td>
+                                        <td><%= fornecedor.cidade || '—' %></td>
+                                        <td><%= fornecedor.estado || '—' %></td>
+                                        <td class="text-truncate" style="max-width:180px" title="<%= fornecedor.observacoes %>"><%= fornecedor.observacoes || '—' %></td>
+                                        <td class="text-nowrap"><%= formatarData(fornecedor.dataCadastro) || '—' %></td>
+                                        <td class="pe-2 text-nowrap"><%= formatarData(fornecedor.dataAlteracao) || '—' %></td>
                                     </tr>
                                 <% }) %>
                             </tbody>

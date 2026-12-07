@@ -1,6 +1,35 @@
 @echo off
+rem =========================================================
+rem   ARQUIVO: parar_ambiente.bat
+rem
+rem   ENCERRADOR DO AMBIENTE PORTÁTIL (NGINX, NODE.JS E MYSQL)
+rem
+rem   Tecnologias:
+rem   - Windows Batch (.bat)
+rem   - Nginx (Proxy Reverso / Load Balancer)
+rem   - Node.js / ExpressJS / Nodemon
+rem   - MySQL 8.0+
+rem
+rem   Parâmetros (HELP):
+rem   - parar_ambiente.bat            -> Encerra Nginx, todas as instâncias Node ativas (3001..3064) e o MySQL Portátil
+rem   - parar_ambiente.bat <PORTA>    -> Encerra apenas a instância Node da porta informada (ex: parar_ambiente.bat 3002)
+rem
+rem   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+rem =========================================================
+
 setlocal
 title FullTime Node - Encerrando Ambiente Portavel
+
+set "ONLY_PORT="
+if not "%~1"=="" (
+    echo %~1| findstr /R "^[0-9][0-9]*$" >nul
+    if errorlevel 1 (
+        echo [ERRO] Parametro invalido: "%~1". Use sem parametro ou informe uma porta Node ^(ex: 3002^).
+        pause
+        exit /b 1
+    )
+    set "ONLY_PORT=%~1"
+)
 
 set "SCRIPT_DIR=%~dp0"
 if "%SCRIPT_DIR:~-1%"=="\" set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
@@ -36,12 +65,19 @@ echo %NEGRITO%  ENCERRANDO AMBIENTE PORTAVEL - FULLTIME NODE%RESET%
 echo %CIANO%========================================================%RESET%
 echo.
 
+if defined ONLY_PORT (
+    echo %MAGENTA%[1/1]%RESET% %NEGRITO%Encerrando apenas a instancia Node da porta %ONLY_PORT%...%RESET%
+    call :stop_node_port %ONLY_PORT%
+    if errorlevel 1 set "ERRORS=1"
+    goto :finish_stop
+)
+
 echo %MAGENTA%[1/3]%RESET% %NEGRITO%Encerrando NGINX...%RESET%
 call :stop_nginx
 if errorlevel 1 set "ERRORS=1"
 
 echo %MAGENTA%[2/3]%RESET% %NEGRITO%Encerrando instancias do Node.js ^(fulltime-node^)...%RESET%
-for %%P in (3001 3002 3003 3004) do (
+for /l %%P in (3001,1,3064) do (
     call :stop_node_port %%P
     if errorlevel 1 set "ERRORS=1"
 )
@@ -50,6 +86,7 @@ echo %MAGENTA%[3/3]%RESET% %NEGRITO%Encerrando MySQL Portatil...%RESET%
 call :stop_mysql
 if errorlevel 1 set "ERRORS=1"
 
+:finish_stop
 echo.
 if "%ERRORS%"=="0" (
     echo %VERDE%========================================================%RESET%
@@ -81,7 +118,7 @@ call :is_nginx_pid_running
 if errorlevel 1 goto :recover_stale_nginx_pid
 
 :stop_nginx_with_pid
-"%NGINX_EXE%" -p "%NGINX_DIR%/" -c conf/nginx.conf -g "pid logs/nginx-windows.pid;" -s quit
+"%NGINX_EXE%" -p "%NGINX_DIR%/" -c conf/nginx.conf -g "pid logs/nginx-windows.pid;" -s quit >nul 2>&1
 for /l %%I in (1,1,5) do (
     call :is_nginx_pid_running
     if errorlevel 1 (
@@ -131,7 +168,7 @@ goto :stop_nginx_with_pid
 
 :recover_nginx_pid
 set "NGINX_DISCOVERY_FILE=%TEMP%\fulltime-nginx-master-%RANDOM%.tmp"
-powershell.exe -NoProfile -Command "$exe = '%NGINX_EXE%'; $procs = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'nginx.exe' -and $_.ExecutablePath -ieq $exe -and $_.CommandLine -like '*-c conf/nginx.conf*' }); $ids = @($procs | ForEach-Object { $_.ProcessId }); $master = $procs | Where-Object { $ids -notcontains $_.ParentProcessId } | Select-Object -First 1; if ($master) { $master.ProcessId }" > "%NGINX_DISCOVERY_FILE%"
+powershell.exe -NoProfile -Command "$exe = '%NGINX_EXE%'; $procs = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'nginx.exe' -and $_.ExecutablePath -ieq $exe -and ($_.CommandLine -like '*-c conf/nginx.conf*' -or $_.CommandLine -like '*-c conf/nginx-runtime.conf*') }); $ids = @($procs | ForEach-Object { $_.ProcessId }); $master = $procs | Where-Object { $ids -notcontains $_.ParentProcessId } | Select-Object -First 1; if ($master) { $master.ProcessId }" > "%NGINX_DISCOVERY_FILE%"
 if errorlevel 1 (
     del "%NGINX_DISCOVERY_FILE%" >nul 2>&1
     exit /b 1

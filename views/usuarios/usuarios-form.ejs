@@ -1,7 +1,7 @@
 <!-- =========================================================
   ARQUIVO: views/usuarios/usuarios-form.ejs
 
-  FORMULÁRIO DE CADASTRO E EDIÇÃO DE USUÁRIOS
+  FORMULÁRIO DE CADASTRO E EDIÇÃO DE USUÁRIOS E PERMISSÕES
 
   Tecnologias:
 - HTML5
@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -23,120 +23,217 @@ Tema:
     <% const usuarioForm = (typeof locals !== 'undefined' && locals.usuario) ? locals.usuario : {}; %>
     <%- include('../partials/head', { pageTitle: usuarioForm.id ? 'Editar Usuário' : 'Cadastro de Usuários' }) %>
     <style>
-        .avatar-display { height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(13,110,253,.04); border-radius: 6px; border: 2px dashed rgba(13,110,253,.2); position: relative; overflow: hidden; }
+        .avatar-display { height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(13,110,253,.04); border-radius: 6px; border: 2px dashed rgba(13,110,253,.2); position: relative; overflow: hidden; }
         [data-bs-theme="dark"] .avatar-display { background: #1a222d; border-color: #2c3747; }
         .avatar-display img { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; z-index: 5; }
-        .avatar-circle { width: 110px; height: 110px; border-radius: 50%; background: #0d6efd; display: flex; justify-content: center; align-items: center; font-size: 38px; font-weight: 700; color: #fff; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,.15); z-index: 2; }
+        .avatar-circle { width: 100px; height: 100px; border-radius: 50%; background: #0d6efd; display: flex; justify-content: center; align-items: center; font-size: 36px; font-weight: 700; color: #fff; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15); z-index: 2; }
         .avatar-info { font-size: 14px; font-weight: 700; color: #0d6efd; text-align: center; max-width: 90%; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
         [data-bs-theme="dark"] .avatar-info { color: #8bb4f8; }
-        .avatar-footer { font-size: 11px; color: var(--bs-secondary-color); margin-top: 5px; text-align: center; z-index: 2; }
+        .avatar-footer { font-size: 11px; color: var(--bs-secondary-color); margin-top: 4px; text-align: center; z-index: 2; }
         #camera-stream { width: 100%; max-height: 320px; background: #000; border-radius: 6px; transform: scaleX(-1); }
     </style>
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const usuarioLogadoForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioLogadoForm || usuarioLogadoForm.perfil === 'admin'; %>
-    <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const buscaForm = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
-    <% const perfilAtual = (usuarioForm.perfil || 'operador').toLowerCase(); %>
-    <% const badgePerfilClasse = perfilAtual === 'admin' ? 'bg-danger' : (perfilAtual === 'consulta' ? 'bg-info text-dark' : 'bg-primary'); %>
-    <% const badgePerfilTexto = perfilAtual === 'admin' ? 'Administrador' : (perfilAtual === 'consulta' ? 'Consulta' : 'Operador'); %>
+    <%
+        const usuarioLogadoForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuarioAtual))
+            ? (locals.usuarioLogado || locals.usuarioAtual)
+            : null;
+        const perfilLogado = usuarioLogadoForm?.perfil || 'admin';
+        const ehEdicao = Boolean(usuarioForm.id);
 
-    <main class="container-fluid">
-        <div class="card card-custom border-0">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center"><%= usuarioForm.id ? 'Editar Usuário' : 'Cadastro de Usuários' %></h3>
-            </div>
-            <div class="sticky-top bg-body pt-2 pb-2 mb-3 border-bottom">
-                <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
-                    <% if (podeEditar) { %>
-                        <a class="btn btn-sm btn-primary" href="/usuarios/novo">🆕 Novo</a>
-                        <button class="btn btn-sm btn-success" type="submit" form="formUsuario">💾 Salvar</button>
-                        <a class="btn btn-sm btn-secondary" href="/usuarios/novo">🧹 Limpar</a>
-                    <% } %>
-                    <a class="btn btn-sm btn-outline-success" href="/usuarios">📋 Tabela</a>
-                    <form class="input-group input-group-sm ms-md-auto" action="/usuarios" method="get" style="max-width:380px">
-                        <input name="q" class="form-control" placeholder="Pesquisar usuário" value="<%= buscaForm %>">
-                        <button class="btn btn-outline-success" type="submit">🔍</button>
-                    </form>
-                </div>
-            </div>
-            <div class="card-body">
-                <% if (mensagemForm) { %>
-                    <div class="alert alert-danger" role="alert"><%= mensagemForm %></div>
+        const checarPermissaoUsuario = (acao) => {
+            if (typeof locals !== 'undefined' && typeof locals.temPermissao === 'function') {
+                return locals.temPermissao('usuarios', acao);
+            }
+            return perfilLogado === 'admin';
+        };
+
+        const podeCriarUsuario = checarPermissaoUsuario('criar');
+        const podeEditarUsuario = checarPermissaoUsuario('editar');
+        const podeSalvarUsuario = ehEdicao ? podeEditarUsuario : podeCriarUsuario;
+
+        const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null;
+        const buscaForm = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : '';
+
+        const perfilRaw = (usuarioForm.perfil || 'operador').toLowerCase();
+        const perfilAtual = perfilRaw === 'consulta' ? 'operador' : perfilRaw;
+
+        const mapaBadges = {
+            admin: { classe: 'bg-danger', texto: 'Administrador' },
+            gerente: { classe: 'bg-warning text-dark', texto: 'Gerente' },
+            operador: { classe: 'bg-primary', texto: 'Operador' },
+            custom: { classe: 'bg-info text-dark', texto: 'Personalizado' }
+        };
+        const badgeAtual = mapaBadges[perfilAtual] || mapaBadges.operador;
+
+        const listaDeps = (typeof locals !== 'undefined' && Array.isArray(locals.departamentosSistema))
+            ? locals.departamentosSistema
+            : ['clientes', 'produtos', 'orcamentos', 'financeiro', 'usuarios', 'empresa'];
+        const labelsDeps = (typeof locals !== 'undefined' && locals.labelsDepartamentos)
+            ? locals.labelsDepartamentos
+            : { clientes: 'Clientes', produtos: 'Produtos', orcamentos: 'Orçamentos', financeiro: 'Financeiro', usuarios: 'Usuários', empresa: 'Empresa' };
+        const matrizPermissoes = (typeof locals !== 'undefined' && locals.permissoesUsuario)
+            ? locals.permissoesUsuario
+            : {};
+    %>
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4"><%= ehEdicao ? 'Editar Usuário' : 'Cadastro de Usuários' %></h3>
+                <% if (!podeSalvarUsuario) { %>
+                    <span class="badge text-bg-warning text-dark">Modo Somente Leitura</span>
                 <% } %>
-                <form id="formUsuario" action="<%= usuarioForm.id ? '/usuarios/' + usuarioForm.id : '/usuarios' %>" method="post" autocomplete="off">
-                    <input type="hidden" name="imagem" id="imagemUsuario" value="<%= usuarioForm.imagem || '' %>">
-                    <div class="row g-4">
-                        <div class="col-lg-8">
-                            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-                                <h5 class="titulo-secao mb-0">Dados de Acesso e Lotação</h5>
-                                <span id="badgePerfilUsuario" class="badge <%= badgePerfilClasse %> fs-6"><%= badgePerfilTexto %></span>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-3 mb-3">
-                                    <label for="usuarioIdDisplay" class="form-label">ID</label>
-                                    <input type="text" id="usuarioIdDisplay" class="form-control bg-body-secondary text-muted" value="<%= usuarioForm.id || '(auto)' %>" disabled>
-                                </div>
-                                <div class="col-md-9 mb-3">
-                                    <label for="usuario" class="form-label">Usuário</label>
-                                    <input type="text" id="usuario" name="usuario" class="form-control" placeholder="Nome de usuário para login" autocomplete="username" value="<%= usuarioForm.usuario || '' %>" required maxlength="100">
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="senha" class="form-label">Senha</label>
-                                    <input type="password" id="senha" name="senha" class="form-control" placeholder="<%= usuarioForm.id ? 'Deixe em branco para manter a senha atual' : 'Digite a senha de acesso' %>" autocomplete="new-password" maxlength="255" <%= usuarioForm.id ? '' : 'required' %>>
-                                    <div class="form-text">A senha não é exibida. Ao editar, deixe em branco para mantê-la ou informe uma nova.</div>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label for="departamento" class="form-label">Departamento</label>
-                                    <input type="text" id="departamento" name="departamento" class="form-control" placeholder="Departamento / setor" value="<%= usuarioForm.departamento || '' %>" required maxlength="100">
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="perfil" class="form-label">Perfil de Acesso</label>
-                                    <select id="perfil" name="perfil" class="form-select" required>
-                                        <option value="operador" <%= perfilAtual === 'operador' ? 'selected' : '' %>>Operador (Operação e Cadastros)</option>
-                                        <option value="consulta" <%= perfilAtual === 'consulta' ? 'selected' : '' %>>Consulta (Somente Leitura)</option>
-                                        <option value="admin" <%= perfilAtual === 'admin' ? 'selected' : '' %>>Administrador (Acesso Total)</option>
-                                    </select>
-                                    <div class="form-text">Apenas usuários com perfil Administrador podem gerenciar contas e permissões.</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="card shadow-sm border-success h-100 d-flex flex-column justify-content-between">
-                                <div class="card-header bg-success text-white text-center"><strong>Imagem do Usuário</strong></div>
-                                <div class="card-body text-center d-flex flex-column justify-content-center">
-                                    <div class="avatar-display" id="avatarDisplayContainer">
-                                        <div class="avatar-circle" id="placeholderCircle"><span id="avatarInitials">?</span></div>
-                                        <div class="avatar-info" id="avatarLabel"><%= usuarioForm.usuario || 'Novo Usuário' %></div>
-                                        <div class="avatar-footer" id="avatarSubLabel"><%= usuarioForm.departamento || 'Departamento não informado' %></div>
-                                        <% if (usuarioForm.imagem) { %><img src="<%= usuarioForm.imagem %>" alt="Foto do usuário" id="avatarImage"><% } %>
-                                    </div>
-                                    <% if (podeEditar) { %>
-                                        <button type="button" class="btn btn-success w-100 mt-3" onclick="document.getElementById('inputArquivoFoto').click()">📷 Selecionar Imagem</button>
-                                        <input type="file" id="inputArquivoFoto" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" class="d-none">
-                                        <button type="button" class="btn btn-outline-success w-100 mt-2" id="btnAbrirCamera">📸 Usar Câmera</button>
-                                    <% } %>
-                                    <div class="small text-secondary mt-2 text-truncate" id="labelNomeArquivo">
-                                        <%= usuarioForm.imagem ? 'Imagem salva' : 'Nenhuma foto selecionada' %>
-                                    </div>
-                                    <% if (podeEditar) { %>
-                                        <button type="button" class="btn btn-outline-danger w-100 mt-2" id="btnRemoverFoto">Remover Imagem</button>
-                                    <% } %>
-                                </div>
-                            </div>
-                        </div>
+            </div>
+
+            <%- include('../partials/erp-toolbar', {
+                toolbar: {
+                    departamento: 'usuarios',
+                    sticky: true,
+                    acoes: [
+                        { tipo: 'link', texto: 'Novo', icone: '🆕', classe: 'btn-primary', href: '/usuarios/novo', permissao: 'criar' },
+                        { tipo: 'submit', texto: 'Salvar', icone: '💾', classe: 'btn-success', form: 'formUsuario', permissao: ehEdicao ? 'editar' : 'criar' },
+                        { tipo: 'link', texto: 'Limpar', icone: '🧹', classe: 'btn-outline-secondary', href: '/usuarios/novo', onclick: "return confirm('Deseja limpar os campos e iniciar um novo usuário?')", permissao: 'criar' },
+                        { tipo: 'link', texto: 'Tabela', icone: '📋', classe: 'btn-outline-success', href: '/usuarios', permissao: 'visualizar' }
+                    ],
+                    busca: {
+                        action: '/usuarios',
+                        name: 'q',
+                        valor: buscaForm,
+                        placeholder: 'Pesquisar usuário ou departamento',
+                        ariaLabel: 'Pesquisar usuário',
+                        urlLimpar: '/usuarios'
+                    }
+                }
+            }) %>
+
+            <div class="card-body pt-2">
+                <% if (mensagemForm) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <%= mensagemForm %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
                     </div>
+                <% } %>
+
+                <form id="formUsuario" action="<%= ehEdicao ? '/usuarios/' + usuarioForm.id : '/usuarios' %>" method="post" autocomplete="off">
+                    <fieldset <%= !podeSalvarUsuario ? 'disabled' : '' %> class="border-0 p-0 m-0">
+                        <input type="hidden" name="imagem" id="imagemUsuario" value="<%= usuarioForm.imagem || '' %>">
+
+                        <div class="row g-4">
+                            <div class="col-lg-8">
+                                <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                                        <h5 class="titulo-secao mb-0">Dados de Acesso e Lotação</h5>
+                                        <span id="badgePerfilUsuario" class="badge <%= badgeAtual.classe %> fs-6"><%= badgeAtual.texto %></span>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-3">
+                                            <label for="usuarioIdDisplay" class="form-label">ID</label>
+                                            <input type="text" id="usuarioIdDisplay" class="form-control bg-body-secondary text-muted" value="<%= usuarioForm.id || '(auto)' %>" disabled>
+                                        </div>
+                                        <div class="col-md-9">
+                                            <label for="usuario" class="form-label fw-semibold">Usuário <span class="text-danger">*</span></label>
+                                            <input type="text" id="usuario" name="usuario" class="form-control" placeholder="Nome de usuário para login" autocomplete="username" value="<%= usuarioForm.usuario || '' %>" required maxlength="100">
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label for="senha" class="form-label fw-semibold">Senha <%= ehEdicao ? '' : '*' %></label>
+                                            <input type="password" id="senha" name="senha" class="form-control" placeholder="<%= ehEdicao ? 'Deixe em branco para manter a atual' : 'Digite a senha de acesso' %>" autocomplete="new-password" maxlength="255" <%= ehEdicao ? '' : 'required' %>>
+                                            <div class="form-text">Ao editar, deixe em branco para manter a senha atual.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="departamento" class="form-label fw-semibold">Departamento Principal <span class="text-danger">*</span></label>
+                                            <input type="text" id="departamento" name="departamento" class="form-control" placeholder="Ex: Comercial, Financeiro, TI..." value="<%= usuarioForm.departamento || '' %>" required maxlength="100">
+                                        </div>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label for="perfil" class="form-label fw-semibold">Perfil Base de Acesso</label>
+                                            <select id="perfil" name="perfil" class="form-select" required>
+                                                <option value="operador" <%= perfilAtual === 'operador' ? 'selected' : '' %>>Operador (Consulta e Exportação nos Módulos Operacionais)</option>
+                                                <option value="gerente" <%= perfilAtual === 'gerente' ? 'selected' : '' %>>Gerente (Controle Total nos Módulos Operacionais)</option>
+                                                <option value="custom" <%= perfilAtual === 'custom' ? 'selected' : '' %>>Personalizado (Permissões Específicas por Departamento)</option>
+                                                <option value="admin" <%= perfilAtual === 'admin' ? 'selected' : '' %>>Administrador (Acesso Irrestrito ao Sistema)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
+                                        <div>
+                                            <h5 class="titulo-secao mb-0">Permissões por Departamento / Módulo</h5>
+                                            <small class="text-secondary">Defina exatamente o que este usuário pode fazer em cada setor do ERP.</small>
+                                        </div>
+                                        <span id="avisoAdminMatriz" class="badge text-bg-danger <%= perfilAtual === 'admin' ? '' : 'd-none' %>">
+                                            Administrador possui acesso total automático
+                                        </span>
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover align-middle mb-0" id="tabelaMatrizPermissoes">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Departamento / Módulo</th>
+                                                    <th class="text-center">Visualizar</th>
+                                                    <th class="text-center">Criar</th>
+                                                    <th class="text-center">Editar</th>
+                                                    <th class="text-center">Excluir</th>
+                                                    <th class="text-center">Exportar</th>
+                                                    <th class="text-center">Linha</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% listaDeps.forEach((dep) => { %>
+                                                    <% const pDep = matrizPermissoes[dep] || {}; %>
+                                                    <tr data-departamento="<%= dep %>">
+                                                        <td class="fw-semibold"><%= labelsDeps[dep] || dep %></td>
+                                                        <% ['visualizar', 'criar', 'editar', 'excluir', 'exportar'].forEach((acao) => { %>
+                                                            <td class="text-center">
+                                                                <input type="checkbox" class="form-check-input chk-permissao" name="permissoes[<%= dep %>][<%= acao %>]" value="1" data-dep="<%= dep %>" data-acao="<%= acao %>" <%= (perfilAtual === 'admin' || pDep[acao]) ? 'checked' : '' %> <%= perfilAtual === 'admin' ? 'disabled' : '' %>>
+                                                            </td>
+                                                        <% }) %>
+                                                        <td class="text-center">
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-toggle-linha" data-dep="<%= dep %>" title="Marcar ou desmarcar todas as ações deste departamento" <%= perfilAtual === 'admin' ? 'disabled' : '' %>>Tudo</button>
+                                                        </td>
+                                                    </tr>
+                                                <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4">
+                                <div class="card shadow-sm border-success h-100 d-flex flex-column justify-content-between">
+                                    <div class="card-header bg-success text-white text-center"><strong>Imagem do Usuário</strong></div>
+                                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                                        <div class="avatar-display" id="avatarDisplayContainer">
+                                            <div class="avatar-circle" id="placeholderCircle"><span id="avatarInitials">?</span></div>
+                                            <div class="avatar-info" id="avatarLabel"><%= usuarioForm.usuario || 'Novo Usuário' %></div>
+                                            <div class="avatar-footer" id="avatarSubLabel"><%= usuarioForm.departamento || 'Departamento não informado' %></div>
+                                            <% if (usuarioForm.imagem) { %><img src="<%= usuarioForm.imagem %>" alt="Foto do usuário" id="avatarImage"><% } %>
+                                        </div>
+                                        <% if (podeSalvarUsuario) { %>
+                                            <button type="button" class="btn btn-success w-100 mt-3" onclick="document.getElementById('inputArquivoFoto').click()">📷 Selecionar Imagem</button>
+                                            <input type="file" id="inputArquivoFoto" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" class="d-none">
+                                            <button type="button" class="btn btn-outline-success w-100 mt-2" id="btnAbrirCamera">📸 Usar Câmera</button>
+                                        <% } %>
+                                        <div class="small text-secondary mt-2 text-truncate" id="labelNomeArquivo">
+                                            <%= usuarioForm.imagem ? 'Imagem salva' : 'Nenhuma foto selecionada' %>
+                                        </div>
+                                        <% if (podeSalvarUsuario) { %>
+                                            <button type="button" class="btn btn-outline-danger w-100 mt-2" id="btnRemoverFoto">Remover Imagem</button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
                 </form>
             </div>
         </div>
     </main>
-
     <div class="modal fade" id="modalCamera" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
             <div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold">Capturar Foto do Usuário</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
@@ -151,13 +248,85 @@ Tema:
         document.addEventListener('DOMContentLoaded', function () {
             const selectPerfil = document.getElementById('perfil');
             const badgePerfil = document.getElementById('badgePerfilUsuario');
+            const avisoAdmin = document.getElementById('avisoAdminMatriz');
+            const checkboxes = Array.from(document.querySelectorAll('.chk-permissao'));
+            const botoesLinha = Array.from(document.querySelectorAll('.btn-toggle-linha'));
+
             if (!selectPerfil || !badgePerfil) return;
-            const atualizarBadgePerfil = () => {
-                const valor = (selectPerfil.value || 'operador').toLowerCase();
-                badgePerfil.className = 'badge fs-6 ' + (valor === 'admin' ? 'bg-danger' : (valor === 'consulta' ? 'bg-info text-dark' : 'bg-primary'));
-                badgePerfil.textContent = valor === 'admin' ? 'Administrador' : (valor === 'consulta' ? 'Consulta' : 'Operador');
+
+            const configBadges = {
+                admin: { classe: 'bg-danger', texto: 'Administrador' },
+                gerente: { classe: 'bg-warning text-dark', texto: 'Gerente' },
+                operador: { classe: 'bg-primary', texto: 'Operador' },
+                custom: { classe: 'bg-info text-dark', texto: 'Personalizado' }
             };
-            selectPerfil.addEventListener('change', atualizarBadgePerfil);
+
+            const atualizarBadgeVisual = (perfil) => {
+                const cfg = configBadges[perfil] || configBadges.operador;
+                badgePerfil.className = 'badge fs-6 ' + cfg.classe;
+                badgePerfil.textContent = cfg.texto;
+                if (avisoAdmin) avisoAdmin.classList.toggle('d-none', perfil !== 'admin');
+            };
+
+            const aplicarPresetPerfil = (perfil) => {
+                atualizarBadgeVisual(perfil);
+                const ehAdmin = perfil === 'admin';
+
+                checkboxes.forEach((chk) => {
+                    const dep = chk.dataset.dep;
+                    const acao = chk.dataset.acao;
+                    const ehRestrito = dep === 'usuarios' || dep === 'empresa';
+
+                    chk.disabled = ehAdmin;
+                    if (ehAdmin) {
+                        chk.checked = true;
+                    } else if (perfil === 'gerente') {
+                        chk.checked = !ehRestrito;
+                    } else if (perfil === 'operador') {
+                        chk.checked = !ehRestrito && (acao === 'visualizar' || acao === 'exportar');
+                    }
+                });
+
+                botoesLinha.forEach((btn) => { btn.disabled = ehAdmin; });
+            };
+
+            selectPerfil.addEventListener('change', () => {
+                aplicarPresetPerfil((selectPerfil.value || 'operador').toLowerCase());
+            });
+
+            checkboxes.forEach((chk) => {
+                chk.addEventListener('change', () => {
+                    const dep = chk.dataset.dep;
+                    const acao = chk.dataset.acao;
+
+                    if (acao !== 'visualizar' && chk.checked) {
+                        const chkVer = checkboxes.find(c => c.dataset.dep === dep && c.dataset.acao === 'visualizar');
+                        if (chkVer) chkVer.checked = true;
+                    }
+                    if (acao === 'visualizar' && !chk.checked) {
+                        checkboxes.filter(c => c.dataset.dep === dep).forEach(c => { c.checked = false; });
+                    }
+
+                    if (selectPerfil.value !== 'admin' && selectPerfil.value !== 'custom') {
+                        selectPerfil.value = 'custom';
+                        atualizarBadgeVisual('custom');
+                    }
+                });
+            });
+
+            botoesLinha.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const dep = btn.dataset.dep;
+                    const daLinha = checkboxes.filter(c => c.dataset.dep === dep);
+                    const todosMarcados = daLinha.every(c => c.checked);
+                    daLinha.forEach(c => { c.checked = !todosMarcados; });
+
+                    if (selectPerfil.value !== 'admin' && selectPerfil.value !== 'custom') {
+                        selectPerfil.value = 'custom';
+                        atualizarBadgeVisual('custom');
+                    }
+                });
+            });
         });
     </script>
     <script src="/js/usuarios-form.js"></script>

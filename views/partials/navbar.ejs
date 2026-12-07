@@ -1,31 +1,72 @@
-<!-- //////////////////////////////////////////////////////////////////////////////////-->
-<!-- ///////      BARRA DE NAVEGAÇÃO FIXA (NAVBAR) /////////////////////////////////// -->
-<!-- //////////////////////////////////////////////////////////////////////////////////-->
+<!-- =========================================================
+  ARQUIVO: views/partials/navbar.ejs
 
-<% const rotaAtualNavbar = (typeof locals !== 'undefined' && locals.currentPath) ? locals.currentPath : ''; %>
+  BARRA DE NAVEGAÇÃO FIXA (NAVBAR) COM CONTROLE DE PERMISSÕES
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+
+<%
+  const rotaAtualNavbar = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '';
+  const usuarioNavbar = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
+  const perfilNavbar = usuarioNavbar ? (usuarioNavbar.perfil || 'operador') : 'operador';
+
+  const podeVerModuloNav = (dep) => {
+    if (!usuarioNavbar) return false;
+    if (perfilNavbar === 'admin') return true;
+    if (typeof temPermissao === 'function') {
+      return temPermissao(dep, 'visualizar');
+    }
+    return dep !== 'usuarios' && dep !== 'empresa';
+  };
+%>
 
 <nav id="navbarPrincipal" class="navbar navbar-expand-md navbar-dark fixed-top bg-success shadow-sm">
   <div class="container-fluid">
-<%- include('./nav-dropdown-perfil') %>
+    <%- include('./nav-dropdown-perfil') %>
 
     <!-- Botão Hamburguer para Mobile -->
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Alternar navegação">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navbarCollapse">
       <ul class="navbar-nav me-auto mb-2 mb-md-0">
         <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar === '/' ? ' active fw-semibold' : '' %>" data-nav-inicio="true" href="/">Inicio</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/clientes') ? ' active fw-semibold' : '' %>" href="/clientes">Clientes</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/fornecedores') ? ' active fw-semibold' : '' %>" href="/fornecedores">Fornecedor</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/produtos') ? ' active fw-semibold' : '' %>" href="/produtos">Produto</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/orcamentos') ? ' active fw-semibold' : '' %>" href="/orcamentos">Orçamentos</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/os') ? ' active fw-semibold' : '' %>" href="/os">O.S.</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/usuarios') ? ' active fw-semibold' : '' %>" href="/usuarios">Usuários</a></li>
-        <li class="nav-item"><a class="nav-link text-light" href="/">Sistema</a></li>
+        <% if (podeVerModuloNav('clientes')) { %>
+          <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/clientes') ? ' active fw-semibold' : '' %>" href="/clientes">Clientes</a></li>
+        <% } %>
+        <% if (podeVerModuloNav('fornecedores')) { %>
+          <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/fornecedores') ? ' active fw-semibold' : '' %>" href="/fornecedores">Fornecedor</a></li>
+        <% } %>
+        <% if (podeVerModuloNav('produtos')) { %>
+          <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/produtos') ? ' active fw-semibold' : '' %>" href="/produtos">Produto</a></li>
+        <% } %>
+        <% if (podeVerModuloNav('orcamentos')) { %>
+          <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/orcamentos') ? ' active fw-semibold' : '' %>" href="/orcamentos">Orçamentos</a></li>
+        <% } %>
+        <% if (podeVerModuloNav('ordens_servico')) { %>
+          <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/os') ? ' active fw-semibold' : '' %>" href="/os">O.S.</a></li>
+        <% } %>
+        <% if (podeVerModuloNav('usuarios')) { %>
+          <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/usuarios') ? ' active fw-semibold' : '' %>" href="/usuarios">Usuários</a></li>
+        <% } %>
+        <li class="nav-item"><a class="nav-link text-light" href="/index-sistema">Sistema</a></li>
       </ul>
 
-<%- include('./nav-dropdown-tema') %>
+      <%- include('./nav-dropdown-tema') %>
     </div>
   </div>
 </nav>
@@ -54,5 +95,3 @@
 </script>
 
 <script src="/js/nav-content-spacing.js" defer></script>
-
-<!-- ////////////////////////////////////////////////////////////////////////////////////////////////// -->

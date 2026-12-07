@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -25,49 +25,125 @@ Tema:
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const perfilAtual = usuarioTabela?.perfil || 'admin'; %>
-    <% const podeEditar = perfilAtual === 'admin'; %>
-    <% const listaClientes = (typeof locals !== 'undefined' && Array.isArray(locals.clientes)) ? locals.clientes : []; %>
-    <% const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
-    <% const tipoFiltroTabela = (typeof locals !== 'undefined' && locals.tipoFiltro) ? locals.tipoFiltro : ''; %>
-    <% const formatarDoc = (typeof locals !== 'undefined' && typeof locals.formatarDocumento === 'function') ? locals.formatarDocumento : (v) => v || ''; %>
-    <main class="container-fluid">
-        <div class="card card-custom border-0">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center">Tabela de Clientes</h3>
+    <%
+        const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual))
+            ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)
+            : null;
+        const perfilAtual = usuarioTabela?.perfil || 'admin';
+
+        const checarPermissaoCliente = (acao) => {
+            if (typeof locals !== 'undefined' && typeof locals.temPermissao === 'function') {
+                return locals.temPermissao('clientes', acao);
+            }
+            if (perfilAtual === 'admin' || perfilAtual === 'gerente') return true;
+            if (acao === 'visualizar' || acao === 'exportar') return true;
+            return false;
+        };
+
+        const podeVisualizarCliente = checarPermissaoCliente('visualizar');
+        const podeCriarCliente = checarPermissaoCliente('criar');
+        const podeEditarCliente = checarPermissaoCliente('editar');
+        const podeExcluirCliente = checarPermissaoCliente('excluir');
+        const podeExportarCliente = checarPermissaoCliente('exportar');
+
+        const listaClientes = (typeof locals !== 'undefined' && Array.isArray(locals.clientes)) ? locals.clientes : [];
+        const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null;
+        const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : '';
+        const tipoFiltroTabela = (typeof locals !== 'undefined' && locals.tipoFiltro) ? locals.tipoFiltro : '';
+        const formatarDoc = (typeof locals !== 'undefined' && typeof locals.formatarDocumento === 'function')
+            ? locals.formatarDocumento
+            : (v) => v || '';
+
+        const queryExportarCsv = new URLSearchParams({ q: buscaTabela, tipo: tipoFiltroTabela }).toString();
+        const queryTodos = new URLSearchParams({ q: buscaTabela }).toString();
+        const queryPF = new URLSearchParams({ q: buscaTabela, tipo: 'PF' }).toString();
+        const queryPJ = new URLSearchParams({ q: buscaTabela, tipo: 'PJ' }).toString();
+        const temFiltroAtivoTabela = Boolean(buscaTabela) || Boolean(tipoFiltroTabela);
+    %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4">Tabela de Clientes</h3>
+                <% if (!podeEditarCliente && !podeCriarCliente) { %>
+                    <span class="badge text-bg-warning text-dark">Perfil de Consulta</span>
+                <% } %>
             </div>
-            <div class="card-body">
-                <% if (mensagemTabela) { %><div class="alert alert-success" role="status"><%= mensagemTabela %></div><% } %>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <% if (podeEditar) { %>
-                        <a class="btn btn-success btn-sm" href="/clientes/novo">🆕 Novo</a>
-                    <% } %>
-                    <a class="btn btn-outline-success btn-sm" href="/clientes/exportar.csv?<%= new URLSearchParams({ q: buscaTabela, tipo: tipoFiltroTabela }).toString() %>">📊 CSV</a>
-                    <span class="badge text-bg-secondary">Total: <strong><%= listaClientes.length %></strong></span>
-                    <div class="btn-group btn-group-sm" role="group" aria-label="Filtro por tipo">
-                        <a class="btn <%= !tipoFiltroTabela ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: buscaTabela }).toString() %>">Todos</a>
-                        <a class="btn <%= tipoFiltroTabela === 'PF' ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: buscaTabela, tipo: 'PF' }).toString() %>">PF</a>
-                        <a class="btn <%= tipoFiltroTabela === 'PJ' ? 'btn-success' : 'btn-outline-success' %>" href="/clientes?<%= new URLSearchParams({ q: buscaTabela, tipo: 'PJ' }).toString() %>">PJ</a>
+
+            <%- include('../partials/erp-toolbar', {
+                toolbar: {
+                    departamento: 'clientes',
+                    sticky: true,
+                    acoes: [
+                        {
+                            tipo: 'link',
+                            texto: 'Novo',
+                            icone: '🆕',
+                            classe: 'btn-success',
+                            href: '/clientes/novo',
+                            permissao: 'criar'
+                        },
+                        {
+                            tipo: 'link',
+                            texto: 'CSV',
+                            icone: '📊',
+                            classe: 'btn-outline-success',
+                            href: '/clientes/exportar.csv?' + queryExportarCsv,
+                            permissao: 'exportar'
+                        }
+                    ],
+                    total: listaClientes.length,
+                    labelTotal: 'Total',
+                    filtros: {
+                        ariaLabel: 'Filtro por tipo de cliente',
+                        opcoes: [
+                            { texto: 'Todos', ativo: !tipoFiltroTabela, href: '/clientes?' + queryTodos },
+                            { texto: 'PF', ativo: tipoFiltroTabela === 'PF', href: '/clientes?' + queryPF },
+                            { texto: 'PJ', ativo: tipoFiltroTabela === 'PJ', href: '/clientes?' + queryPJ }
+                        ]
+                    },
+                    busca: {
+                        action: '/clientes',
+                        name: 'q',
+                        valor: buscaTabela,
+                        placeholder: 'Nome, razão, CPF/CNPJ, fantasia, e-mail ou rua',
+                        ariaLabel: 'Pesquisar clientes',
+                        hiddenFields: { tipo: tipoFiltroTabela },
+                        temFiltroAtivo: temFiltroAtivoTabela,
+                        urlLimpar: '/clientes'
+                    }
+                }
+            }) %>
+
+            <div class="card-body pt-2">
+                <% if (mensagemTabela) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        <%= mensagemTabela %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
                     </div>
-                    <form class="input-group input-group-sm ms-md-auto" action="/clientes" method="get" style="max-width:420px">
-                        <% if (tipoFiltroTabela) { %><input type="hidden" name="tipo" value="<%= tipoFiltroTabela %>"><% } %>
-                        <input name="q" type="search" class="form-control" placeholder="Nome, razão, CPF/CNPJ, fantasia, e-mail ou rua" value="<%= buscaTabela %>" aria-label="Pesquisar clientes">
-                        <button class="btn btn-outline-success" type="submit">🔍</button>
-                    </form>
-                </div>
+                <% } %>
+
                 <% if (listaClientes.length === 0) { %>
-                    <div class="alert alert-info mb-0">
-                        Nenhum cliente encontrado. <% if (podeEditar) { %><a href="/clientes/novo">Cadastrar agora</a><% } %>
+                    <div class="alert alert-info mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span>
+                            Nenhum cliente encontrado<% if (temFiltroAtivoTabela) { %> para os filtros informados<% } %>.
+                        </span>
+                        <div class="d-flex gap-2">
+                            <% if (temFiltroAtivoTabela) { %>
+                                <a class="btn btn-sm btn-outline-secondary" href="/clientes">Limpar filtros</a>
+                            <% } %>
+                            <% if (podeCriarCliente) { %>
+                                <a class="btn btn-sm btn-success" href="/clientes/novo">Cadastrar agora</a>
+                            <% } %>
+                        </div>
                     </div>
                 <% } else { %>
-                    <div class="table-responsive table-scroll shadow rounded border bg-body">
+                    <div class="table-responsive table-scroll shadow-sm rounded border bg-body">
                         <table class="table table-striped table-hover table-sm align-middle mb-0">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>ID</th>
-                                    <% if (podeEditar) { %><th>Ações</th><% } %>
+                                    <th class="ps-2">ID</th>
+                                    <th>Ações</th>
                                     <th>Tipo</th>
                                     <th>Nome / Razão Social</th>
                                     <th>Nome Fantasia</th>
@@ -76,33 +152,48 @@ Tema:
                                     <th>Celular</th>
                                     <th>E-mail</th>
                                     <th>Cidade</th>
-                                    <th>Estado</th>
+                                    <th class="pe-2">Estado</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <% listaClientes.forEach(c => { %>
                                     <tr>
-                                        <td><%= c.id %></td>
-                                        <% if (podeEditar) { %>
-                                            <td class="text-nowrap action-cell">
-                                                <a class="btn btn-sm btn-outline-primary py-0" href="/clientes/<%= c.id %>/editar">Editar</a>
+                                        <td class="ps-2 text-muted"><%= c.id %></td>
+                                        <td class="text-nowrap action-cell">
+                                            <% if (podeEditarCliente) { %>
+                                                <a class="btn btn-sm btn-outline-primary py-0" href="/clientes/<%= c.id %>/editar" title="Editar cadastro">Editar</a>
+                                            <% } else if (podeVisualizarCliente) { %>
+                                                <a class="btn btn-sm btn-outline-secondary py-0" href="/clientes/<%= c.id %>/editar" title="Visualizar ficha">Ver</a>
+                                            <% } %>
+
+                                            <% if (podeExcluirCliente) { %>
                                                 <form class="d-inline" method="post" action="/clientes/<%= c.id %>/excluir" onsubmit="return confirm('Excluir este cliente? Esta ação não pode ser desfeita.')">
-                                                    <button class="btn btn-sm btn-outline-danger py-0" type="submit">Excluir</button>
+                                                    <button class="btn btn-sm btn-outline-danger py-0" type="submit" title="Excluir cadastro">Excluir</button>
                                                 </form>
-                                            </td>
-                                        <% } %>
-                                        <td><span class="badge <%= c.tipo === 'PJ' ? 'text-bg-primary' : 'text-bg-success' %>"><%= c.tipo %></span></td>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <span class="badge <%= c.tipo === 'PJ' ? 'text-bg-primary' : 'text-bg-success' %>"><%= c.tipo %></span>
+                                        </td>
                                         <td class="fw-semibold"><%= c.nomeRazao %></td>
                                         <td><%= c.nomeFantasia || '—' %></td>
-                                        <td>
+                                        <td class="text-nowrap">
                                             <%= formatarDoc(c.documento) %>
-                                            <% if (c.documentoValido === false) { %><span class="badge text-bg-warning ms-1">Legado</span><% } %>
+                                            <% if (c.documentoValido === false) { %>
+                                                <span class="badge text-bg-warning text-dark ms-1" title="Documento fora do padrão atual">Legado</span>
+                                            <% } %>
                                         </td>
-                                        <td><%= c.telefone || '—' %></td>
-                                        <td><%= c.celular || '—' %></td>
-                                        <td><%= c.email || '—' %></td>
+                                        <td class="text-nowrap"><%= c.telefone || '—' %></td>
+                                        <td class="text-nowrap"><%= c.celular || '—' %></td>
+                                        <td>
+                                            <% if (c.email) { %>
+                                                <a class="text-decoration-none" href="mailto:<%= c.email %>"><%= c.email %></a>
+                                            <% } else { %>
+                                                —
+                                            <% } %>
+                                        </td>
                                         <td><%= c.cidade || '—' %></td>
-                                        <td><%= c.estado || '—' %></td>
+                                        <td class="pe-2"><%= c.estado || '—' %></td>
                                     </tr>
                                 <% }) %>
                             </tbody>
@@ -112,6 +203,7 @@ Tema:
             </div>
         </div>
     </main>
+
     <%- include('../partials/footer') %>
     <%- include('../partials/scripts') %>
 </body>

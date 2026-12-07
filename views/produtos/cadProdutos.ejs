@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -38,146 +38,229 @@ Tema:
     </style>
 </head>
 <body>
-  <% const produtoForm = (typeof locals !== 'undefined' && locals.produto) ? locals.produto : {}; %>
-  <% const totalProdutosForm = (typeof locals !== 'undefined' && typeof locals.totalProdutos !== 'undefined') ? locals.totalProdutos : 0; %>
-  <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-  <% const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-  <% const podeEditar = !usuarioAtualForm || usuarioAtualForm.perfil === 'admin'; %>
+  <%
+    const produtoForm = (typeof produto !== 'undefined' && produto) ? produto : {};
+    const totalProdutosForm = (typeof totalProdutos !== 'undefined') ? totalProdutos : 0;
+    const mensagemForm = (typeof mensagem !== 'undefined' && mensagem) ? mensagem : null;
+    const usuarioAtualForm = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
+    const perfilAtualForm = usuarioAtualForm ? (usuarioAtualForm.perfil || 'admin') : 'admin';
+    const ehEdicao = Boolean(produtoForm.id);
 
+    const checarPermissaoProduto = (acao) => {
+      if (typeof temPermissao === 'function') return temPermissao('produtos', acao);
+      if (perfilAtualForm === 'admin' || perfilAtualForm === 'gerente') return true;
+      return acao === 'visualizar' || acao === 'exportar';
+    };
+
+    const podeCriarProduto = checarPermissaoProduto('criar');
+    const podeEditarProduto = checarPermissaoProduto('editar');
+    const podeExportarProduto = checarPermissaoProduto('exportar');
+    const podeSalvarFormulario = ehEdicao ? podeEditarProduto : podeCriarProduto;
+  %>
   <header>
     <%- include('../partials/navbar') %>
     <div id="area-impressao-cupom"></div>
   </header>
-
-  <div class="card card-custom border-0 mt-3">
-      <div class="card-header bg-success text-white">
-          <h3 class="mb-0 text-center">Cadastro de Produtos</h3>
+  <main class="container-fluid py-2">
+    <div class="card card-custom border-0 shadow-sm">
+      <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <h3 class="mb-0 fs-4"><%= ehEdicao ? 'Editar Produto' : 'Cadastro de Produtos' %></h3>
+          <% if (!podeSalvarFormulario) { %>
+              <span class="badge text-bg-warning text-dark">Modo Somente Leitura</span>
+          <% } %>
       </div>
 
-      <!-- BARRA DE BOTÕES GERENCIAIS UNIFICADA -->
-      <div class="sticky-top bg-body pt-2 pb-2 mb-3 border-bottom" style="z-index: 1020;">
-          <div class="d-flex flex-wrap align-items-center gap-1">&nbsp;
-              <% if (podeEditar) { %>
-                  <button type="button" class="btn btn-sm btn-primary" onclick="novoProduto()">➕ Novo</button>
-                  <button type="button" class="btn btn-sm btn-secondary" onclick="salvarProduto(event)">💾 Salvar</button>
-                  <button type="button" class="btn btn-sm btn-secondary" onclick="limparFormulario()">🧹 Limpar</button>
+      <div class="sticky-top bg-body pt-2 pb-2 mb-3 border-bottom shadow-sm" style="z-index: 1020;">
+          <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
+              <% if (podeCriarProduto) { %>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="novoProduto()">🆕 Novo</button>
               <% } %>
-              <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
+              <% if (podeSalvarFormulario) { %>
+                  <button type="button" class="btn btn-sm btn-success" onclick="salvarProduto(event)">💾 Salvar</button>
+              <% } %>
+              <% if (podeCriarProduto) { %>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limparFormulario()">🧹 Limpar</button>
+              <% } %>
+              <% if (podeExportarProduto) { %>
+                  <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
+              <% } %>
               <a class="btn btn-sm btn-outline-success" href="/produtos">📋 Tabela</a>
-              <span id="badgeTotalProdutosForm" class="badge bg-dark text-white p-2" style="font-size: 0.82rem; border-radius: 4px;">Total de produtos: <%= totalProdutosForm %></span>
-              <div class="vr mx-2"></div>
-              <div class="input-group input-group-sm ms-auto" style="max-width:380px">
-                  <input id="inputCodigo" class="form-control" placeholder="Pesquisar produto...">
-                  <button type="button" class="btn btn-outline-success" onclick="pesquisarCodigo()">🔍</button>&nbsp;&nbsp;
+              <span id="badgeTotalProdutosForm" class="badge text-bg-secondary py-2 px-2">Total de produtos: <strong><%= totalProdutosForm %></strong></span>
+              <div class="input-group input-group-sm ms-md-auto" style="max-width:380px">
+                  <input id="inputCodigo" class="form-control" placeholder="Pesquisar produto por código ou nome...">
+                  <button type="button" class="btn btn-outline-success" onclick="pesquisarCodigo()" title="Buscar produto">🔍</button>
               </div>
           </div>
       </div>
-      <div class="card-body">
-          <% if (mensagemForm) { %><div class="alert alert-danger" role="alert"><%= mensagemForm %></div><% } %>
+
+      <div class="card-body pt-2">
+          <% if (mensagemForm) { %>
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                  <%= mensagemForm %>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+              </div>
+          <% } %>
+
+          <% if (!podeSalvarFormulario) { %>
+              <div class="alert alert-info" role="alert">
+                  Você está visualizando este produto em <strong>modo somente leitura</strong> conforme as permissões do seu perfil no departamento de Produtos.
+              </div>
+          <% } %>
 
           <form id="cadProdutos" method="post" action="<%= produtoForm.id ? `/produtos/${produtoForm.id}` : '/produtos' %>" data-edit-id="<%= produtoForm.id || '' %>" onsubmit="return confirmarSalvarProduto(event);">
-              <input type="hidden" name="id" value="<%= produtoForm.id || '' %>">
-              <input type="hidden" name="dataCadastro" value="<%= produtoForm.dataCadastro || '' %>">
-              <input type="hidden" name="imagemBase64" id="imagemBase64" value="<%= produtoForm.imagemBase64 || '' %>">
-              <input type="hidden" name="imagemNome" id="imagemNome" value="<%= produtoForm.imagemNome || '' %>">
-              <input type="hidden" name="local" id="localImagem" value="<%= produtoForm.local || '' %>">
-              <input type="hidden" name="nomeArquivoImagem" id="nomeArquivoImagemHidden" value="<%= produtoForm.nomeArquivoImagem || '' %>">
-              <div class="row g-4">
-                  <!-- COLUNA DA ESQUERDA: FORMULÁRIO DE DADOS (70%) -->
-                  <div class="col-lg-8 colunaFormulario">
-                                            <% const statusAtualProduto = produtoForm.status === 'Inativo' ? 'Inativo' : 'Ativo'; %>
-                      <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-                          <h5 class="titulo-secao mb-0">Dados do Produto</h5>
-                          <span id="badgeStatusProduto" class="badge <%= statusAtualProduto === 'Ativo' ? 'text-bg-primary' : 'text-bg-warning' %> fs-6"><%= statusAtualProduto %></span>
-                      </div>
-                      <script>
-                          document.addEventListener('DOMContentLoaded', function () {
-                              const selectStatus = document.getElementById('status');
-                              const badgeStatus = document.getElementById('badgeStatusProduto');
-                              if (!selectStatus || !badgeStatus) return;
-                              const atualizarBadgeStatus = () => {
-                                  const ativo = selectStatus.value === 'Ativo';
-                                  badgeStatus.textContent = ativo ? 'Ativo' : 'Inativo';
-                                  badgeStatus.classList.toggle('text-bg-primary', ativo);
-                                  badgeStatus.classList.toggle('text-bg-warning', !ativo);
-                              };
-                              selectStatus.addEventListener('change', atualizarBadgeStatus);
-                          });
-                      </script>
+              <fieldset <%= !podeSalvarFormulario ? 'disabled' : '' %> class="border-0 p-0 m-0">
+                  <input type="hidden" name="id" value="<%= produtoForm.id || '' %>">
+                  <input type="hidden" name="dataCadastro" value="<%= produtoForm.dataCadastro || '' %>">
+                  <input type="hidden" name="imagemBase64" id="imagemBase64" value="<%= produtoForm.imagemBase64 || '' %>">
+                  <input type="hidden" name="imagemNome" id="imagemNome" value="<%= produtoForm.imagemNome || '' %>">
+                  <input type="hidden" name="local" id="localImagem" value="<%= produtoForm.local || '' %>">
+                  <input type="hidden" name="nomeArquivoImagem" id="nomeArquivoImagemHidden" value="<%= produtoForm.nomeArquivoImagem || '' %>">
 
-                      <div class="row">
-                          <div class="col-md-2 mb-3"><label class="form-label">ID</label><input type="text" id="produtoId" class="form-control bg-body-secondary text-muted" placeholder="(auto)" value="<%= produtoForm.id || '' %>" readonly></div>
-                          <div class="col-md-7 mb-3"><label class="form-label">Nome do Produto</label><input type="text" id="nome" name="nome" class="form-control" placeholder="Nome" maxlength="255" value="<%= produtoForm.nome || '' %>" required></div>
-                          <div class="col-md-3 mb-3"><label class="form-label">Código</label><input type="text" id="codigo" name="codigo" class="form-control" placeholder="0001" maxlength="60" value="<%= produtoForm.codigo || '' %>" required></div>
-                      </div>
-                      <div class="row">
-                          <div class="col-md-5 mb-3">
-                              <label class="form-label">Código de Barras</label>
-                              <div class="input-group">
-                                  <input type="text" id="codigoBarras" name="codigoBarras" class="form-control" placeholder="789..." maxlength="100" value="<%= produtoForm.codigoBarras || '' %>">
-                                  <button type="button" id="btnLeitorUSB" class="btn btn-success" onclick="ativarLeitorUSB()" title="Usar leitor de código de barras USB">🔌 Leitor USB</button>
-                                  <button type="button" class="btn btn-outline-success" onclick="abrirScanner()" title="Escanear código de barras com a câmera">📷 Câmera</button>
+                  <div class="row g-4">
+                      <div class="col-lg-8 colunaFormulario">
+                          <% const statusAtualProduto = produtoForm.status === 'Inativo' ? 'Inativo' : 'Ativo'; %>
+                          <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                                  <h5 class="titulo-secao mb-0">Dados do Produto</h5>
+                                  <span id="badgeStatusProduto" class="badge <%= statusAtualProduto === 'Ativo' ? 'text-bg-primary' : 'text-bg-warning' %> fs-6"><%= statusAtualProduto %></span>
+                              </div>
+                              <div class="row g-3 mb-3">
+                                  <div class="col-md-2">
+                                      <label for="produtoId" class="form-label">ID</label>
+                                      <input type="text" id="produtoId" class="form-control bg-body-secondary text-muted" placeholder="(auto)" value="<%= produtoForm.id || '' %>" readonly>
+                                  </div>
+                                  <div class="col-md-7">
+                                      <label for="nome" class="form-label fw-semibold">Nome do Produto <span class="text-danger">*</span></label>
+                                      <input type="text" id="nome" name="nome" class="form-control" placeholder="Nome" maxlength="255" value="<%= produtoForm.nome || '' %>" required>
+                                  </div>
+                                  <div class="col-md-3">
+                                      <label for="codigo" class="form-label fw-semibold">Código <span class="text-danger">*</span></label>
+                                      <input type="text" id="codigo" name="codigo" class="form-control" placeholder="0001" maxlength="60" value="<%= produtoForm.codigo || '' %>" required>
+                                  </div>
+                              </div>
+                              <div class="row g-3 mb-3">
+                                  <div class="col-md-5">
+                                      <label for="codigoBarras" class="form-label">Código de Barras</label>
+                                      <div class="input-group">
+                                          <input type="text" id="codigoBarras" name="codigoBarras" class="form-control" placeholder="789..." maxlength="100" value="<%= produtoForm.codigoBarras || '' %>">
+                                          <button type="button" id="btnLeitorUSB" class="btn btn-success" onclick="ativarLeitorUSB()" title="Usar leitor de código de barras USB">🔌 USB</button>
+                                          <button type="button" class="btn btn-outline-success" onclick="abrirScanner()" title="Escanear código de barras com a câmera">📷</button>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <label for="sku" class="form-label">SKU</label>
+                                      <input type="text" id="sku" name="sku" class="form-control" placeholder="SKU-001" maxlength="100" value="<%= produtoForm.sku || '' %>">
+                                  </div>
+                                  <div class="col-md-3">
+                                      <label for="status" class="form-label">Status</label>
+                                      <select class="form-select" id="status" name="status">
+                                          <option value="Ativo" <%= produtoForm.status === 'Ativo' ? 'selected' : '' %>>Ativo</option>
+                                          <option value="Inativo" <%= produtoForm.status === 'Inativo' ? 'selected' : '' %>>Inativo</option>
+                                      </select>
+                                  </div>
+                              </div>
+
+                              <div class="row g-3 mb-3">
+                                  <div class="col-md-4">
+                                      <label for="marca" class="form-label">Marca</label>
+                                      <input type="text" id="marca" name="marca" class="form-control" placeholder="Marca" maxlength="150" value="<%= produtoForm.marca || '' %>">
+                                  </div>
+                                  <div class="col-md-5">
+                                      <label for="categoria" class="form-label">Categoria</label>
+                                      <select class="form-select" id="categoria" name="categoria">
+                                          <% if (produtoForm.categoria && !['Selecione', 'Informática', 'Eletrônicos', 'Periféricos'].includes(produtoForm.categoria)) { %>
+                                              <option value="<%= produtoForm.categoria %>" selected><%= produtoForm.categoria %></option>
+                                          <% } %>
+                                          <option value="Selecione" <%= !produtoForm.categoria || produtoForm.categoria === 'Selecione' ? 'selected' : '' %>>Selecione</option>
+                                          <option value="Informática" <%= produtoForm.categoria === 'Informática' ? 'selected' : '' %>>Informática</option>
+                                          <option value="Eletrônicos" <%= produtoForm.categoria === 'Eletrônicos' ? 'selected' : '' %>>Eletrônicos</option>
+                                          <option value="Periféricos" <%= produtoForm.categoria === 'Periféricos' ? 'selected' : '' %>>Periféricos</option>
+                                      </select>
+                                  </div>
+                                  <div class="col-md-3">
+                                      <label for="unidade" class="form-label">Unidade</label>
+                                      <select class="form-select" id="unidade" name="unidade">
+                                          <% if (produtoForm.unidade && !['UN', 'KG', 'CX'].includes(produtoForm.unidade)) { %>
+                                              <option value="<%= produtoForm.unidade %>" selected><%= produtoForm.unidade %></option>
+                                          <% } %>
+                                          <option value="UN" <%= produtoForm.unidade === 'UN' ? 'selected' : '' %>>UN</option>
+                                          <option value="KG" <%= produtoForm.unidade === 'KG' ? 'selected' : '' %>>KG</option>
+                                          <option value="CX" <%= produtoForm.unidade === 'CX' ? 'selected' : '' %>>CX</option>
+                                      </select>
+                                  </div>
+                              </div>
+
+                              <div class="row g-3">
+                                  <div class="col-md-6">
+                                      <label for="ncm" class="form-label">NCM</label>
+                                      <input type="text" id="ncm" name="ncm" class="form-control" placeholder="0000.00.00" maxlength="20" value="<%= produtoForm.ncm || '' %>">
+                                  </div>
+                                  <div class="col-md-6">
+                                      <label for="cest" class="form-label">CEST</label>
+                                      <input type="text" id="cest" name="cest" class="form-control" placeholder="00.000.00" maxlength="20" value="<%= produtoForm.cest || '' %>">
+                                  </div>
                               </div>
                           </div>
-                          <div class="col-md-4 mb-3"><label class="form-label">SKU</label><input type="text" id="sku" name="sku" class="form-control" placeholder="SKU-001" maxlength="100" value="<%= produtoForm.sku || '' %>"></div>
-                          <div class="col-md-3 mb-3"><label class="form-label">Status</label><select class="form-select" id="status" name="status"><option value="Ativo" <%= produtoForm.status === 'Ativo' ? 'selected' : '' %>>Ativo</option><option value="Inativo" <%= produtoForm.status === 'Inativo' ? 'selected' : '' %>>Inativo</option></select></div>
-                      </div>
-                      <div class="row">
-                          <div class="col-md-4 mb-3"><label class="form-label">Marca</label><input type="text" id="marca" name="marca" class="form-control" placeholder="Marca" maxlength="150" value="<%= produtoForm.marca || '' %>"></div>
-                          <div class="col-md-5 mb-3"><label class="form-label">Categoria</label><select class="form-select" id="categoria" name="categoria"><% if (produtoForm.categoria && !['Selecione', 'Informática', 'Eletrônicos', 'Periféricos'].includes(produtoForm.categoria)) { %><option value="<%= produtoForm.categoria %>" selected><%= produtoForm.categoria %></option><% } %><option value="Selecione" <%= !produtoForm.categoria || produtoForm.categoria === 'Selecione' ? 'selected' : '' %>>Selecione</option><option value="Informática" <%= produtoForm.categoria === 'Informática' ? 'selected' : '' %>>Informática</option><option value="Eletrônicos" <%= produtoForm.categoria === 'Eletrônicos' ? 'selected' : '' %>>Eletrônicos</option><option value="Periféricos" <%= produtoForm.categoria === 'Periféricos' ? 'selected' : '' %>>Periféricos</option></select></div>
-                          <div class="col-md-3 mb-3"><label class="form-label">Unidade</label><select class="form-select" id="unidade" name="unidade"><% if (produtoForm.unidade && !['UN', 'KG', 'CX'].includes(produtoForm.unidade)) { %><option value="<%= produtoForm.unidade %>" selected><%= produtoForm.unidade %></option><% } %><option value="UN" <%= produtoForm.unidade === 'UN' ? 'selected' : '' %>>UN</option><option value="KG" <%= produtoForm.unidade === 'KG' ? 'selected' : '' %>>KG</option><option value="CX" <%= produtoForm.unidade === 'CX' ? 'selected' : '' %>>CX</option></select></div>
-                      </div>
-                      <div class="row">
-                          <div class="col-md-6 mb-3"><label class="form-label">NCM</label><input type="text" id="ncm" name="ncm" class="form-control" placeholder="0000.00.00" maxlength="20" value="<%= produtoForm.ncm || '' %>"></div>
-                          <div class="col-md-6 mb-3"><label class="form-label">CEST</label><input type="text" id="cest" name="cest" class="form-control" placeholder="00.000.00" maxlength="20" value="<%= produtoForm.cest || '' %>"></div>
-                      </div>
-
-                      <h5 class="titulo-secao mt-3 mb-3">Preços e Estoque</h5>
-                      <div class="row">
-                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Custo</label><input type="number" id="precoCusto" name="precoCusto" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoCusto ?? '' %>"></div>
-                          <div class="col-md-6 mb-3"><label class="form-label">Preço de Venda</label><input type="number" id="precoVenda" name="precoVenda" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoVenda ?? '' %>"></div>
-                      </div>
-                      <div class="row">
-                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Atual</label><input type="number" id="estoque" name="estoque" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoque ?? '' %>"></div>
-                          <div class="col-md-6 mb-3"><label class="form-label">Estoque Mínimo</label><input type="number" id="estoqueMinimo" name="estoqueMinimo" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoqueMinimo ?? '' %>"></div>
-                      </div>
-                  </div>
-
-                  <!-- COLUNA DA DIREITA: CONTAINER DE IMAGEM MÍDIA (30%) -->
-                  <div class="col-lg-4 colunaImagem">
-                      <div class="card shadow-sm border-success h-100 d-flex flex-column justify-content-between">
-                          <div class="card-header bg-success text-white text-center"><strong>Imagem do Produto</strong></div>
-                          <div class="card-body text-center d-flex flex-column justify-content-center">
-                              <div class="preview-image" id="previewImagemProduto">
-                                  <span id="previewImagemPlaceholder" class="<%= produtoForm.imagemSrc ? 'd-none' : '' %>">Nenhuma imagem</span>
-                                  <img id="previewImagemTag" class="<%= produtoForm.imagemSrc ? '' : 'd-none' %>" src="<%= produtoForm.imagemSrc || '' %>" alt="Imagem do Produto">
+                          <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                              <h5 class="titulo-secao mb-3 pb-2 border-bottom">Preços e Estoque</h5>
+                              <div class="row g-3 mb-3">
+                                  <div class="col-md-6">
+                                      <label for="precoCusto" class="form-label">Preço de Custo</label>
+                                      <input type="number" id="precoCusto" name="precoCusto" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoCusto ?? '' %>">
+                                  </div>
+                                  <div class="col-md-6">
+                                      <label for="precoVenda" class="form-label">Preço de Venda</label>
+                                      <input type="number" id="precoVenda" name="precoVenda" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoVenda ?? '' %>">
+                                  </div>
                               </div>
-                              <% if (podeEditar) { %>
-                                  <button class="btn btn-success w-100 mt-3" type="button" onclick="document.getElementById('inputImagemProduto').click();">📷 Selecionar Imagem</button>
-                                  <input type="file" id="inputImagemProduto" accept="image/*" class="d-none" onchange="handleImagemSelecionada(event)">
-                                  <button class="btn btn-outline-success w-100 mt-2" type="button" onclick="abrirCamera()">📸 Usar Câmera</button>
-                              <% } %>
-                              <div id="nomeArquivoImagem" class="small text-secondary mt-2 text-truncate"><%= produtoForm.imagemNome || produtoForm.nomeArquivoImagem || 'Nenhuma imagem selecionada' %></div>
-                              <% if (podeEditar) { %>
-                                  <button id="btnRemoverImagem" type="button" class="btn btn-outline-danger w-100 mt-2 d-none" onclick="removerImagem()">Remover Imagem</button>
-                              <% } %>
+                              <div class="row g-3">
+                                  <div class="col-md-6">
+                                      <label for="estoque" class="form-label">Estoque Atual</label>
+                                      <input type="number" id="estoque" name="estoque" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoque ?? '' %>">
+                                  </div>
+                                  <div class="col-md-6">
+                                      <label for="estoqueMinimo" class="form-label">Estoque Mínimo</label>
+                                      <input type="number" id="estoqueMinimo" name="estoqueMinimo" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoqueMinimo ?? '' %>">
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+
+                      <div class="col-lg-4 colunaImagem">
+                          <div class="card shadow-sm border-success h-100 d-flex flex-column justify-content-between">
+                              <div class="card-header bg-success text-white text-center"><strong>Imagem do Produto</strong></div>
+                              <div class="card-body text-center d-flex flex-column justify-content-center">
+                                  <div class="preview-image" id="previewImagemProduto">
+                                      <span id="previewImagemPlaceholder" class="<%= produtoForm.imagemSrc ? 'd-none' : '' %>">Nenhuma imagem</span>
+                                      <img id="previewImagemTag" class="<%= produtoForm.imagemSrc ? '' : 'd-none' %>" src="<%= produtoForm.imagemSrc || '' %>" alt="Imagem do Produto">
+                                  </div>
+                                  <% if (podeSalvarFormulario) { %>
+                                      <button class="btn btn-success w-100 mt-3" type="button" onclick="document.getElementById('inputImagemProduto').click();">📷 Selecionar Imagem</button>
+                                      <input type="file" id="inputImagemProduto" accept="image/*" class="d-none" onchange="handleImagemSelecionada(event)">
+                                      <button class="btn btn-outline-success w-100 mt-2" type="button" onclick="abrirCamera()">📸 Usar Câmera</button>
+                                  <% } %>
+                                  <div id="nomeArquivoImagem" class="small text-secondary mt-2 text-truncate"><%= produtoForm.imagemNome || produtoForm.nomeArquivoImagem || 'Nenhuma imagem selecionada' %></div>
+                                  <% if (podeSalvarFormulario) { %>
+                                      <button id="btnRemoverImagem" type="button" class="btn btn-outline-danger w-100 mt-2 d-none" onclick="removerImagem()">Remover Imagem</button>
+                                  <% } %>
+                              </div>
                           </div>
                       </div>
                   </div>
-              </div>
-              <!-- CAMPO DE DESCRIÇÃO -->
-              <div class="row mt-2">
-                  <div class="col-lg-8">
-                      <h5 class="titulo-secao mb-3">Descrição</h5>
-                      <div class="mb-4">
-                          <textarea id="descricao" name="descricao" class="form-control" rows="4" maxlength="10000" placeholder="Detalhes técnicos adicionais..."><%= produtoForm.descricao || '' %></textarea>
+
+                  <div class="row mt-4">
+                      <div class="col-lg-8">
+                          <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                              <label for="descricao" class="form-label titulo-secao mb-2">Descrição</label>
+                              <textarea id="descricao" name="descricao" class="form-control" rows="4" maxlength="10000" placeholder="Detalhes técnicos adicionais..."><%= produtoForm.descricao || '' %></textarea>
+                          </div>
                       </div>
                   </div>
-              </div>
+              </fieldset>
           </form>
       </div>
-  </div>
-
+    </div>
+  </main>
   <!-- MODAL DA CÂMERA -->
   <div class="modal fade" id="modalCamera" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -231,13 +314,22 @@ Tema:
       </div>
   </div>
 
-  <!-- RODAPÉ FIXO (FOOTER) -->
   <%- include('../partials/footer') %>
-
   <%- include('../partials/scripts') %>
-
-  <!-- SCRIPT EXTERNO DE CADASTRO DE PRODUTOS -->
+  <script>
+      document.addEventListener('DOMContentLoaded', function () {
+          const selectStatus = document.getElementById('status');
+          const badgeStatus = document.getElementById('badgeStatusProduto');
+          if (!selectStatus || !badgeStatus) return;
+          const atualizarBadgeStatus = () => {
+              const ativo = selectStatus.value === 'Ativo';
+              badgeStatus.textContent = ativo ? 'Ativo' : 'Inativo';
+              badgeStatus.classList.toggle('text-bg-primary', ativo);
+              badgeStatus.classList.toggle('text-bg-warning', !ativo);
+          };
+          selectStatus.addEventListener('change', atualizarBadgeStatus);
+      });
+  </script>
   <script src="/js/cadProdutos.js"></script>
-
 </body>
 </html>

@@ -1,6 +1,19 @@
 /* =========================================================
    ARQUIVO: routes/clientes/index.js
-   Rotas unificadas de Clientes (/clientes) - PF e PJ via DOM + MySQL unico
+
+   ROTAS UNIFICADAS DE CLIENTES (/CLIENTES) - PF E PJ VIA DOM + MYSQL ÚNICO
+
+   Tecnologias:
+- Node.js
+- Express.js
+- MySQL2
+- EJS (Embedded JavaScript)
+
+   Tema:
+- Light
+- Dark
+- Auto
+
    Autor: Felipe Rodrigues - FullTime Technology
 ========================================================= */
 
@@ -16,11 +29,11 @@ const {
 } = require('../../private/js/clientes');
 const {
   exigirAutenticacao,
-  exigirPerfil,
   obterConexao,
   idValido,
   escaparCampoCSV
 } = require('../../private/js/shared');
+const { exigirPermissao } = require('../../middlewares/permissoesMiddleware');
 
 const router = express.Router();
 
@@ -87,7 +100,7 @@ async function listarClientes(conn, busca, tipoFiltro) {
 router.get(['/clientes-pf', '/clientes-pj'], exigirAutenticacao, (req, res) => res.redirect('/clientes'));
 router.get(['/clientes-pf/novo', '/clientes-pj/novo'], exigirAutenticacao, (req, res) => res.redirect('/clientes/novo'));
 
-router.get('/clientes', exigirAutenticacao, async (req, res, next) => {
+router.get('/clientes', exigirAutenticacao, exigirPermissao('clientes', 'visualizar'), async (req, res, next) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -96,7 +109,7 @@ router.get('/clientes', exigirAutenticacao, async (req, res, next) => {
       ? String(req.query.tipo).toUpperCase()
       : '';
     const clientes = await listarClientes(conn, busca, tipoFiltro);
-    res.render('clientes/tabClientes', {
+    res.render('clientes/TabClientes', {
       clientes,
       busca,
       tipoFiltro,
@@ -111,7 +124,7 @@ router.get('/clientes', exigirAutenticacao, async (req, res, next) => {
   }
 });
 
-router.get('/clientes/exportar.csv', exigirAutenticacao, async (req, res, next) => {
+router.get('/clientes/exportar.csv', exigirAutenticacao, exigirPermissao('clientes', 'exportar'), async (req, res, next) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -137,7 +150,8 @@ router.get('/clientes/exportar.csv', exigirAutenticacao, async (req, res, next) 
     if (conn) conn.release();
   }
 });
-router.get('/api/clientes/buscar', exigirAutenticacao, async (req, res, next) => {
+
+router.get('/api/clientes/buscar', exigirAutenticacao, exigirPermissao('clientes', 'visualizar'), async (req, res, next) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -164,8 +178,7 @@ router.get('/api/clientes/buscar', exigirAutenticacao, async (req, res, next) =>
     if (conn) conn.release();
   }
 });
-
-router.get('/clientes/novo', exigirAutenticacao, exigirPerfil('admin'), (req, res) => {
+router.get('/clientes/novo', exigirAutenticacao, exigirPermissao('clientes', 'criar'), (req, res) => {
   const tipoQuery = String(req.query.tipo || '').toUpperCase();
   const tipo = tipoQuery === 'PJ' ? 'PJ' : 'PF';
   const q = String(req.query.q || '').trim();
@@ -185,7 +198,7 @@ router.get('/clientes/novo', exigirAutenticacao, exigirPerfil('admin'), (req, re
   });
 });
 
-router.post('/clientes', exigirAutenticacao, exigirPerfil('admin'), async (req, res, next) => {
+router.post('/clientes', exigirAutenticacao, exigirPermissao('clientes', 'criar'), async (req, res, next) => {
   let conn;
   try {
     const cliente = normalizarCliente(req.body);
@@ -233,7 +246,7 @@ router.post('/clientes', exigirAutenticacao, exigirPerfil('admin'), async (req, 
   }
 });
 
-router.get('/clientes/:id/editar', exigirAutenticacao, exigirPerfil('admin'), async (req, res, next) => {
+router.get('/clientes/:id/editar', exigirAutenticacao, exigirPermissao('clientes', 'visualizar'), async (req, res, next) => {
   if (!idValido(req.params.id)) return res.status(400).send('ID inválido.');
   let conn;
   try {
@@ -255,7 +268,7 @@ router.get('/clientes/:id/editar', exigirAutenticacao, exigirPerfil('admin'), as
   }
 });
 
-router.post('/clientes/:id', exigirAutenticacao, exigirPerfil('admin'), async (req, res, next) => {
+router.post('/clientes/:id', exigirAutenticacao, exigirPermissao('clientes', 'editar'), async (req, res, next) => {
   if (!idValido(req.params.id)) return res.status(400).send('ID inválido.');
   const id = Number(req.params.id);
   let conn;
@@ -306,7 +319,7 @@ router.post('/clientes/:id', exigirAutenticacao, exigirPerfil('admin'), async (r
   }
 });
 
-router.post('/clientes/:id/excluir', exigirAutenticacao, exigirPerfil('admin'), async (req, res, next) => {
+router.post('/clientes/:id/excluir', exigirAutenticacao, exigirPermissao('clientes', 'excluir'), async (req, res, next) => {
   if (!idValido(req.params.id)) return res.status(400).send('ID inválido.');
   let conn;
   try {

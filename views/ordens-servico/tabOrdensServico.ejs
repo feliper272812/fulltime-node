@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -21,66 +21,130 @@ Tema:
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
     <%- include('../partials/head', { pageTitle: 'Ordens de Serviço' }) %>
+    <style>
+        .btn-xs { padding: 1px 5px; font-size: .72rem; border-radius: 3px; font-weight: 600; }
+    </style>
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioTabela || usuarioTabela.perfil === 'admin'; %>
-    <% const listaOrdens = (typeof locals !== 'undefined' && Array.isArray(locals.ordens)) ? locals.ordens : []; %>
-    <% const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
-    <% const queryExportacao = new URLSearchParams({ q: buscaTabela }).toString(); %>
-    <% const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function') ? locals.formatarDataBR : (v) => v || ''; %>
-    <% const formatarPreco = (typeof locals !== 'undefined' && typeof locals.formatarMoeda === 'function') ? locals.formatarMoeda : (v) => v ?? '0,00'; %>
-    <main class="container-fluid px-2">
-        <div class="card card-custom border-0">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center">Tabela de Ordens de Serviço</h3>
+    <%
+        const usuarioTabela = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
+        const perfilAtual = usuarioTabela ? (usuarioTabela.perfil || 'admin') : 'admin';
+
+        const checarPermissaoOS = (acao) => {
+            if (typeof temPermissao === 'function') {
+                return temPermissao('ordens_servico', acao);
+            }
+            if (perfilAtual === 'admin' || perfilAtual === 'gerente') return true;
+            return acao === 'visualizar' || acao === 'exportar';
+        };
+
+        const podeVisualizarOS = checarPermissaoOS('visualizar');
+        const podeCriarOS = checarPermissaoOS('criar');
+        const podeEditarOS = checarPermissaoOS('editar');
+        const podeExcluirOS = checarPermissaoOS('excluir');
+
+        const listaOrdens = (typeof ordens !== 'undefined' && Array.isArray(ordens)) ? ordens : [];
+        const mensagemTabela = (typeof mensagem !== 'undefined' && mensagem) ? mensagem : null;
+        const buscaTabela = (typeof busca !== 'undefined' && busca) ? busca : '';
+        const queryExportacao = new URLSearchParams({ q: buscaTabela }).toString();
+        const formatarData = (typeof formatarDataBR === 'function') ? formatarDataBR : (v) => v || '';
+        const formatarPreco = (typeof formatarMoeda === 'function') ? formatarMoeda : (v) => v ?? '0,00';
+    %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4">Tabela de Ordens de Serviço</h3>
+                <% if (!podeEditarOS && !podeCriarOS) { %>
+                    <span class="badge text-bg-warning text-dark">Perfil de Consulta</span>
+                <% } %>
             </div>
-            <div class="card-body">
-                <% if (mensagemTabela) { %><div class="alert alert-success" role="status"><%= mensagemTabela %></div><% } %>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <% if (podeEditar) { %>
-                        <a href="/os/novo" class="btn btn-sm btn-primary text-light">➕ Nova OS</a>
-                    <% } %>
-                    <a href="/os/exportar.csv?<%= queryExportacao %>" class="btn btn-sm btn-success">📄 CSV</a>
-                    <span class="badge text-bg-secondary">Ordens encontradas: <strong><%= listaOrdens.length %></strong></span>
-                    <form class="input-group input-group-sm ms-md-auto" action="/os" method="get" style="max-width:400px">
-                        <input name="q" class="form-control" type="search" placeholder="Pesquisar por número, cliente ou equipamento" value="<%= buscaTabela %>" aria-label="Pesquisar ordens de serviço">
-                        <button class="btn btn-outline-success" type="submit">🔍</button>
-                    </form>
-                </div>
+
+            <%- include('../partials/erp-toolbar', {
+                toolbar: {
+                    departamento: 'ordens_servico',
+                    sticky: true,
+                    acoes: [
+                        { tipo: 'link', texto: 'Nova OS', icone: '🆕', classe: 'btn-primary', href: '/os/novo', permissao: 'criar' },
+                        { tipo: 'link', texto: 'CSV', icone: '📊', classe: 'btn-outline-success', href: '/os/exportar.csv?' + queryExportacao, permissao: 'exportar' }
+                    ],
+                    total: listaOrdens.length,
+                    labelTotal: 'Ordens encontradas',
+                    busca: {
+                        action: '/os',
+                        name: 'q',
+                        valor: buscaTabela,
+                        placeholder: 'Pesquisar por número, cliente ou equipamento',
+                        ariaLabel: 'Pesquisar ordens de serviço',
+                        temFiltroAtivo: Boolean(buscaTabela),
+                        urlLimpar: '/os'
+                    }
+                }
+            }) %>
+
+            <div class="card-body pt-2">
+                <% if (mensagemTabela) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        <%= mensagemTabela %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                <% } %>
+
                 <% if (listaOrdens.length === 0) { %>
-                    <div class="alert alert-info mb-0">
-                        Nenhuma ordem de serviço encontrada. <% if (podeEditar) { %><a href="/os/novo">Cadastrar agora</a><% } %>
+                    <div class="alert alert-info mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span>Nenhuma ordem de serviço encontrada<% if (buscaTabela) { %> para "<%= buscaTabela %>"<% } %>.</span>
+                        <div class="d-flex gap-2">
+                            <% if (buscaTabela) { %>
+                                <a class="btn btn-sm btn-outline-secondary" href="/os">Limpar filtro</a>
+                            <% } %>
+                            <% if (podeCriarOS) { %>
+                                <a class="btn btn-sm btn-success" href="/os/novo">Cadastrar agora</a>
+                            <% } %>
+                        </div>
                     </div>
                 <% } else { %>
-                    <div class="table-responsive border rounded">
-                        <table class="table table-hover table-striped align-middle mb-0 ordens-table" style="font-size:.9rem">
+                    <div class="table-responsive shadow-sm rounded border bg-body">
+                        <table class="table table-hover table-striped table-sm align-middle mb-0 ordens-table" style="font-size:.9rem">
                             <thead class="table-dark text-uppercase" style="font-size:.78rem;letter-spacing:.4px">
                                 <tr>
-                                    <th>Número</th><% if (podeEditar) { %><th>Ações</th><% } %><th>Data</th><th>Cliente</th>
-                                    <th>Equipamento</th><th>Status</th><th>Prioridade</th><th class="text-end">Total</th>
+                                    <th class="ps-2">Número</th>
+                                    <th>Ações</th>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Equipamento</th>
+                                    <th>Status</th>
+                                    <th>Prioridade</th>
+                                    <th class="text-end pe-2">Total</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <% listaOrdens.forEach(ordem => { %>
                                     <tr>
-                                        <td class="fw-bold text-secondary">#<%= String(ordem.id).padStart(6, '0') %></td>
-                                        <% if (podeEditar) { %>
-                                            <td class="text-nowrap action-cell">
-                                                <a class="btn btn-xs btn-outline-primary" href="/os/<%= ordem.id %>/editar">Editar</a>
+                                        <td class="ps-2 fw-bold text-secondary">#<%= String(ordem.id).padStart(6, '0') %></td>
+                                        <td class="text-nowrap action-cell">
+                                            <% if (podeEditarOS) { %>
+                                                <a class="btn btn-xs btn-outline-primary" href="/os/<%= ordem.id %>/editar" title="Editar ordem de serviço">Editar</a>
+                                            <% } else if (podeVisualizarOS) { %>
+                                                <a class="btn btn-xs btn-outline-secondary" href="/os/<%= ordem.id %>/editar" title="Visualizar ou imprimir ordem de serviço">Ver</a>
+                                            <% } %>
+
+                                            <% if (podeExcluirOS) { %>
                                                 <form class="d-inline" method="post" action="/os/<%= ordem.id %>/excluir" onsubmit="return confirm('Excluir a ordem de serviço #<%= String(ordem.id).padStart(6, '0') %>?')">
-                                                    <button class="btn btn-xs btn-outline-danger" type="submit">Excluir</button>
+                                                    <button class="btn btn-xs btn-outline-danger" type="submit" title="Excluir ordem de serviço">Excluir</button>
                                                 </form>
-                                            </td>
-                                        <% } %>
-                                        <td><%= formatarData(ordem.dataAbertura) %></td>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-nowrap"><%= formatarData(ordem.dataAbertura) || '—' %></td>
                                         <td class="fw-medium"><%= ordem.cliente %></td>
                                         <td><%= [ordem.equipamento, ordem.marca, ordem.modelo].filter(Boolean).join(' / ') || '—' %></td>
-                                        <td><span class="badge <%= ordem.status === 'Finalizada' ? 'text-bg-success' : ordem.status === 'Cancelada' ? 'text-bg-danger' : ordem.status === 'Em Andamento' ? 'text-bg-primary' : 'text-bg-secondary' %>"><%= ordem.status %></span></td>
+                                        <td>
+                                            <span class="badge <%= ordem.status === 'Finalizada' ? 'text-bg-success' : ordem.status === 'Cancelada' ? 'text-bg-danger' : ordem.status === 'Em Andamento' ? 'text-bg-primary' : 'text-bg-secondary' %>">
+                                                <%= ordem.status %>
+                                            </span>
+                                        </td>
                                         <td><%= ordem.prioridade %></td>
-                                        <td class="text-end fw-bold text-success"><%= formatarPreco(ordem.valorTotal) %></td>
+                                        <td class="text-end pe-2 fw-bold text-success"><%= formatarPreco(ordem.valorTotal) %></td>
                                     </tr>
                                 <% }) %>
                             </tbody>

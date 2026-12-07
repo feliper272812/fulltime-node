@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -26,151 +26,201 @@ Tema:
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioAtualForm || usuarioAtualForm.perfil === 'admin'; %>
-    <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const buscaForm = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
-    <% const listaEstados = (typeof locals !== 'undefined' && Array.isArray(locals.estados)) ? locals.estados : []; %>
+    <%
+        const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual))
+            ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)
+            : null;
+        const perfilAtualForm = usuarioAtualForm?.perfil || 'admin';
+        const ehEdicao = Boolean(fornecedorForm.id);
 
-    <main class="container-fluid">
-        <div class="card card-custom border-0">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center"><%= fornecedorForm.id ? 'Editar Fornecedor' : 'Cadastro de Fornecedores' %></h3>
+        const checarPermissaoFornecedor = (acao) => {
+            if (typeof locals !== 'undefined' && typeof locals.temPermissao === 'function') {
+                return locals.temPermissao('fornecedores', acao);
+            }
+            if (perfilAtualForm === 'admin' || perfilAtualForm === 'gerente') return true;
+            if (acao === 'visualizar' || acao === 'exportar') return true;
+            return false;
+        };
+
+        const podeCriarFornecedor = checarPermissaoFornecedor('criar');
+        const podeEditarFornecedor = checarPermissaoFornecedor('editar');
+        const podeSalvarFormulario = ehEdicao ? podeEditarFornecedor : podeCriarFornecedor;
+
+        const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null;
+        const buscaForm = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : '';
+        const listaEstados = (typeof locals !== 'undefined' && Array.isArray(locals.estados)) ? locals.estados : [];
+    %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4"><%= ehEdicao ? 'Editar Fornecedor' : 'Cadastro de Fornecedores' %></h3>
+                <% if (!podeSalvarFormulario) { %>
+                    <span class="badge text-bg-warning text-dark">Modo Somente Leitura</span>
+                <% } %>
             </div>
-            <div class="sticky-top bg-body pt-2 pb-2 mb-3 border-bottom">
-                <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
-                    <% if (podeEditar) { %>
-                        <a class="btn btn-sm btn-primary" href="/fornecedores/novo">🆕 Novo</a>
-                        <button class="btn btn-sm btn-success" type="submit" form="formFornecedor">💾 Salvar</button>
-                        <a class="btn btn-sm btn-secondary" href="/fornecedores/novo">🧹 Limpar</a>
-                    <% } %>
-                    <a class="btn btn-sm btn-outline-success" href="/fornecedores">📋 Tabela</a>
-                    <form class="input-group input-group-sm ms-md-auto" action="/fornecedores" method="get" style="max-width:380px">
-                        <input name="q" class="form-control" placeholder="Buscar razão, CNPJ, fantasia ou rua" value="<%= buscaForm %>">
-                        <button class="btn btn-outline-success" type="submit">🔍</button>
-                    </form>
-                </div>
-            </div>
 
-            <div class="card-body">
-                <% if (mensagemForm) { %><div class="alert alert-danger" role="alert"><%= mensagemForm %></div><% } %>
-                <form id="formFornecedor" action="<%= fornecedorForm.id ? '/fornecedores/' + fornecedorForm.id : '/fornecedores' %>" method="post" autocomplete="off">
-                    <h5 class="titulo-secao mb-3">Dados da Empresa</h5>
-                    <div class="row">
-                        <div class="col-md-8 mb-3">
-                            <label for="razaoSocial" class="form-label">Razão Social</label>
-                            <input type="text" id="razaoSocial" name="razaoSocial" class="form-control" value="<%= fornecedorForm.razaoSocial || '' %>" maxlength="200" autocomplete="organization" required>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="cnpj" class="form-label">CNPJ</label>
-                            <input type="text" id="cnpj" name="cnpj" class="form-control" value="<%= fornecedorForm.cnpj || '' %>" maxlength="18" placeholder="00.000.000/0000-00" required>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-8 mb-3">
-                            <label for="nomeFantasia" class="form-label">Nome Fantasia</label>
-                            <input type="text" id="nomeFantasia" name="nomeFantasia" class="form-control" value="<%= fornecedorForm.nomeFantasia || '' %>" maxlength="200">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="ie" class="form-label">Inscrição Estadual</label>
-                            <input type="text" id="ie" name="ie" class="form-control" value="<%= fornecedorForm.ie || '' %>" maxlength="11">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label for="dataAbertura" class="form-label">Data de Abertura</label>
-                            <input type="date" id="dataAbertura" name="dataAbertura" class="form-control" value="<%= fornecedorForm.dataAbertura || '' %>">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="porte" class="form-label">Porte da Empresa</label>
-                            <select id="porte" name="porte" class="form-select">
-                                <option value="">Selecione</option>
-                                <% Array.of('MEI', 'ME', 'EPP', 'Média', 'Grande').forEach(opcao => { %>
-                                    <option value="<%= opcao %>" <%= fornecedorForm.porte === opcao ? 'selected' : '' %>><%= opcao %></option>
-                                <% }) %>
-                                <% if (fornecedorForm.porte && !Array.of('MEI', 'ME', 'EPP', 'Média', 'Grande').includes(fornecedorForm.porte)) { %>
-                                    <option value="<%= fornecedorForm.porte %>" selected><%= fornecedorForm.porte %></option>
-                                <% } %>
-                            </select>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="regimeTributario" class="form-label">Regime Tributário</label>
-                            <select id="regimeTributario" name="regimeTributario" class="form-select">
-                                <option value="">Selecione</option>
-                                <% Array.of('Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI').forEach(opcao => { %>
-                                    <option value="<%= opcao %>" <%= fornecedorForm.regimeTributario === opcao ? 'selected' : '' %>><%= opcao %></option>
-                                <% }) %>
-                                <% if (fornecedorForm.regimeTributario && !Array.of('Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI').includes(fornecedorForm.regimeTributario)) { %>
-                                    <option value="<%= fornecedorForm.regimeTributario %>" selected><%= fornecedorForm.regimeTributario %></option>
-                                <% } %>
-                            </select>
-                        </div>
-                    </div>
-                    <h5 class="titulo-secao mt-4 mb-3">Responsável / Contato</h5>
-                    <div class="row">
-                        <div class="col-md-8 mb-3">
-                            <label for="nomeResponsavel" class="form-label">Nome do Responsável</label>
-                            <input type="text" id="nomeResponsavel" name="nomeResponsavel" class="form-control" value="<%= fornecedorForm.nomeResponsavel || '' %>" maxlength="200">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="cargo" class="form-label">Cargo</label>
-                            <input type="text" id="cargo" name="cargo" class="form-control" value="<%= fornecedorForm.cargo || '' %>" maxlength="100">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label for="telefone" class="form-label">Telefone Comercial</label>
-                            <input type="text" id="telefone" name="telefone" class="form-control" value="<%= fornecedorForm.telefone || '' %>" maxlength="14" placeholder="(51) 3333-3333">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="celular" class="form-label">Celular / WhatsApp</label>
-                            <input type="text" id="celular" name="celular" class="form-control" value="<%= fornecedorForm.celular || '' %>" maxlength="16" placeholder="(51) 99999-9999">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="email" class="form-label">E-mail</label>
-                            <input type="email" id="email" name="email" class="form-control" value="<%= fornecedorForm.email || '' %>" maxlength="254" autocomplete="email">
-                        </div>
-                    </div>
+            <%- include('../partials/erp-toolbar', {
+                toolbar: {
+                    departamento: 'fornecedores',
+                    sticky: true,
+                    acoes: [
+                        { tipo: 'link', texto: 'Novo', icone: '🆕', classe: 'btn-primary', href: '/fornecedores/novo', permissao: 'criar' },
+                        { tipo: 'submit', texto: 'Salvar', icone: '💾', classe: 'btn-success', form: 'formFornecedor', permissao: ehEdicao ? 'editar' : 'criar' },
+                        { tipo: 'link', texto: 'Limpar', icone: '🧹', classe: 'btn-outline-secondary', href: '/fornecedores/novo', onclick: "return confirm('Deseja limpar os campos e iniciar um novo cadastro?')", permissao: 'criar' },
+                        { tipo: 'link', texto: 'Tabela', icone: '📋', classe: 'btn-outline-success', href: '/fornecedores', permissao: 'visualizar' }
+                    ],
+                    busca: {
+                        action: '/fornecedores',
+                        name: 'q',
+                        valor: buscaForm,
+                        placeholder: 'Buscar razão, CNPJ, fantasia ou rua',
+                        ariaLabel: 'Buscar fornecedores',
+                        urlLimpar: '/fornecedores'
+                    }
+                }
+            }) %>
 
-                    <h5 class="titulo-secao mt-4 mb-3">Endereço</h5>
-                    <div class="row">
-                        <div class="col-md-3 mb-3">
-                            <label for="cep" class="form-label">CEP</label>
-                            <input type="text" id="cep" name="cep" class="form-control" value="<%= fornecedorForm.cep || '' %>" maxlength="9" placeholder="00000-000">
-                        </div>
-                        <div class="col-md-7 mb-3">
-                            <label for="rua" class="form-label">Rua</label>
-                            <input type="text" id="rua" name="rua" class="form-control" value="<%= fornecedorForm.rua || '' %>" maxlength="255">
-                        </div>
-                        <div class="col-md-2 mb-3">
-                            <label for="numero" class="form-label">Número</label>
-                            <input type="text" id="numero" name="numero" class="form-control" value="<%= fornecedorForm.numero || '' %>" maxlength="40">
-                        </div>
+            <div class="card-body pt-2">
+                <% if (mensagemForm) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <%= mensagemForm %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
                     </div>
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label for="bairro" class="form-label">Bairro</label>
-                            <input type="text" id="bairro" name="bairro" class="form-control" value="<%= fornecedorForm.bairro || '' %>" maxlength="150">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="cidade" class="form-label">Cidade</label>
-                            <input type="text" id="cidade" name="cidade" class="form-control" value="<%= fornecedorForm.cidade || '' %>" maxlength="150">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="estado" class="form-label">Estado</label>
-                            <select id="estado" name="estado" class="form-select">
-                                <option value="">Selecione</option>
-                                <% listaEstados.forEach(estado => { %>
-                                    <option value="<%= estado %>" <%= fornecedorForm.estado === estado ? 'selected' : '' %>><%= estado %></option>
-                                <% }) %>
-                            </select>
-                        </div>
-                    </div>
+                <% } %>
 
-                    <div class="mb-4">
-                        <label for="observacoes" class="form-label titulo-secao">Observações</label>
-                        <textarea id="observacoes" name="observacoes" class="form-control" rows="4" maxlength="10000"><%= fornecedorForm.observacoes || '' %></textarea>
+                <% if (!podeSalvarFormulario) { %>
+                    <div class="alert alert-info" role="alert">
+                        Você está visualizando esta ficha em <strong>modo somente leitura</strong> conforme as permissões do seu perfil no departamento de Fornecedores.
                     </div>
+                <% } %>
+                <form id="formFornecedor" action="<%= ehEdicao ? '/fornecedores/' + fornecedorForm.id : '/fornecedores' %>" method="post" autocomplete="off">
+                    <fieldset <%= !podeSalvarFormulario ? 'disabled' : '' %> class="border-0 p-0 m-0">
+
+                        <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Dados da Empresa</h5>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-8">
+                                    <label for="razaoSocial" class="form-label fw-semibold">Razão Social <span class="text-danger">*</span></label>
+                                    <input type="text" id="razaoSocial" name="razaoSocial" class="form-control" value="<%= fornecedorForm.razaoSocial || '' %>" maxlength="200" autocomplete="organization" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="cnpj" class="form-label fw-semibold">CNPJ <span class="text-danger">*</span></label>
+                                    <input type="text" id="cnpj" name="cnpj" class="form-control" value="<%= fornecedorForm.cnpj || '' %>" maxlength="18" placeholder="00.000.000/0000-00" required>
+                                </div>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-8">
+                                    <label for="nomeFantasia" class="form-label">Nome Fantasia</label>
+                                    <input type="text" id="nomeFantasia" name="nomeFantasia" class="form-control" value="<%= fornecedorForm.nomeFantasia || '' %>" maxlength="200">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="ie" class="form-label">Inscrição Estadual</label>
+                                    <input type="text" id="ie" name="ie" class="form-control" value="<%= fornecedorForm.ie || '' %>" maxlength="11">
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="dataAbertura" class="form-label">Data de Abertura</label>
+                                    <input type="date" id="dataAbertura" name="dataAbertura" class="form-control" value="<%= fornecedorForm.dataAbertura || '' %>">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="porte" class="form-label">Porte da Empresa</label>
+                                    <select id="porte" name="porte" class="form-select">
+                                        <option value="">Selecione</option>
+                                        <% Array.of('MEI', 'ME', 'EPP', 'Média', 'Grande').forEach(opcao => { %>
+                                            <option value="<%= opcao %>" <%= fornecedorForm.porte === opcao ? 'selected' : '' %>><%= opcao %></option>
+                                        <% }) %>
+                                        <% if (fornecedorForm.porte && !Array.of('MEI', 'ME', 'EPP', 'Média', 'Grande').includes(fornecedorForm.porte)) { %>
+                                            <option value="<%= fornecedorForm.porte %>" selected><%= fornecedorForm.porte %></option>
+                                        <% } %>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="regimeTributario" class="form-label">Regime Tributário</label>
+                                    <select id="regimeTributario" name="regimeTributario" class="form-select">
+                                        <option value="">Selecione</option>
+                                        <% Array.of('Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI').forEach(opcao => { %>
+                                            <option value="<%= opcao %>" <%= fornecedorForm.regimeTributario === opcao ? 'selected' : '' %>><%= opcao %></option>
+                                        <% }) %>
+                                        <% if (fornecedorForm.regimeTributario && !Array.of('Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI').includes(fornecedorForm.regimeTributario)) { %>
+                                            <option value="<%= fornecedorForm.regimeTributario %>" selected><%= fornecedorForm.regimeTributario %></option>
+                                        <% } %>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Responsável / Contato</h5>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-8">
+                                    <label for="nomeResponsavel" class="form-label">Nome do Responsável</label>
+                                    <input type="text" id="nomeResponsavel" name="nomeResponsavel" class="form-control" value="<%= fornecedorForm.nomeResponsavel || '' %>" maxlength="200">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="cargo" class="form-label">Cargo</label>
+                                    <input type="text" id="cargo" name="cargo" class="form-control" value="<%= fornecedorForm.cargo || '' %>" maxlength="100">
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="telefone" class="form-label">Telefone Comercial</label>
+                                    <input type="text" id="telefone" name="telefone" class="form-control" value="<%= fornecedorForm.telefone || '' %>" maxlength="14" placeholder="(51) 3333-3333">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="celular" class="form-label">Celular / WhatsApp</label>
+                                    <input type="text" id="celular" name="celular" class="form-control" value="<%= fornecedorForm.celular || '' %>" maxlength="16" placeholder="(51) 99999-9999">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="email" class="form-label">E-mail</label>
+                                    <input type="email" id="email" name="email" class="form-control" value="<%= fornecedorForm.email || '' %>" maxlength="254" autocomplete="email" placeholder="contato@fornecedor.com.br">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Endereço</h5>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <label for="cep" class="form-label">CEP</label>
+                                    <input type="text" id="cep" name="cep" class="form-control" value="<%= fornecedorForm.cep || '' %>" maxlength="9" placeholder="00000-000">
+                                </div>
+                                <div class="col-md-7">
+                                    <label for="rua" class="form-label">Rua</label>
+                                    <input type="text" id="rua" name="rua" class="form-control" value="<%= fornecedorForm.rua || '' %>" maxlength="255">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="numero" class="form-label">Número</label>
+                                    <input type="text" id="numero" name="numero" class="form-control" value="<%= fornecedorForm.numero || '' %>" maxlength="40">
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="bairro" class="form-label">Bairro</label>
+                                    <input type="text" id="bairro" name="bairro" class="form-control" value="<%= fornecedorForm.bairro || '' %>" maxlength="150">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="cidade" class="form-label">Cidade</label>
+                                    <input type="text" id="cidade" name="cidade" class="form-control" value="<%= fornecedorForm.cidade || '' %>" maxlength="150">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="estado" class="form-label">Estado</label>
+                                    <select id="estado" name="estado" class="form-select">
+                                        <option value="">Selecione</option>
+                                        <% listaEstados.forEach(estado => { %>
+                                            <option value="<%= estado %>" <%= fornecedorForm.estado === estado ? 'selected' : '' %>><%= estado %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                            <label for="observacoes" class="form-label titulo-secao mb-2">Observações</label>
+                            <textarea id="observacoes" name="observacoes" class="form-control" rows="4" maxlength="10000" placeholder="Digite observações adicionais..."><%= fornecedorForm.observacoes || '' %></textarea>
+                        </div>
+
+                    </fieldset>
                 </form>
             </div>
         </div>

@@ -1,7 +1,20 @@
 /* =========================================================
    ARQUIVO: routes/fornecedores.js
-   Rotas de CRUD e exportação CSV de Fornecedores
-   Autor: Felipe Rodrigues - FullTime Technology
+
+   ROTAS DE CRUD E EXPORTAÇÃO CSV DE FORNECEDORES
+
+   Tecnologias:
+- Node.js
+- Express.js
+- MySQL2
+- EJS (Embedded JavaScript)
+
+   Tema:
+- Light
+- Dark
+- Auto
+
+   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');
@@ -14,7 +27,6 @@ const {
   dbConfig,
   DB_NAME,
   exigirAutenticacao,
-  exigirPerfil,
   obterConexao,
   idValido,
   escaparCampoCSV,
@@ -25,6 +37,7 @@ const {
   dataHoraDoMySQL: dataHoraFornecedorDoMySQL,
   formatarDataBR: formatarDataBRFornecedor
 } = require('../private/js/shared');
+const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
 
 const router = express.Router();
 
@@ -118,8 +131,8 @@ function renderizarFormularioFornecedor(res, fornecedor, mensagem, status = 200)
     estados: ESTADOS_BR
   });
 }
-router.get('/', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+
+router.get('/', exigirAutenticacao, exigirPermissao('fornecedores', 'visualizar'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -140,12 +153,12 @@ router.get('/', exigirAutenticacao,
   }
 });
 
-router.get('/exportar.csv', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+router.get('/exportar.csv', exigirAutenticacao, exigirPermissao('fornecedores', 'exportar'), async (req, res) => {
   let conn;
+  const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const fornecedores = await consultarFornecedores(conn, '');
+    const fornecedores = await consultarFornecedores(conn, busca);
     const cabecalho = [
       'ID', 'Razão Social', 'CNPJ', 'Nome Fantasia', 'Inscrição Estadual',
       'Data de Abertura', 'Porte', 'Regime Tributário', 'Responsável', 'Cargo',
@@ -174,9 +187,7 @@ router.get('/exportar.csv', exigirAutenticacao,
     if (conn) await conn.end();
   }
 });
-
-router.get('/novo', exigirAutenticacao,
-  exigirPerfil('admin'), (req, res) => {
+router.get('/novo', exigirAutenticacao, exigirPermissao('fornecedores', 'criar'), (req, res) => {
   renderizarFormularioFornecedor(res, {
     id: null, razaoSocial: '', cnpj: '', cnpjValido: true, nomeFantasia: '',
     ie: '', dataAbertura: '', porte: '', regimeTributario: '',
@@ -186,8 +197,7 @@ router.get('/novo', exigirAutenticacao,
   }, '');
 });
 
-router.get('/:id/editar', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.get('/:id/editar', exigirAutenticacao, exigirPermissao('fornecedores', 'visualizar'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -209,8 +219,7 @@ router.get('/:id/editar', exigirAutenticacao,
   }
 });
 
-router.post('/', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/', exigirAutenticacao, exigirPermissao('fornecedores', 'criar'), async (req, res) => {
   let fornecedor;
   try {
     fornecedor = normalizarFornecedor(req.body);
@@ -234,8 +243,7 @@ router.post('/', exigirAutenticacao,
   }
 });
 
-router.post('/:id', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/:id', exigirAutenticacao, exigirPermissao('fornecedores', 'editar'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -285,8 +293,7 @@ router.post('/:id', exigirAutenticacao,
   }
 });
 
-router.post('/:id/excluir', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/:id/excluir', exigirAutenticacao, exigirPermissao('fornecedores', 'excluir'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de fornecedor inválido.');
 
@@ -305,5 +312,3 @@ router.post('/:id/excluir', exigirAutenticacao,
 });
 
 module.exports = router;
-
-

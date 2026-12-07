@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -36,102 +36,146 @@ Tema:
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const orcamentoForm = (typeof locals !== 'undefined' && locals.orcamento) ? locals.orcamento : {}; %>
-    <% const totalOrcamentosForm = (typeof locals !== 'undefined' && typeof locals.totalOrcamentos !== 'undefined') ? locals.totalOrcamentos : 0; %>
-    <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const empresaForm = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {}; %>
-    <% const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioAtualForm || usuarioAtualForm.perfil === 'admin'; %>
-    <main class="container-fluid px-2">
-        <div class="card card-custom border-0 mt-3">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center">Formulário de Orçamentos</h3>
+    <%
+        const orcamentoForm = (typeof orcamento !== 'undefined' && orcamento) ? orcamento : {};
+        const totalOrcamentosForm = (typeof totalOrcamentos !== 'undefined') ? totalOrcamentos : 0;
+        const mensagemForm = (typeof mensagem !== 'undefined' && mensagem) ? mensagem : null;
+        const empresaForm = (typeof empresa !== 'undefined' && empresa) ? empresa : {};
+        const usuarioAtualForm = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
+        const perfilAtualForm = usuarioAtualForm ? (usuarioAtualForm.perfil || 'admin') : 'admin';
+        const ehEdicao = Boolean(orcamentoForm.id);
+
+        const checarPermissaoOrcamento = (acao) => {
+            if (typeof temPermissao === 'function') return temPermissao('orcamentos', acao);
+            if (perfilAtualForm === 'admin' || perfilAtualForm === 'gerente') return true;
+            return acao === 'visualizar' || acao === 'exportar';
+        };
+
+        const podeCriarOrcamento = checarPermissaoOrcamento('criar');
+        const podeEditarOrcamento = checarPermissaoOrcamento('editar');
+        const podeExportarOrcamento = checarPermissaoOrcamento('exportar');
+        const podeSalvarFormulario = ehEdicao ? podeEditarOrcamento : podeCriarOrcamento;
+    %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4"><%= ehEdicao ? 'Editar Orçamento' : 'Formulário de Orçamentos' %></h3>
+                <% if (!podeSalvarFormulario) { %>
+                    <span class="badge text-bg-warning text-dark">Modo Somente Leitura</span>
+                <% } %>
             </div>
-            <div class="toolbar sticky-top bg-body pt-2 pb-2 mb-3 border-bottom" style="z-index:1020">
-                <div class="d-flex flex-wrap align-items-center gap-1">
-                    <% if (podeEditar) { %>
+
+            <div class="toolbar sticky-top bg-body pt-2 pb-2 mb-3 border-bottom shadow-sm" style="z-index:1020">
+                <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
+                    <% if (podeCriarOrcamento) { %>
                         <button type="button" class="btn btn-sm btn-primary text-light" onclick="novoOrcamento()">➕ Novo</button>
-                        <button type="button" class="btn btn-sm btn-secondary text-light" onclick="salvarOrcamento(event)">💾 Salvar</button>
-                        <button type="button" class="btn btn-sm btn-secondary text-light" onclick="limparFormulario()">🧹 Limpar</button>
                     <% } %>
-                    <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
-                    <button type="button" class="btn btn-sm btn-success" onclick="exportarParaCSV()">📄 CSV</button>
+                    <% if (podeSalvarFormulario) { %>
+                        <button type="button" class="btn btn-sm btn-success text-light" onclick="salvarOrcamento(event)">💾 Salvar</button>
+                    <% } %>
+                    <% if (podeCriarOrcamento) { %>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limparFormulario()">🧹 Limpar</button>
+                    <% } %>
+                    <% if (podeExportarOrcamento) { %>
+                        <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="exportarParaCSV()">📄 CSV</button>
+                    <% } %>
                     <button type="button" class="btn btn-sm btn-dark" onclick="window.print()">🖨️ Imprimir</button>
                     <a href="/orcamentos" class="btn btn-sm btn-outline-success">📋 Tabela</a>
-                    <span class="badge text-bg-secondary p-2">Total de orçamentos: <strong><%= totalOrcamentosForm %></strong></span>
+                    <span class="badge text-bg-secondary py-2 px-2">Total de orçamentos: <strong><%= totalOrcamentosForm %></strong></span>
                     <div class="input-group input-group-sm ms-md-auto" style="max-width:380px">
                         <input id="inputOrcamentoNav" class="form-control" placeholder="Pesquisar orçamento por cliente">
-                        <button type="button" class="btn btn-outline-success" onclick="pesquisarOrcamento(event)">🔍</button>
+                        <button type="button" class="btn btn-outline-success" onclick="pesquisarOrcamento(event)" title="Buscar orçamento">🔍</button>
                     </div>
                 </div>
             </div>
-            <div class="card-body">
-                <% if (mensagemForm) { %><div class="alert alert-danger" role="alert"><%= mensagemForm %></div><% } %>
+            <div class="card-body pt-2">
+                <% if (mensagemForm) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <%= mensagemForm %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                <% } %>
+
+                <% if (!podeSalvarFormulario) { %>
+                    <div class="alert alert-info" role="alert">
+                        Você está visualizando este orçamento em <strong>modo somente leitura</strong> conforme as permissões do seu perfil no departamento de Orçamentos.
+                    </div>
+                <% } %>
+
                 <div id="cabecalho-impressao-timbrado" class="text-center">
                     <h2 class="fw-bold text-success mb-1 text-uppercase"><%= empresaForm.nomeFantasia || 'FullTime Technology' %></h2>
                     <p class="text-muted small mb-0"><%= empresaForm.razaoSocial || '' %><% if (empresaForm.cnpj) { %> &bull; CNPJ: <%= empresaForm.cnpj %><% } %></p>
                     <p class="text-muted small mb-2"><%= [empresaForm.cidade, empresaForm.uf].filter(Boolean).join('/') %><% if (empresaForm.telefone) { %> &bull; Tel: <%= empresaForm.telefone %><% } %><% if (empresaForm.email) { %> &bull; <%= empresaForm.email %><% } %></p>
                     <h4 class="fw-semibold border-top border-bottom py-1 text-uppercase text-secondary">Relatório Comercial de Orçamento</h4>
                 </div>
+
                 <form id="formOrcamento" data-edit-id="<%= orcamentoForm.id || '' %>" onsubmit="salvarOrcamento(event); return false;" autocomplete="off">
-                    <section class="mb-4">
-                        <h5 class="titulo-secao">Dados Gerais do Cliente</h5>
-                        <div class="row">
-                            <div class="col-md-2 mb-3">
-                                <label class="form-label" for="orcamentoIdDisplay">ID Orçamento</label>
-                                <input type="text" id="orcamentoIdDisplay" class="form-control bg-body-secondary text-muted" value="<%= orcamentoForm.id || '(auto)' %>" disabled>
-                            </div>
-                            <div class="col-md-10 mb-3">
-                                <label class="form-label" for="cliente">Cliente</label>
-                                <div class="input-group">
-                                    <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamentoForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
-                                    <button type="button" class="btn btn-outline-success" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; } })">🔍 Buscar Cliente</button>
+                    <fieldset <%= !podeSalvarFormulario ? 'disabled' : '' %> class="border-0 p-0 m-0">
+
+                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Dados Gerais do Cliente</h5>
+                            <div class="row g-3">
+                                <div class="col-md-2">
+                                    <label class="form-label" for="orcamentoIdDisplay">ID Orçamento</label>
+                                    <input type="text" id="orcamentoIdDisplay" class="form-control bg-body-secondary text-muted" value="<%= orcamentoForm.id || '(auto)' %>" disabled>
+                                </div>
+                                <div class="col-md-10">
+                                    <label class="form-label fw-semibold" for="cliente">Cliente <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamentoForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
+                                        <button type="button" class="btn btn-outline-success" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; } })">🔍 Buscar Cliente</button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </section>
+                        </section>
+                        <section class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Itens / Serviços do Orçamento</h5>
+                            <% if (podeSalvarFormulario) { %>
+                                <div id="bloco-formulario-adicionar" class="row g-2 align-items-end p-3 rounded mb-3 bg-body-secondary border">
+                                    <div class="col-md-2 col-12">
+                                        <button type="button" class="btn btn-sm btn-success w-100 fw-bold" onclick="adicionarItemNaGrade()">➕ Adicionar Item</button>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+                                        <label class="form-label small mb-1" for="itemDescricao">Descrição do Serviço / Item</label>
+                                        <input type="text" id="itemDescricao" class="form-control form-control-sm" maxlength="1000" placeholder="Ex.: Formatação de PC, instalação de câmeras">
+                                    </div>
+                                    <div class="col-md-2 col-6">
+                                        <label class="form-label small mb-1" for="itemQuantidade">Quantidade</label>
+                                        <input type="number" id="itemQuantidade" class="form-control form-control-sm" value="1" min="1" max="1000000" step="1">
+                                    </div>
+                                    <div class="col-md-2 col-6">
+                                        <label class="form-label small mb-1" for="itemValorUnitario">Preço Unitário (R$)</label>
+                                        <input type="number" id="itemValorUnitario" class="form-control form-control-sm" min="0.01" step="0.01" placeholder="0.00">
+                                    </div>
+                                </div>
+                            <% } %>
+                            <div class="table-responsive rounded border mb-3 bg-body">
+                                <table class="table table-hover table-striped align-middle mb-0" style="font-size:.9rem">
+                                    <thead class="table-success text-uppercase" style="font-size:.78rem;letter-spacing:.5px">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Descrição do Item / Serviço</th>
+                                            <th class="text-center">Quantidade</th>
+                                            <th class="text-end">Preço Unitário</th>
+                                            <th class="text-end">Subtotal</th>
+                                            <th class="text-center btn-acao-tabela">Ação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="corpoTabelaItens"></tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end align-items-center gap-3 p-3 rounded border bg-body-secondary">
+                                <span class="fw-bold text-body">VALOR TOTAL GERAL:</span>
+                                <div class="input-group" style="max-width:220px">
+                                    <span class="input-group-text bg-success text-white fw-bold">R$</span>
+                                    <input type="text" id="valorTotalGeralDisplay" class="form-control text-end bg-body text-success fw-bold" value="0,00" disabled>
+                                </div>
+                            </div>
+                        </section>
 
-                    <section>
-                        <h5 class="titulo-secao">Itens / Serviços do Orçamento</h5>
-                        <% if (podeEditar) { %>
-                        <div id="bloco-formulario-adicionar" class="row g-2 align-items-end p-3 rounded mb-3 bg-body-secondary border">
-                            <div class="col-md-2 col-12">
-                                <button type="button" class="btn btn-sm btn-success w-100 fw-bold" onclick="adicionarItemNaGrade()">➕ Adicionar Item</button>
-                            </div>
-                            <div class="col-md-6 col-12">
-                                <label class="form-label small mb-1" for="itemDescricao">Descrição do Serviço / Item</label>
-                                <input type="text" id="itemDescricao" class="form-control form-control-sm" maxlength="1000" placeholder="Ex.: Formatação de PC, instalação de câmeras">
-                            </div>
-                            <div class="col-md-2 col-6">
-                                <label class="form-label small mb-1" for="itemQuantidade">Quantidade</label>
-                                <input type="number" id="itemQuantidade" class="form-control form-control-sm" value="1" min="1" max="1000000" step="1">
-                            </div>
-                            <div class="col-md-2 col-6">
-                                <label class="form-label small mb-1" for="itemValorUnitario">Preço Unitário (R$)</label>
-                                <input type="number" id="itemValorUnitario" class="form-control form-control-sm" min="0.01" step="0.01" placeholder="0.00">
-                            </div>
-                        </div>
-                        <% } %>
-                        <div class="table-responsive rounded border mb-3">
-                            <table class="table table-hover table-striped align-middle mb-0" style="font-size:.9rem">
-                                <thead class="table-success text-uppercase" style="font-size:.78rem;letter-spacing:.5px">
-                                    <tr>
-                                        <th>#</th><th>Descrição do Item / Serviço</th>
-                                        <th class="text-center">Quantidade</th><th class="text-end">Preço Unitário</th>
-                                        <th class="text-end">Subtotal</th><th class="text-center btn-acao-tabela">Ação</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="corpoTabelaItens"></tbody>
-                            </table>
-                        </div>
-                        <div class="d-flex justify-content-end align-items-center gap-3 p-3 rounded border bg-body-secondary">
-                            <span class="fw-bold text-body">VALOR TOTAL GERAL:</span>
-                            <div class="input-group" style="max-width:220px">
-                                <span class="input-group-text bg-success text-white fw-bold">R$</span>
-                                <input type="text" id="valorTotalGeralDisplay" class="form-control text-end bg-body text-success fw-bold" value="0,00" disabled>
-                            </div>
-                        </div>
-                    </section>
+                    </fieldset>
                 </form>
             </div>
         </div>

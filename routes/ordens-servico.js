@@ -1,13 +1,40 @@
 /* =========================================================
    ARQUIVO: routes/ordens-servico.js
-   Rotas de CRUD e exportação CSV de Ordens de Serviço (/os)
-   Autor: Felipe Rodrigues - FullTime Technology
+
+   ROTAS DE CRUD E EXPORTAÇÃO CSV DE ORDENS DE SERVIÇO (/OS)
+
+   Tecnologias:
+- Node.js
+- Express.js
+- MySQL2
+- EJS (Embedded JavaScript)
+
+   Tema:
+- Light
+- Dark
+- Auto
+
+   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');
 const { formatarMoeda: formatarMoedaProduto } = require('../private/js/produtos-utils');
-const { STATUS_ORDENS_SERVICO, PRIORIDADES_ORDENS_SERVICO, normalizarOrdemServico } = require('../private/js/ordens-servico-utils');
-const { dbConfig, DB_NAME, exigirAutenticacao, exigirPerfil, obterConexao, idValido, escaparCampoCSV, formatarDataBR, dataHoraParaMySQL: dataHoraOrdemServicoParaMySQL } = require('../private/js/shared');
+const {
+  STATUS_ORDENS_SERVICO,
+  PRIORIDADES_ORDENS_SERVICO,
+  normalizarOrdemServico
+} = require('../private/js/ordens-servico-utils');
+const {
+  dbConfig,
+  DB_NAME,
+  exigirAutenticacao,
+  obterConexao,
+  idValido,
+  escaparCampoCSV,
+  formatarDataBR,
+  dataHoraParaMySQL: dataHoraOrdemServicoParaMySQL
+} = require('../private/js/shared');
+const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
 
 const router = express.Router();
 
@@ -94,8 +121,8 @@ function valoresOrdemServico(ordem) {
     ordem.pecas, ordem.desconto, ordem.valorTotal, ordem.observacoes || null
   ];
 }
-router.get('/', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+
+router.get('/', exigirAutenticacao, exigirPermissao('ordens_servico', 'visualizar'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -116,12 +143,12 @@ router.get('/', exigirAutenticacao,
   }
 });
 
-router.get('/exportar.csv', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+router.get('/exportar.csv', exigirAutenticacao, exigirPermissao('ordens_servico', 'exportar'), async (req, res) => {
   let conn;
+  const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const ordens = await consultarOrdensServico(conn);
+    const ordens = await consultarOrdensServico(conn, busca);
     const cabecalho = [
       'Número da OS', 'Data de Abertura', 'Status', 'Prioridade', 'Cliente',
       'Telefone', 'Equipamento', 'Marca', 'Modelo', 'Número de Série',
@@ -148,8 +175,7 @@ router.get('/exportar.csv', exigirAutenticacao,
   }
 });
 
-router.get('/novo', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.get('/novo', exigirAutenticacao, exigirPermissao('ordens_servico', 'criar'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -161,9 +187,7 @@ router.get('/novo', exigirAutenticacao,
     if (conn) await conn.end();
   }
 });
-
-router.get('/:id/editar', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.get('/:id/editar', exigirAutenticacao, exigirPermissao('ordens_servico', 'visualizar'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -181,8 +205,7 @@ router.get('/:id/editar', exigirAutenticacao,
   }
 });
 
-router.post('/', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/', exigirAutenticacao, exigirPermissao('ordens_servico', 'criar'), async (req, res) => {
   let ordem;
   try {
     ordem = normalizarOrdemServico(req.body);
@@ -212,8 +235,7 @@ router.post('/', exigirAutenticacao,
   }
 });
 
-router.post('/:id', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/:id', exigirAutenticacao, exigirPermissao('ordens_servico', 'editar'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -251,8 +273,7 @@ router.post('/:id', exigirAutenticacao,
   }
 });
 
-router.post('/:id/excluir', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/:id/excluir', exigirAutenticacao, exigirPermissao('ordens_servico', 'excluir'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('Número de ordem de serviço inválido.');
 
@@ -271,5 +292,3 @@ router.post('/:id/excluir', exigirAutenticacao,
 });
 
 module.exports = router;
-
-

@@ -1,11 +1,20 @@
-////////////////////////////////////////////////////////////////
-// CONFIGURAÇÕES E VARIÁVEIS GLOBAIS
-////////////////////////////////////////////////////////////////
+/* =========================================================
+   ARQUIVO: public/js/pdv/pdv.js
+
+   LÓGICA DE FRENTE DE CAIXA (PDV), CARRINHO E CUPOM TÉRMICO
+
+   Tecnologias:
+- ES6+ JavaScript
+- Fetch API / LocalStorage
+- Window Print (80mm)
+
+   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= */
+
 const CART_STORAGE_KEY = 'PDV_CARRINHO';
 
-// Imagem padrão (SVG embutido) para produtos sem foto ou com foto quebrada — funciona offline
 const PLACEHOLDER_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">' +
+  '<svg xmlns="http://w3.org" width="80" height="80" viewBox="0 0 80 80">' +
   '<rect width="80" height="80" fill="#e9ecef"/>' +
   '<text x="40" y="45" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="#6c757d">Sem foto</text>' +
   '</svg>'
@@ -14,9 +23,6 @@ const PLACEHOLDER_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent
 let produtos = [];
 let carrinho = [];
 
-////////////////////////////////////////////////////////////////
-// INIT - INICIALIZAÇÃO DA APLICAÇÃO (SEM ATALHOS DE TECLADO)
-////////////////////////////////////////////////////////////////
 async function inicializarPDV() {
   try {
     if (!await carregarProdutos()) return;
@@ -39,9 +45,6 @@ if (document.readyState === 'loading') {
   inicializarPDV();
 }
 
-////////////////////////////////////////////////////////////////
-// PERSISTÊNCIA DE DADOS
-////////////////////////////////////////////////////////////////
 async function carregarProdutos() {
   const resposta = await fetch('/api/produtos');
   if (resposta.redirected) {
@@ -52,7 +55,6 @@ async function carregarProdutos() {
   const dados = await resposta.json();
   if (!Array.isArray(dados)) throw new Error('A API retornou uma lista de produtos inválida.');
   produtos = dados;
-  console.log('[PDV] produtos carregados:', produtos.length);
   return true;
 }
 
@@ -69,11 +71,6 @@ function carregarCarrinhoSalvo() {
 function salvarCarrinhoNoStorage() {
   localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(carrinho));
 }
-
-
-////////////////////////////////////////////////////////////////
-// CATÁLOGO DE PRODUTOS (RENDERIZAÇÃO E FILTRO)
-////////////////////////////////////////////////////////////////
 function renderizarProdutos(lista = produtos) {
   const div = document.getElementById('listaProdutos');
   if (!div) return;
@@ -82,30 +79,25 @@ function renderizarProdutos(lista = produtos) {
     return;
   }
   div.innerHTML = lista.map(p => {
-    // --- CORREÇÃO CIRÚRGICA PARA PRODUTOS KG / IMAGENS MÚLTIPLAS ---
-    // Procura o nome do arquivo ou URL por múltiplos mapeamentos compatíveis
     const nomeImagem = p.nomeArquivoImagem || p.imagem || p.Imagem || p.foto || p.Foto || '';
-    const pastaLocal = p.local || './imagens/produtos/'; // Garante caminho padrão caso esteja nulo/vazio
-    
+    const pastaLocal = p.local || './imagens/produtos/';
+
     let caminhoImagem = PLACEHOLDER_IMG;
-    
+
     if (p.imagemSrc) {
       caminhoImagem = p.imagemSrc;
     } else if (p.imagemBase64) {
-      // Imagem salva pelo cadastro EJS (data URL em Base64) — usa direto
       caminhoImagem = p.imagemBase64;
     } else if (nomeImagem) {
-      // Se for caminho absoluto, URL remota ou relativa direta, utiliza sem alteração
-      caminhoImagem = (nomeImagem.startsWith('http') || nomeImagem.startsWith('./') || nomeImagem.startsWith('/') || nomeImagem.startsWith('data:')) 
-        ? nomeImagem 
+      caminhoImagem = (nomeImagem.startsWith('http') || nomeImagem.startsWith('./') || nomeImagem.startsWith('/') || nomeImagem.startsWith('data:'))
+        ? nomeImagem
         : (pastaLocal + nomeImagem);
     }
-    // ---------------------------------------------------------------
 
     const idProduto = p.id;
     const precoVenda = p.precoVenda || p.preco || p.Preco || p.valor || p.Valor || 0;
     const codBarsExibir = p.codigoBarras || p.codBarras || '—';
-    
+
     return `
       <div class="col-md-6">
         <div class="card produto-card shadow-sm h-100 overflow-hidden" onclick="adicionarCarrinhoPorID('${escaparHTML(idProduto)}')">
@@ -138,80 +130,62 @@ function renderizarProdutos(lista = produtos) {
 
 function filtrarProdutos() {
   const termo = document.getElementById('busca').value.toLowerCase().trim();
-  
-  // Realiza a filtragem padrão dos itens visíveis no catálogo
-  const filtrados = produtos.filter(p => 
-    (p.nome || '').toLowerCase().includes(termo) || 
+
+  const filtrados = produtos.filter(p =>
+    (p.nome || '').toLowerCase().includes(termo) ||
     (p.codigo || p.id || '').toString().toLowerCase().includes(termo) ||
     (p.codigoBarras || p.codBarras || '').toString().toLowerCase().includes(termo)
   );
   renderizarProdutos(filtrados);
 
-  // DETECÇÃO EM TEMPO REAL: Alimenta os inputs superiores assim que houver correspondência exata
   if (termo) {
-    const itemIdentificado = produtos.find(p => 
+    const itemIdentificado = produtos.find(p =>
       (p.codigo || p.id || '').toString().toLowerCase() === termo ||
       (p.codigoBarras || p.codBarras || '').toString().toLowerCase() === termo
     );
-    
-    if (itemIdentificado) {
-      atualizarCamposDetalhe(itemIdentificado);
-    } else {
-      atualizarCamposDetalhe(null);
-    }
+
+    atualizarCamposDetalhe(itemIdentificado || null);
   } else {
     atualizarCamposDetalhe(null);
   }
 }
-////////////////////////////////////////////////////////////////
-// ATUALIZAÇÃO AUTOMÁTICA DOS INPUTS DE DETALHE SUPERIORES
-////////////////////////////////////////////////////////////////
+
 function atualizarCamposDetalhe(produto) {
   const campoDescricao = document.getElementById('exibirDescricao');
   const campoUnidade = document.getElementById('exibirUnidade');
 
   if (produto) {
-    // MAPEAMENTO DAS CHAVES COMPATÍVEIS DO BANCO DE DADOS LOCAL
     const desc = produto.descricao || produto.desc || produto.Descricao || produto.nome || '';
     const unid = produto.unidade || produto.unid || produto.Unidade || produto.unidadeMedida || produto.peso || 'UN';
 
     if (campoDescricao) campoDescricao.value = desc;
     if (campoUnidade) campoUnidade.value = unid;
   } else {
-    // RESET EM CASO DE LIMPEZA OU PRODUTO INVÁLIDO
     if (campoDescricao) campoDescricao.value = '';
     if (campoUnidade) campoUnidade.value = '';
   }
 }
-
-////////////////////////////////////////////////////////////////
-// ACIONAMENTO AUTOMÁTICO E CIRÚRGICO POR CÓDIGO DE BARRAS (ENTER DO LEITOR / CÂMERA)
-////////////////////////////////////////////////////////////////
 function processarCodigoBarras() {
   const campoBusca = document.getElementById('busca');
   if (!campoBusca) return;
   const eanBuscado = campoBusca.value.trim();
   if (!eanBuscado) return;
 
-  // Busca o código de barras entre os produtos carregados do MySQL.
-  const produtoAchado = produtos.find(p => 
+  const produtoAchado = produtos.find(p =>
     (p.codigoBarras || p.codBarras || '').toString().trim() === eanBuscado
   );
 
   if (produtoAchado) {
-    // Garante a sincronização dos campos da interface
     atualizarCamposDetalhe(produtoAchado);
 
-    // CASO EXISTA: Coloca direto no carrinho automaticamente
     const idProduto = produtoAchado.id || produtoAchado.ID || produtoAchado.codigo || produtoAchado.Codigo;
     adicionarCarrinhoDirect(produtoAchado, idProduto);
     campoBusca.value = '';
     campoBusca.focus();
-    filtrarProdutos(); // Limpa filtros e reseta estados da busca
+    filtrarProdutos();
   } else {
-    // CASO NÃO EXISTA: Dispara o fluxo de direcionamento para o cadastro
-    campoBusca.value = ''; 
-    atualizarCamposDetalhe(null); 
+    campoBusca.value = '';
+    atualizarCamposDetalhe(null);
 
     if (confirm(`Produto não cadastrado! Deseja cadastrar o código de barras [ ${eanBuscado} ]?`)) {
       window.location.href = `/produtos/novo?codigoBarras=${encodeURIComponent(eanBuscado)}`;
@@ -226,17 +200,16 @@ function buscarProduto() {
   if (!campoCodigo) return;
   const codigoBuscado = campoCodigo.value.trim().toUpperCase();
   if (!codigoBuscado) {
-    alert("Por favor, insira o código do produto.");
+    alert('Por favor, insira o código do produto.');
     return;
   }
 
-  const produtoAchado = produtos.find(p => 
+  const produtoAchado = produtos.find(p =>
     (p.codigo || p.id || p.Codigo || p.ID || '').toString().toUpperCase() === codigoBuscado ||
     (p.codigoBarras || p.codBarras || '').toString() === codigoBuscado
   );
 
   if (produtoAchado) {
-    // Sincroniza os inputs superiores
     atualizarCamposDetalhe(produtoAchado);
 
     const idProduto = produtoAchado.id || produtoAchado.ID || produtoAchado.codigo || produtoAchado.Codigo;
@@ -245,7 +218,7 @@ function buscarProduto() {
     campoCodigo.focus();
     filtrarProdutos();
   } else {
-    atualizarCamposDetalhe(null); 
+    atualizarCamposDetalhe(null);
     if (confirm(`Produto não cadastrado! Deseja cadastrar o código de barras [ ${codigoBuscado} ]?`)) {
       window.location.href = `/produtos/novo?codigoBarras=${encodeURIComponent(codigoBuscado)}`;
     } else {
@@ -254,19 +227,15 @@ function buscarProduto() {
   }
 }
 
-////////////////////////////////////////////////////////////////
-// CAMPO DE QUANTIDADE (#quant)
-////////////////////////////////////////////////////////////////
 function quantidadeProduto() {
   const campo = document.getElementById('quant');
   if (!campo) return;
-  // Aceita dígitos e UM separador decimal (vírgula ou ponto), com até 3 casas (ex.: 0,250 = 250 g)
   let valor = campo.value.replace(/[^\d.,]/g, '');
   const posSep = valor.search(/[.,]/);
   if (posSep !== -1) {
     valor = valor.slice(0, posSep) + ',' + valor.slice(posSep + 1).replace(/[.,]/g, '').slice(0, 3);
   }
-  valor = valor.replace(/^0+(?=\d)/, ''); // remove zeros à esquerda, mantendo "0,25"
+  valor = valor.replace(/^0+(?=\d)/, '');
   campo.value = valor;
 }
 
@@ -277,9 +246,6 @@ function obterQuantidadeSelecionada() {
   return (!valor || valor <= 0) ? 1 : arredondarQtd(valor);
 }
 
-////////////////////////////////////////////////////////////////
-// UNIDADE E QUANTIDADE FRACIONADA (PRODUTOS EM KG)
-////////////////////////////////////////////////////////////////
 function obterUnidadeProduto(produto) {
   return produto.unidade || produto.unid || produto.Unidade || produto.unidadeMedida || 'UN';
 }
@@ -292,12 +258,10 @@ function ehProdutoKg(produto) {
   return ehUnidadeKg(obterUnidadeProduto(produto));
 }
 
-// Evita erros de ponto flutuante (ex.: 0.1 + 0.2) mantendo 3 casas (gramas)
 function arredondarQtd(valor) {
   return Math.round(valor * 1000) / 1000;
 }
 
-// Kg: "0,250 Kg" | UN: "2"
 function formatarQtd(item) {
   if (ehUnidadeKg(item.unidade)) {
     return Number(item.qtd).toFixed(3).replace('.', ',') + ' Kg';
@@ -305,18 +269,14 @@ function formatarQtd(item) {
   return String(item.qtd);
 }
 
-////////////////////////////////////////////////////////////////
-// GERENCIAMENTO DO CARRINHO (AÇÕES)
-////////////////////////////////////////////////////////////////
 function adicionarCarrinhoPorID(id) {
   const produto = produtos.find(p => String(p.id || p.ID || p.codigo || p.Codigo) === String(id));
   if (!produto) return;
-  
-  // Atualiza os inputs superiores caso clique direto no card do catálogo
+
   if (typeof atualizarCamposDetalhe === 'function') {
     atualizarCamposDetalhe(produto);
   }
-  
+
   adicionarCarrinhoDirect(produto, id);
 }
 
@@ -324,7 +284,6 @@ function adicionarCarrinhoDirect(produto, id) {
   const ehKg = ehProdutoKg(produto);
   const quantidade = obterQuantidadeSelecionada();
 
-  // Só produtos em Kg aceitam quantidade fracionada (ex.: 0,250 = 250 g)
   if (!ehKg && !Number.isInteger(quantidade)) {
     alert('Este produto é vendido por unidade e não aceita quantidade fracionada. Informe um número inteiro.');
     return;
@@ -338,21 +297,17 @@ function adicionarCarrinhoDirect(produto, id) {
   } else {
     carrinho.push({
       id: id,
-      nome: produto.nome || "Produto sem nome",
+      nome: produto.nome || 'Produto sem nome',
       preco: Number(precoVenda),
       qtd: quantidade,
       unidade: ehKg ? 'KG' : obterUnidadeProduto(produto)
     });
   }
   atualizarCarrinho();
-  
+
   const campoQuant = document.getElementById('quant');
   if (campoQuant) campoQuant.value = '';
 }
-
-////////////////////////////////////////////////////////////////
-// ATUALIZAR CARRINHO COMPACTO (ESTILO COMPROVANTE FISCAL)
-////////////////////////////////////////////////////////////////
 function atualizarCarrinho() {
   const div = document.getElementById('carrinho');
   const spanTotal = document.getElementById('total');
@@ -398,7 +353,6 @@ function atualizarCarrinho() {
 function alterarQuantidade(id, delta) {
   const item = carrinho.find(i => String(i.id) === String(id));
   if (!item) return;
-  // Itens em Kg variam de 0,100 em 0,100; os demais de 1 em 1
   const passo = ehUnidadeKg(item.unidade) ? 0.1 : 1;
   item.qtd = arredondarQtd(item.qtd + delta * passo);
   if (item.qtd <= 0) {
@@ -418,38 +372,47 @@ function cancelarVenda() {
     alert('O carrinho já está vazio!');
     return;
   }
-  if (confirm("Deseja realmente cancelar a venda atual e esvaziar o carrinho?")) {
+  if (confirm('Deseja realmente cancelar a venda atual e esvaziar o carrinho?')) {
     carrinho = [];
     atualizarCarrinho();
-    
-    // RESETA OS INPUTS SUPERIORES AO LIMPAR A OPERAÇÃO
+
     if (typeof atualizarCamposDetalhe === 'function') {
       atualizarCamposDetalhe(null);
     }
-    
+
     alert('Venda cancelada com sucesso.');
   }
 }
 
-////////////////////////////////////////////////////////////////
-// FINALIZAR VENDA WITH REBOBINAÇÃO TÉRMICA
-////////////////////////////////////////////////////////////////
 function finalizarVenda() {
   if (carrinho.length === 0) {
     alert('O carrinho está vazio!');
     return;
   }
+
+  const areaCupom = document.getElementById('area-impressao-cupom');
+  const nomeFantasia = areaCupom?.dataset.nomeFantasia || 'FULLTIME TECHNOLOGY';
+  const razaoSocial = areaCupom?.dataset.razaoSocial || '';
+  const cnpj = areaCupom?.dataset.cnpj || '';
+  const telefone = areaCupom?.dataset.telefone || '';
+  const cidadeUf = [areaCupom?.dataset.cidade, areaCupom?.dataset.uf].filter(Boolean).join('/');
+  const clienteNome = document.getElementById('pdvClienteNome')?.textContent?.trim() || 'Consumidor Final';
+
   let total = 0;
   const dataHora = new Date().toLocaleString('pt-BR');
   let htmlCupom = `
-    <div style="text-align: center; font-weight: bold;">FULLTIME TECHNOLOGY</div>
-    <div style="text-align: center;">FRENTE DE CAIXA PDV</div>
+    <div style="text-align: center; font-weight: bold; font-size: 14px;">${escaparHTML(nomeFantasia.toUpperCase())}</div>
+    ${razaoSocial ? `<div style="text-align: center; font-size: 11px;">${escaparHTML(razaoSocial)}</div>` : ''}
+    ${cnpj ? `<div style="text-align: center; font-size: 11px;">CNPJ: ${escaparHTML(cnpj)}</div>` : ''}
+    ${(cidadeUf || telefone) ? `<div style="text-align: center; font-size: 11px;">${escaparHTML([cidadeUf, telefone].filter(Boolean).join(' - '))}</div>` : ''}
+    <div style="text-align: center; font-weight: bold; margin-top: 4px;">CUPOM NÃO FISCAL - PDV</div>
     <div class="cupom-tracejado"></div>
     <div>DATA/HORA: ${dataHora}</div>
+    <div>CLIENTE: ${escaparHTML(clienteNome)}</div>
     <div class="cupom-tracejado"></div>
-    <div style="font-weight: bold; display: flex; justify-content: space-between;">
-      <span>ITEM DESC.</span>
-      <span>QTDxUNIT = TOTAL</span>
+    <div class="cupom-item-linha" style="font-weight: bold;">
+      <span>ITEM / DESCRIÇÃO</span>
+      <span>QTD x UNIT = SUBTOTAL</span>
     </div>
     <div class="cupom-tracejado"></div>
   `;
@@ -458,45 +421,35 @@ function finalizarVenda() {
     const sub = Math.round(i.preco * i.qtd * 100) / 100;
     total += sub;
     htmlCupom += `
-      <div class="cupom-item-linha">
-        <span>${String(idx + 1).padStart(2, '0')} ${escaparHTML(i.nome.substring(0, 18))}</span>
-        <span>${formatarQtd(i)}x${i.preco.toFixed(2)} = ${sub.toFixed(2)}</span>
+      <div style="margin-bottom: 4px;">
+        <div style="font-weight: bold;">${String(idx + 1).padStart(2, '0')} - ${escaparHTML(i.nome)}</div>
+        <div class="cupom-item-linha" style="padding-left: 12px;">
+          <span>${formatarQtd(i)} x R$ ${i.preco.toFixed(2).replace('.', ',')}</span>
+          <span style="font-weight: bold;">R$ ${sub.toFixed(2).replace('.', ',')}</span>
+        </div>
       </div>
     `;
   });
 
   htmlCupom += `
     <div class="cupom-tracejado"></div>
-    <div style="font-weight: bold; font-size: 14px; display: flex; justify-content: space-between;">
-      <span>TOTAL:</span>
+    <div class="cupom-item-linha" style="font-weight: bold; font-size: 14px;">
+      <span>TOTAL GERAL:</span>
       <span>R$ ${total.toFixed(2).replace('.', ',')}</span>
     </div>
     <div class="cupom-tracejado"></div>
-    <div style="text-align: center; margin-top: 15px;">OBRIGADO PELA PREFERÊNCIA!</div>
+    <div style="text-align: center; margin-top: 12px;">OBRIGADO PELA PREFERÊNCIA!</div>
   `;
 
-  document.getElementById('area-impressao-cupom').innerHTML = htmlCupom;
+  if (areaCupom) {
+    areaCupom.innerHTML = htmlCupom;
+  }
+
   window.print();
   carrinho = [];
   atualizarCarrinho();
 
-  // RESETA OS INPUTS SUPERIORES APÓS CONCLUIR E IMPRIMIR O COMPROVANTE
   if (typeof atualizarCamposDetalhe === 'function') {
     atualizarCamposDetalhe(null);
   }
 }
-
-
-// Inicialização garantida ao carregar o PDV
-(async function () {
-  try {
-    if (!await carregarProdutos()) return;
-    carregarCarrinhoSalvo();
-    renderizarProdutos();
-    atualizarCarrinho();
-    const campoBusca = document.getElementById('busca');
-    if (campoBusca) campoBusca.focus();
-  } catch (erro) {
-    console.error('[PDV] Erro ao iniciar:', erro);
-  }
-})();

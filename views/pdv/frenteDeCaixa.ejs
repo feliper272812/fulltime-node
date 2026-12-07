@@ -1,7 +1,7 @@
 <!-- =========================================================
   ARQUIVO: views/pdv/frenteDeCaixa.ejs
 
-  TELA DE FRENTE DE CAIXA PDV COM CORREÇÃO DE ALTURA (SEM CORTE)
+  TELA DE FRENTE DE CAIXA PDV COM IMPRESSÃO DE CUPOM CORRIGIDA
 
   Tecnologias:
 - HTML5
@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -100,14 +100,6 @@ Tema:
       font-size: 26px;
       font-weight: bold;
     }
-    .bd-mode-toggle .bi {
-      width: 1em;
-      height: 1em;
-      fill: currentColor;
-    }
-    .bd-mode-toggle .dropdown-menu .active .bi {
-      display: block !important;
-    }
     .carrinho-linha {
       display: flex;
       align-items: center;
@@ -134,37 +126,49 @@ Tema:
       display: none;
     }
     @media print {
-      body * {
-        display: none !important;
+      @page {
+        margin: 5mm;
       }
-      #area-impressao-cupom, #area-impressao-cupom * {
-        display: block !important;
+      html, body {
+        height: auto !important;
+        min-height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body > *:not(#area-impressao-cupom) {
+        display: none !important;
       }
       #area-impressao-cupom {
         display: block !important;
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 80mm;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 12px;
+        position: static !important;
+        width: 80mm !important;
+        max-width: 100% !important;
+        font-family: 'Courier New', Courier, monospace !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
         color: #000 !important;
         background: #fff !important;
-        padding: 10px;
+        padding: 4px !important;
+        margin: 0 !important;
       }
-      .cupom-tracejado {
+      #area-impressao-cupom .cupom-tracejado {
         border-top: 1px dashed #000 !important;
-        margin: 5px 0;
+        margin: 6px 0 !important;
       }
-      .cupom-item-linha {
-        display: flex;
-        justify-content: space-between;
+      #area-impressao-cupom .cupom-item-linha {
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+        width: 100% !important;
+        margin-bottom: 2px !important;
       }
     }
   </style>
 </head>
 <body>
-  <% const empresaPdv = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {}; %>
+  <% const empresaPdv = (typeof empresa !== 'undefined' && empresa) ? empresa : {}; %>
 
   <!-- AREA OCULTA PARA EMISSÃO DO CUPOM IMPRESSO -->
   <div id="area-impressao-cupom" data-nome-fantasia="<%= empresaPdv.nomeFantasia || '' %>" data-razao-social="<%= empresaPdv.razaoSocial || '' %>" data-cnpj="<%= empresaPdv.cnpj || '' %>" data-telefone="<%= empresaPdv.telefone || '' %>" data-cidade="<%= empresaPdv.cidade || '' %>" data-uf="<%= empresaPdv.uf || '' %>"></div>

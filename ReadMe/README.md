@@ -1,19 +1,28 @@
 # 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
 
+Uma aplicação web full‑stack que combina:
+- **Node.js/Express** (EJS) em 4 instâncias clusterizadas
+- **MySQL** portátil como banco de dados
+- **NGINX** como proxy reverso e load‑balancer
+- Front‑end em **HTML 5**, **CSS 3** (Bootstrap 5) e **JavaScript ES6**
+
+## Pré‑requisitos
+- **Node.js** (portável, já incluso em `/dev/nodejs`, inclui npm)
+- **MySQL** (portável, já incluso em `/dev/mysql`)
+- **NGINX** (portável, já incluso em `/dev/nginx`)
+- Permissão para abrir portas > 1024 (execução sem privilégios de administrador)
+
 ## 🚀 Instalação do Zero (Sem Conta GitHub)
 
-Qualquer pessoa pode baixar e executar o sistema em uma máquina nova sem precisar de conta no GitHub e sem criar pastas previamente:
+### 1️⃣ Clonar o repositório
+```powershell
+git clone https://github.com fulltime-node
+cd fulltime-node
+```
+*(O `git clone` cria a pasta `fulltime-node` automaticamente e baixa todo o código sem exigir login).*
+***Sem Git instalado (via navegador):** Acesse o repositório no GitHub, clique em **`<> Code` → `Download ZIP`** e extraia o conteúdo como `fulltime-node` dentro da pasta desejada (`D:\dev\fulltime-node` ou `C:\Projetos\fulltime-node`).
 
-### 1. Baixar o projeto
-* **Via Git (recomendado):** Abra o terminal na pasta pai desejada (ex: `D:\dev` ou `C:\Projetos`) e execute:
-  ```powershell
-  git clone https://github.com fulltime-node
-  cd fulltime-node
-  ```
-  *(O `git clone` cria a pasta `fulltime-node` automaticamente e baixa todo o código sem exigir login).*
-* **Sem Git instalado (via navegador):** Acesse o repositório no GitHub, clique em **`<> Code` → `Download ZIP`** e extraia o conteúdo como `fulltime-node` dentro da pasta desejada (`D:\dev\fulltime-node` ou `C:\Projetos\fulltime-node`).
-
-### 2. Iniciar como nova instalação
+### 2️⃣ Configurar o ambiente
 Como o arquivo `.env` não é versionado no GitHub por segurança, execute o script de inicialização com o parâmetro `novo`:
 ```powershell
 .\iniciar_ambiente.bat novo
@@ -21,6 +30,13 @@ Como o arquivo `.env` não é versionado no GitHub por segurança, execute o scr
 Esse comando gera automaticamente um `.env` limpo com uma nova `SESSION_SECRET` exclusiva, inicializa o banco MySQL portável, instala as dependências (`npm ci`), inicia as 4 instâncias Node.js (`3001`–`3004`) e sobe o proxy NGINX em **`http://localhost:8080`**.
 
 *(Para atualizar o código futuramente na mesma pasta, basta rodar `git pull` e iniciar normalmente com `.\iniciar_ambiente.bat`).*
+
+### 3️⃣ Iniciar os serviços
+```powershell
+.\iniciar_ambiente.bat   # já inclui NGINX + 4 instâncias Node + MySQL
+```
+
+> Para atualizações futuras basta rodar `git pull` e depois `.\iniciar_ambiente.bat`.
 
 ---
 Sistema web completo e portável projetado para execução direta em pendrive ou drive local sem necessidade de privilégios de administrador, utilizando proxy reverso e balanceamento de carga com **NGINX**, múltiplas instâncias **Node.js/Express (EJS)** em arquitetura modular e persistência em **MySQL**.
@@ -76,6 +92,12 @@ flowchart TD
     style OT fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
 ```
 
+---
+
+## 📌 Como usar
+- Abra o navegador e acesse **http://localhost:8080** (NGINX proxy).
+- As rotas da aplicação estão disponíveis em `/api/...` (ex.: `http://localhost:8080/api/usuarios`).
+- Front‑end está em `public/` e serve páginas EJS renderizadas pelo Express.
 ---
 
 ## 🏗️ Diagrama de Arquitetura (Proxy Reverso e Balanceamento)
@@ -206,7 +228,7 @@ flowchart TD
 ```
 ## 📊 Modelo da Base de Dados
 
-A aplicação utiliza um **MySQL** portável com o seguinte modelo relacional (ER).  O diagrama abaixo está em **Mermaid** e pode ser visualizado em editores compatíveis (ex.: VS Code com a extensão *Markdown Preview Mermaid* ou em sites como https://mermaid.live).
+A aplicação utiliza um **MySQL** portável com o seguinte modelo relacional (ER). O diagrama abaixo está em **Mermaid** e pode ser visualizado em editores compatíveis (ex.: VS Code com a extensão *Markdown Preview Mermaid* ou em sites como https://mermaid.live).
 
 ```mermaid
 erDiagram
@@ -326,8 +348,21 @@ Consulte o [manual de configuração dos hosts remotos](./ReadMe/MANUAL-HOSTS-RE
 
 ---
 
+## 🤝 Contribuindo
+1. Faça um **fork** do repositório.
+2. Crie uma branch para sua feature: `git checkout -b minha-feature`.
+3. Commit das alterações: `git commit -m "Descrição da feature"`.
+4. Envie para o seu fork: `git push origin minha-feature`.
+5. Abra um **Pull Request** descrevendo as mudanças.
+
+### Boas práticas
+- Siga o padrão de código ES6 (arrow functions, `const/let`).
+- Atualize os testes (`npm test`) e a documentação de rotas quando necessário.
+- Mantenha o `.env.example` sincronizado com novas variáveis.
+
+---
+
 ## ⚖️ Licença
+Este projeto é um Software Livre desenvolvido por **Felipe de Oliveira Rodrigues** e licenciado sob a **GNU Affero General Public License v3.0 ou posterior** (`AGPL-3.0-or-later`).
 
-Este projeto é um Software Livre desenvolvido por **Felipe de Oliveira Rodrigues** e licenciado sob a **GNU Affero General Public License v3.0 ou posterior (`AGPL-3.0-or-later`)**.
-
-Qualquer modificação, distribuição ou implantação deste sistema em rede ou servidor web deve manter o código-fonte completo aberto e acessível aos usuários sob os mesmos termos da licença AGPLv3.
+> **Importante:** qualquer modificação, distribuição ou implantação em rede deve manter o código‑fonte completo aberto sob os mesmos termos da AGPL‑v3.

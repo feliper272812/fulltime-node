@@ -1,6 +1,20 @@
 /* =========================================================
   ARQUIVO: server.js
-  Servidor Web em Javascript (Modularizado)
+
+  SERVIDOR WEB EM JAVASCRIPT (MODULARIZADO)
+
+  Tecnologias:
+- Node.js
+- Express.js
+- MySQL2
+- Pino Logger
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
   Autor: Felipe Rodrigues - FullTime Technology
 ========================================================= */
 
@@ -36,6 +50,7 @@ const {
 
 const { dbConfig, DB_NAME, exigirAutenticacao, pool } = require('./private/js/shared');
 const { obterEmpresaAtiva } = require('./private/js/empresa-config');
+const { carregarPermissoes } = require('./middlewares/permissoesMiddleware');
 const { registerNewsRoutes } = require('./routes/news');
 const { registerMarkdownEditorRoutes } = require('./routes/markdown-editor');
 
@@ -156,7 +171,6 @@ app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 app.use(express.json({ limit: '25mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/imagens', express.static(path.join(__dirname, 'public', 'images')));
-
 // Migração e inicialização do banco MySQL
 async function migrarSenhasUsuarios(conn) {
   let [colunas] = await conn.query('SHOW COLUMNS FROM usuarios');
@@ -212,12 +226,34 @@ async function inicializarBanco() {
 
     const [colunasPerfil] = await conn.query("SHOW COLUMNS FROM usuarios LIKE 'perfil'");
     if (colunasPerfil.length === 0) {
-      await conn.query("ALTER TABLE usuarios ADD COLUMN perfil VARCHAR(20) NOT NULL DEFAULT 'operador' AFTER departamento");
+      await conn.query("ALTER TABLE usuarios ADD COLUMN perfil ENUM('admin', 'gerente', 'operador', 'custom') NOT NULL DEFAULT 'operador' AFTER departamento");
     }
+
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS usuario_permissoes (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        usuario_id INT NOT NULL,
+        departamento VARCHAR(50) NOT NULL,
+        pode_visualizar TINYINT(1) NOT NULL DEFAULT 1,
+        pode_criar TINYINT(1) NOT NULL DEFAULT 0,
+        pode_editar TINYINT(1) NOT NULL DEFAULT 0,
+        pode_excluir TINYINT(1) NOT NULL DEFAULT 0,
+        pode_exportar TINYINT(1) NOT NULL DEFAULT 0,
+        criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        CONSTRAINT fk_usuario_permissoes_usuario
+          FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+          ON DELETE CASCADE,
+        CONSTRAINT uq_usuario_departamento
+          UNIQUE (usuario_id, departamento)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
     const [admins] = await conn.query("SELECT COUNT(*) AS total FROM usuarios WHERE perfil = 'admin'");
     if (admins.at(0) && Number(admins.at(0).total) === 0) {
       await conn.query("UPDATE usuarios SET perfil = 'admin' ORDER BY id ASC LIMIT 1");
     }
+
     await conn.query(`
       CREATE TABLE IF NOT EXISTS clientes_pf (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -282,7 +318,7 @@ async function iniciarServidor() {
     }
   }));
 
-app.use(async (req, res, next) => {
+  app.use(async (req, res, next) => {
     try {
       res.locals.usuarioLogado = req.session.usuario || null;
       res.locals.empresa = await obterEmpresaAtiva(pool);
@@ -291,6 +327,8 @@ app.use(async (req, res, next) => {
       next(err);
     }
   });
+
+  app.use(carregarPermissoes);
 
   registerMarkdownEditorRoutes(app, { exigirAutenticacao, projectDir: __dirname });
   registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao });
@@ -325,12 +363,3 @@ iniciarServidor().catch((err) => {
   logger.fatal({ err }, 'Falha crítica ao iniciar o servidor ou o banco MySQL.');
   process.exitCode = 1;
 });
-
-
-
-
-
-
-
-
-

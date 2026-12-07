@@ -1,13 +1,37 @@
 /* =========================================================
    ARQUIVO: routes/orcamentos.js
-   Rotas de CRUD, exportação CSV/JSON e API de Orçamentos
-   Autor: Felipe Rodrigues - FullTime Technology
+
+   ROTAS DE CRUD, EXPORTAÇÃO CSV/JSON E API DE ORÇAMENTOS
+
+   Tecnologias:
+- Node.js
+- Express.js
+- MySQL2
+- EJS (Embedded JavaScript)
+
+   Tema:
+- Light
+- Dark
+- Auto
+
+   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');
 const { normalizarOrcamento } = require('../private/js/orcamentos-utils');
 const { formatarMoeda: formatarMoedaProduto } = require('../private/js/produtos-utils');
-const { dbConfig, DB_NAME, exigirAutenticacao, exigirPerfil, obterConexao, idValido, escaparCampoCSV, dataHoraParaMySQL: dataHoraOrcamentoParaMySQL, dataHoraDoMySQL: dataHoraOrcamentoDoMySQL, formatarDataBR: formatarDataBRProduto } = require('../private/js/shared');
+const {
+  dbConfig,
+  DB_NAME,
+  exigirAutenticacao,
+  obterConexao,
+  idValido,
+  escaparCampoCSV,
+  dataHoraParaMySQL: dataHoraOrcamentoParaMySQL,
+  dataHoraDoMySQL: dataHoraOrcamentoDoMySQL,
+  formatarDataBR: formatarDataBRProduto
+} = require('../private/js/shared');
+const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
 
 const router = express.Router();
 
@@ -98,8 +122,8 @@ async function inserirItensOrcamento(conn, id, itens) {
     );
   }
 }
-router.get('/orcamentos', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+
+router.get('/orcamentos', exigirAutenticacao, exigirPermissao('orcamentos', 'visualizar'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -120,8 +144,7 @@ router.get('/orcamentos', exigirAutenticacao,
   }
 });
 
-router.get('/orcamentos/exportar.json', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+router.get('/orcamentos/exportar.json', exigirAutenticacao, exigirPermissao('orcamentos', 'exportar'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -160,12 +183,12 @@ router.get('/orcamentos/exportar.json', exigirAutenticacao,
   }
 });
 
-router.get('/orcamentos/exportar.csv', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+router.get('/orcamentos/exportar.csv', exigirAutenticacao, exigirPermissao('orcamentos', 'exportar'), async (req, res) => {
   let conn;
+  const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const orcamentos = await consultarOrcamentos(conn);
+    const orcamentos = await consultarOrcamentos(conn, busca);
     const cabecalho = ['ID', 'Cliente', 'Quantidade de Itens', 'Valor Total', 'Cadastro', 'Alteração'];
     const linhas = [
       cabecalho.map(escaparCampoCSV).join(';'),
@@ -184,8 +207,7 @@ router.get('/orcamentos/exportar.csv', exigirAutenticacao,
   }
 });
 
-router.get('/orcamentos/novo', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.get('/orcamentos/novo', exigirAutenticacao, exigirPermissao('orcamentos', 'criar'), async (req, res) => {
   let conn;
   try {
     conn = await obterConexao();
@@ -197,9 +219,7 @@ router.get('/orcamentos/novo', exigirAutenticacao,
     if (conn) await conn.end();
   }
 });
-
-router.get('/orcamentos/:id/editar', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.get('/orcamentos/:id/editar', exigirAutenticacao, exigirPermissao('orcamentos', 'visualizar'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de orçamento inválido.');
 
@@ -217,8 +237,7 @@ router.get('/orcamentos/:id/editar', exigirAutenticacao,
   }
 });
 
-router.post('/orcamentos', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/orcamentos', exigirAutenticacao, exigirPermissao('orcamentos', 'criar'), async (req, res) => {
   let orcamento;
   try {
     orcamento = normalizarOrcamento(req.body);
@@ -257,8 +276,7 @@ router.post('/orcamentos', exigirAutenticacao,
   }
 });
 
-router.post('/orcamentos/:id', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/orcamentos/:id', exigirAutenticacao, exigirPermissao('orcamentos', 'editar'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).json({ erro: 'ID de orçamento inválido.' });
 
@@ -314,8 +332,7 @@ router.post('/orcamentos/:id', exigirAutenticacao,
   }
 });
 
-router.post('/orcamentos/:id/excluir', exigirAutenticacao,
-  exigirPerfil('admin'), async (req, res) => {
+router.post('/orcamentos/:id/excluir', exigirAutenticacao, exigirPermissao('orcamentos', 'excluir'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de orçamento inválido.');
 
@@ -333,8 +350,7 @@ router.post('/orcamentos/:id/excluir', exigirAutenticacao,
   }
 });
 
-router.get('/api/orcamentos', exigirAutenticacao,
-  exigirPerfil('admin', 'operador'), async (req, res) => {
+router.get('/api/orcamentos', exigirAutenticacao, exigirPermissao('orcamentos', 'visualizar'), async (req, res) => {
   let conn;
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
@@ -350,5 +366,3 @@ router.get('/api/orcamentos', exigirAutenticacao,
 });
 
 module.exports = router;
-
-

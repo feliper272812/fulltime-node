@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -24,76 +24,153 @@ Tema:
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const usuarioTabela = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioTabela || usuarioTabela.perfil === 'admin'; %>
-    <% const listaProdutos = (typeof locals !== 'undefined' && Array.isArray(locals.produtos)) ? locals.produtos : []; %>
-    <% const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
-    <% const formatarPreco = (typeof locals !== 'undefined' && typeof locals.formatarMoeda === 'function') ? locals.formatarMoeda : (v) => v ?? '0,00'; %>
-    <% const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function') ? locals.formatarDataBR : (v) => v || ''; %>
-    <main class="container-fluid">
-        <div class="card card-custom border-0">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center">Tabela de Produtos</h3>
+    <%
+        const usuarioTabela = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
+        const perfilAtual = usuarioTabela ? (usuarioTabela.perfil || 'admin') : 'admin';
+
+        const checarPermissaoProduto = (acao) => {
+            if (typeof temPermissao === 'function') {
+                return temPermissao('produtos', acao);
+            }
+            if (perfilAtual === 'admin' || perfilAtual === 'gerente') return true;
+            return acao === 'visualizar' || acao === 'exportar';
+        };
+
+        const podeVisualizarProduto = checarPermissaoProduto('visualizar');
+        const podeCriarProduto = checarPermissaoProduto('criar');
+        const podeEditarProduto = checarPermissaoProduto('editar');
+        const podeExcluirProduto = checarPermissaoProduto('excluir');
+
+        const listaProdutos = (typeof produtos !== 'undefined' && Array.isArray(produtos)) ? produtos : [];
+        const mensagemTabela = (typeof mensagem !== 'undefined' && mensagem) ? mensagem : null;
+        const buscaTabela = (typeof busca !== 'undefined' && busca) ? busca : '';
+        const formatarPreco = (typeof formatarMoeda === 'function') ? formatarMoeda : (v) => v ?? '0,00';
+        const formatarData = (typeof formatarDataBR === 'function') ? formatarDataBR : (v) => v || '';
+        const queryExportarCsv = new URLSearchParams({ q: buscaTabela }).toString();
+    %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4">Tabela de Produtos</h3>
+                <% if (!podeEditarProduto && !podeCriarProduto) { %>
+                    <span class="badge text-bg-warning text-dark">Perfil de Consulta</span>
+                <% } %>
             </div>
-            <div class="card-body">
-                <% if (mensagemTabela) { %><div class="alert alert-success" role="status"><%= mensagemTabela %></div><% } %>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <% if (podeEditar) { %>
-                        <a class="btn btn-success btn-sm" href="/produtos/novo">🆕 Novo</a>
-                    <% } %>
-                    <a class="btn btn-outline-success btn-sm" href="/produtos/exportar.csv?<%= new URLSearchParams({ q: buscaTabela }).toString() %>">📊 CSV</a>
-                    <span class="badge text-bg-secondary">Total: <strong><%= listaProdutos.length %></strong></span>
-                    <form class="input-group input-group-sm ms-md-auto" action="/produtos" method="get" style="max-width:420px">
-                        <input name="q" type="search" class="form-control" placeholder="Nome, código, SKU, marca, categoria ou estoque" value="<%= buscaTabela %>" aria-label="Pesquisar produtos">
-                        <button class="btn btn-outline-success" type="submit">🔍</button>
-                    </form>
-                </div>
+
+            <%- include('../partials/erp-toolbar', {
+                toolbar: {
+                    departamento: 'produtos',
+                    sticky: true,
+                    acoes: [
+                        { tipo: 'link', texto: 'Novo', icone: '🆕', classe: 'btn-success', href: '/produtos/novo', permissao: 'criar' },
+                        { tipo: 'link', texto: 'CSV', icone: '📊', classe: 'btn-outline-success', href: '/produtos/exportar.csv?' + queryExportarCsv, permissao: 'exportar' }
+                    ],
+                    total: listaProdutos.length,
+                    labelTotal: 'Total',
+                    busca: {
+                        action: '/produtos',
+                        name: 'q',
+                        valor: buscaTabela,
+                        placeholder: 'Nome, código, SKU, marca, categoria ou estoque',
+                        ariaLabel: 'Pesquisar produtos',
+                        temFiltroAtivo: Boolean(buscaTabela),
+                        urlLimpar: '/produtos'
+                    }
+                }
+            }) %>
+
+            <div class="card-body pt-2">
+                <% if (mensagemTabela) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        <%= mensagemTabela %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                <% } %>
+
                 <% if (listaProdutos.length === 0) { %>
-                    <div class="alert alert-info mb-0">
-                        Nenhum produto encontrado. <% if (podeEditar) { %><a href="/produtos/novo">Cadastrar agora</a><% } %>
+                    <div class="alert alert-info mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span>Nenhum produto encontrado<% if (buscaTabela) { %> para "<%= buscaTabela %>"<% } %>.</span>
+                        <div class="d-flex gap-2">
+                            <% if (buscaTabela) { %>
+                                <a class="btn btn-sm btn-outline-secondary" href="/produtos">Limpar filtro</a>
+                            <% } %>
+                            <% if (podeCriarProduto) { %>
+                                <a class="btn btn-sm btn-success" href="/produtos/novo">Cadastrar agora</a>
+                            <% } %>
+                        </div>
                     </div>
                 <% } else { %>
-                    <div class="table-responsive table-scroll shadow rounded border bg-body">
+                    <div class="table-responsive table-scroll shadow-sm rounded border bg-body">
                         <table class="table table-striped table-hover table-sm align-middle mb-0" style="min-width: 1800px;">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>ID</th><% if (podeEditar) { %><th>Ações</th><% } %><th>Status</th><th>Nome do Produto</th>
-                                    <th>Código</th><th>Código de Barras</th><th>SKU</th><th>Marca</th>
-                                    <th>Categoria</th><th>Unidade</th><th>NCM</th><th>CEST</th>
-                                    <th>Preço de Custo</th><th>Preço de Venda</th><th>Estoque</th>
-                                    <th>Estoque Mínimo</th><th>Descrição</th><th>Cadastro</th><th>Alteração</th>
+                                    <th class="ps-2">ID</th>
+                                    <th>Ações</th>
+                                    <th>Status</th>
+                                    <th>Nome do Produto</th>
+                                    <th>Código</th>
+                                    <th>Código de Barras</th>
+                                    <th>SKU</th>
+                                    <th>Marca</th>
+                                    <th>Categoria</th>
+                                    <th>Unidade</th>
+                                    <th>NCM</th>
+                                    <th>CEST</th>
+                                    <th>Preço de Custo</th>
+                                    <th>Preço de Venda</th>
+                                    <th>Estoque</th>
+                                    <th>Estoque Mínimo</th>
+                                    <th>Descrição</th>
+                                    <th>Cadastro</th>
+                                    <th class="pe-2">Alteração</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <% listaProdutos.forEach(produto => { %>
+                                    <%
+                                        const estoqueAtualNum = Number(produto.estoque ?? 0);
+                                        const estoqueMinNum = Number(produto.estoqueMinimo ?? 0);
+                                        const estoqueBaixo = estoqueMinNum > 0 && estoqueAtualNum <= estoqueMinNum;
+                                    %>
                                     <tr>
-                                        <td><%= produto.id %></td>
-                                        <% if (podeEditar) { %>
-                                            <td class="text-nowrap action-cell">
-                                                <a class="btn btn-sm btn-outline-primary py-0" href="/produtos/<%= produto.id %>/editar">Editar</a>
+                                        <td class="ps-2 text-muted"><%= produto.id %></td>
+                                        <td class="text-nowrap action-cell">
+                                            <% if (podeEditarProduto) { %>
+                                                <a class="btn btn-sm btn-outline-primary py-0" href="/produtos/<%= produto.id %>/editar" title="Editar produto">Editar</a>
+                                            <% } else if (podeVisualizarProduto) { %>
+                                                <a class="btn btn-sm btn-outline-secondary py-0" href="/produtos/<%= produto.id %>/editar" title="Visualizar ficha">Ver</a>
+                                            <% } %>
+
+                                            <% if (podeExcluirProduto) { %>
                                                 <form class="d-inline" method="post" action="/produtos/<%= produto.id %>/excluir" onsubmit="return confirm('Excluir este produto? Esta ação não pode ser desfeita.')">
-                                                    <button class="btn btn-sm btn-outline-danger py-0" type="submit">Excluir</button>
+                                                    <button class="btn btn-sm btn-outline-danger py-0" type="submit" title="Excluir produto">Excluir</button>
                                                 </form>
-                                            </td>
-                                        <% } %>
-                                        <td><span class="badge <%= produto.status === 'Ativo' ? 'text-bg-primary' : 'text-bg-warning' %>"><%= produto.status %></span></td>
-                                        <td><%= produto.nome %></td>
-                                        <td><%= produto.codigo %></td>
-                                        <td><%= produto.codigoBarras || '—' %></td>
-                                        <td><%= produto.sku || '—' %></td>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <span class="badge <%= produto.status === 'Ativo' ? 'text-bg-primary' : 'text-bg-warning' %>"><%= produto.status %></span>
+                                        </td>
+                                        <td class="fw-semibold"><%= produto.nome %></td>
+                                        <td class="text-nowrap"><%= produto.codigo %></td>
+                                        <td class="text-nowrap"><%= produto.codigoBarras || '—' %></td>
+                                        <td class="text-nowrap"><%= produto.sku || '—' %></td>
                                         <td><%= produto.marca || '—' %></td>
                                         <td><%= produto.categoria || '—' %></td>
                                         <td><%= produto.unidade %></td>
-                                        <td><%= produto.ncm || '—' %></td>
-                                        <td><%= produto.cest || '—' %></td>
-                                        <td><%= formatarPreco(produto.precoCusto) %></td>
-                                        <td><%= formatarPreco(produto.precoVenda) %></td>
-                                        <td><%= produto.estoque %></td>
-                                        <td><%= produto.estoqueMinimo %></td>
+                                        <td class="text-nowrap"><%= produto.ncm || '—' %></td>
+                                        <td class="text-nowrap"><%= produto.cest || '—' %></td>
+                                        <td class="text-nowrap"><%= formatarPreco(produto.precoCusto) %></td>
+                                        <td class="text-nowrap fw-semibold text-success-emphasis"><%= formatarPreco(produto.precoVenda) %></td>
+                                        <td class="text-nowrap">
+                                            <span class="<%= estoqueBaixo ? 'badge text-bg-danger' : '' %>" title="<%= estoqueBaixo ? 'Estoque igual ou abaixo do mínimo' : '' %>">
+                                                <%= produto.estoque %>
+                                            </span>
+                                        </td>
+                                        <td class="text-nowrap"><%= produto.estoqueMinimo %></td>
                                         <td class="text-truncate" style="max-width:180px" title="<%= produto.descricao %>"><%= produto.descricao || '—' %></td>
-                                        <td><%= formatarData(produto.dataCadastro) %></td>
-                                        <td><%= formatarData(produto.dataAlteracao) %></td>
+                                        <td class="text-nowrap"><%= formatarData(produto.dataCadastro) || '—' %></td>
+                                        <td class="pe-2 text-nowrap"><%= formatarData(produto.dataAlteracao) || '—' %></td>
                                     </tr>
                                 <% }) %>
                             </tbody>

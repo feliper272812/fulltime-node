@@ -1,14 +1,27 @@
 /* =========================================================
    ARQUIVO: routes/empresa.js
-   Gestão de Dados da Empresa (White-Label: MySQL + .env)
-   ========================================================= */
+
+   GESTÃO DE DADOS DA EMPRESA (WHITE-LABEL: MYSQL + .ENV)
+
+   Tecnologias:
+- Node.js
+- Express.js
+- MySQL2
+- EJS (Embedded JavaScript)
+
+   Tema:
+- Light
+- Dark
+- Auto
+
+   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= */
 
 const express = require('express');
 const router = express.Router();
 
 const {
   exigirAutenticacao,
-  exigirPerfil,
   obterConexao
 } = require('../private/js/shared');
 
@@ -25,9 +38,11 @@ const {
   ativarEmpresaPorId
 } = require('../private/js/empresa-config');
 
-router.use(exigirAutenticacao, exigirPerfil('admin'));
+const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
 
-router.get('/', async (req, res) => {
+router.use(exigirAutenticacao);
+
+router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
   let conexao;
   try {
     conexao = await obterConexao();
@@ -82,7 +97,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', (req, res, next) => {
+  const acao = String(req.body?.id || '').trim() ? 'editar' : 'criar';
+  return exigirPermissao('empresa', acao)(req, res, next);
+}, async (req, res) => {
   const idRaw = String(req.body.id || '').trim();
   const razaoSocial = String(req.body.razaoSocial || '').trim();
   const nomeFantasia = String(req.body.nomeFantasia || '').trim();
@@ -132,7 +150,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.post('/:id/ativar', async (req, res) => {
+router.post('/:id/ativar', exigirPermissao('empresa', 'editar'), async (req, res) => {
   const id = Number(req.params.id);
   let conexao;
   try {

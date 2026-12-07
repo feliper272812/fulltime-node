@@ -1,255 +1,307 @@
 #!/usr/bin/env bash
+# =========================================================
+#   ARQUIVO: iniciar_ambiente.sh
+#
+#   INICIALIZADOR DO AMBIENTE (NODE.JS, MYSQL/MARIADB E NGINX)
+#   COMPATÍVEL COM LINUX, UNIX, MACOS E ANDROID (TERMUX)
+#
+#   Tecnologias:
+#   - Bash / POSIX Shell (.sh)
+#   - Node.js / ExpressJS / Nodemon
+#   - MySQL 8.0+ / MariaDB (Termux/Linux)
+#   - Nginx (Proxy Reverso / Load Balancer)
+#
+#   Parâmetros (HELP):
+#   - ./iniciar_ambiente.sh          -> Modo normal padrão (4 instâncias Node + nginx-runtime.conf)
+#   - ./iniciar_ambiente.sh <N>      -> Modo normal com <N> instâncias (validado pelos limites reais de MySQL, Nginx e Hardware)
+#   - ./iniciar_ambiente.sh dev      -> Modo desenvolvimento (1 instância Node na porta 3001 com nodemon)
+#   - ./iniciar_ambiente.sh dev <N>  -> Modo desenvolvimento com <N> instâncias com nodemon
+#   - ./iniciar_ambiente.sh novo     -> Nova instalação (regenera o arquivo .env limpo e solicita empresa)
+#
+#   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+# =========================================================
 
-echo "========================================================"
-echo "  Iniciando Ambiente Portatil Linux (Sem Root/Sudo)"
-echo "========================================================"
+set -u
+
+DEV_MODE=0
+NEW_INSTALL=0
+INSTANCE_COUNT=""
+
+for arg in "$@"; do
+    case "${arg,,}" in
+        dev)
+            DEV_MODE=1
+            ;;
+        novo)
+            NEW_INSTALL=1
+            ;;
+        *)
+            if [[ "$arg" =~ ^[0-9]+$ ]]; then
+                INSTANCE_COUNT="$arg"
+            else
+                echo "[ERRO] Parametro invalido: \"$arg\". Use numero de instancias, \"dev\" ou \"novo\"."
+                exit 1
+            fi
+            ;;
+    esac
+done
+
+if [ -z "$INSTANCE_COUNT" ]; then
+    if [ "$DEV_MODE" -eq 1 ]; then
+        INSTANCE_COUNT=1
+    else
+        INSTANCE_COUNT=4
+    fi
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ -f "$SCRIPT_DIR/server.js" ]]; then
+if [ -f "$SCRIPT_DIR/server.js" ]; then
     PROJECT_DIR="$SCRIPT_DIR"
-    DEV_DIR="$(dirname "$PROJECT_DIR")"
+    DEV_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 else
-    DRIVE_ROOT="$SCRIPT_DIR"
-    DEV_DIR="$DRIVE_ROOT/dev"
+    DEV_DIR="$SCRIPT_DIR/dev"
     PROJECT_DIR="$DEV_DIR/fulltime-node"
 fi
-export NVM_DIR="$DEV_DIR/nvm"
-MYSQL_DIR="$DEV_DIR/mysql"
-NGINX_DIR="$DEV_DIR/nginx"
-RUN_DIR="$PROJECT_DIR/logs/runtime"
-NGINX_PID_FILE="$NGINX_DIR/logs/nginx-linux.pid"
-NODE_PIDS=()
 
-mkdir -p "$NVM_DIR" "$PROJECT_DIR" "$RUN_DIR"
-
-if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
-    if ! command -v curl >/dev/null 2>&1; then
-        echo "[ERRO] curl e necessario para instalar o NVM em $NVM_DIR."
-        exit 1
-    fi
-    echo "[INFO] NVM nao encontrado. Baixando e instalando no pendrive..."
-    PROFILE=/dev/null bash -c 'set -o pipefail; curl --fail --location --silent --show-error https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash' || {
-        echo "[ERRO] Falha ao instalar o NVM."
-        exit 1
-    }
+IS_ANDROID=0
+if [ -n "${PREFIX:-}" ] && [[ "$PREFIX" == *"com.termux"* ]]; then
+    IS_ANDROID=1
 fi
 
-if [[ -s "$NVM_DIR/nvm.sh" ]]; then
-    # shellcheck disable=SC1090
-    . "$NVM_DIR/nvm.sh"
+NODE_BIN="$(command -v node 2>/dev/null || echo "$DEV_DIR/nodejs/bin/node")"
+NPM_BIN="$(command -v npm 2>/dev/null || echo "$DEV_DIR/nodejs/bin/npm")"
+MYSQLD_BIN="$(command -v mysqld 2>/dev/null || command -v mariadbd 2>/dev/null || echo "$DEV_DIR/mysql/bin/mysqld")"
+MYSQLADMIN_BIN="$(command -v mysqladmin 2>/dev/null || command -v mariadb-admin 2>/dev/null || echo "$DEV_DIR/mysql/bin/mysqladmin")"
+MYSQL_BIN="$(command -v mysql 2>/dev/null || command -v mariadb 2>/dev/null || echo "$DEV_DIR/mysql/bin/mysql")"
+NGINX_BIN="$(command -v nginx 2>/dev/null || echo "$DEV_DIR/nginx/sbin/nginx")"
+
+if [ -d "$DEV_DIR/nginx/conf" ]; then
+    NGINX_DIR="$DEV_DIR/nginx"
+elif [ "$IS_ANDROID" -eq 1 ] && [ -d "$PREFIX/etc/nginx" ]; then
+    NGINX_DIR="$PREFIX/etc/nginx"
+else
+    NGINX_DIR="$PROJECT_DIR/nginx"
 fi
 
-if ! command -v node >/dev/null 2>&1; then
-    if ! command -v nvm >/dev/null 2>&1 || ! nvm install --lts || ! nvm use --lts; then
-        echo "[ERRO] Node.js LTS nao esta disponivel pelo NVM."
-        exit 1
-    fi
-fi
-if ! command -v npm >/dev/null 2>&1; then
-    echo "[ERRO] npm nao encontrado junto com o Node.js."
+ENV_FILE="$PROJECT_DIR/.env"
+RUNTIME_DIR="$PROJECT_DIR/logs/runtime"
+mkdir -p "$RUNTIME_DIR" "$PROJECT_DIR/logs"
+
+VERMELHO='\033[91m'
+VERDE='\033[92m'
+AMARELO='\033[93m'
+CIANO='\033[96m'
+MAGENTA='\033[95m'
+CINZA='\033[90m'
+NEGRITO='\033[1m'
+RESET='\033[0m'
+
+startup_failed() {
+    echo ""
+    echo -e "${VERMELHO}[ERRO]${RESET} Inicializacao interrompida. Verifique os caminhos e logs indicados acima."
     exit 1
-fi
-NODE_BIN="$(command -v node)"
+}
+# --- VERIFICACAO DE SINCRONIZACAO COM GITHUB ---
+if command -v git >/dev/null 2>&1 && [ -d "$PROJECT_DIR/.git" ]; then
+    echo "[GIT] Verificando sincronizacao com o GitHub..."
+    if ! git -C "$PROJECT_DIR" fetch origin --quiet >/dev/null 2>&1; then
+        echo "[AVISO] Nao foi possivel consultar o GitHub (modo offline). Seguindo com arquivos locais..."
+    else
+        GIT_BEHIND=$(git -C "$PROJECT_DIR" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+        GIT_AHEAD=$(git -C "$PROJECT_DIR" rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
+        GIT_DIRTY=$(git -C "$PROJECT_DIR" status --porcelain 2>/dev/null || true)
 
-if [[ ! -f "$PROJECT_DIR/server.js" ]]; then
-    echo "[ERRO] Aplicacao nao encontrada em $PROJECT_DIR."
-    exit 1
+        if [ "$GIT_BEHIND" = "0" ] && [ "$GIT_AHEAD" = "0" ] && [ -z "$GIT_DIRTY" ]; then
+            echo "[OK] Repositorio sincronizado com o GitHub."
+        else
+            echo ""
+            echo "============================================================"
+            echo "[ATENCAO] Este armazenamento nao esta sincronizado com o GitHub:"
+            [ "$GIT_BEHIND" != "0" ] && echo "  - Existem $GIT_BEHIND commit(s) novos no GitHub para baixar."
+            [ "$GIT_AHEAD" != "0" ] && echo "  - Existem $GIT_AHEAD commit(s) locais ainda nao enviados (git push)."
+            [ -n "$GIT_DIRTY" ] && echo "  - Existem arquivos modificados localmente ainda nao salvos."
+            echo "============================================================"
+            if [ "$GIT_BEHIND" != "0" ]; then
+                read -r -p "Deseja sincronizar (baixar atualizacoes do GitHub) agora? [S/N]: " RESP_GIT
+                if [[ "${RESP_GIT,,}" == "s" ]]; then
+                    echo "[GIT] Sincronizando com origin/main..."
+                    git -C "$PROJECT_DIR" pull --rebase origin main || startup_failed
+                    echo "[OK] Repositorio atualizado com sucesso!"
+                else
+                    echo "[GIT] Sincronizacao ignorada. Iniciando com a versao local atual..."
+                fi
+            fi
+            echo ""
+        fi
+    fi
 fi
 
-if [[ -z "${NGINX_BIN:-}" ]]; then
-    for candidate in "$NGINX_DIR/sbin/nginx" "$NGINX_DIR/nginx"; do
-        if [[ -x "$candidate" ]]; then
-            NGINX_BIN="$candidate"
+echo -e "${CIANO}========================================================${RESET}"
+if [ "$IS_ANDROID" -eq 1 ]; then
+    echo -e "${NEGRITO}  Iniciando Ambiente Portatil - Android (Termux)${RESET}"
+else
+    echo -e "${NEGRITO}  Iniciando Ambiente Portatil - Unix/Linux${RESET}"
+fi
+echo -e "${CIANO}========================================================${RESET}"
+
+[ "$DEV_MODE" -eq 1 ] && echo -e "${MAGENTA}[INFO]${RESET} Modo DEV: execucao com ${NEGRITO}nodemon${RESET}."
+[ "$NEW_INSTALL" -eq 1 ] && echo -e "${AMARELO}[INFO]${RESET} Modo NOVO: assumindo nova instalacao e regenerando arquivo ${NEGRITO}.env${RESET}..."
+
+[ ! -x "$NODE_BIN" ] && echo -e "${VERMELHO}[ERRO]${RESET} Node.js nao encontrado." && startup_failed
+[ ! -f "$PROJECT_DIR/server.js" ] && echo -e "${VERMELHO}[ERRO]${RESET} server.js nao encontrado em $PROJECT_DIR." && startup_failed
+[ ! -x "$NGINX_BIN" ] && echo -e "${VERMELHO}[ERRO]${RESET} Nginx nao encontrado." && startup_failed
+
+if [ "$NEW_INSTALL" -eq 1 ] || [ ! -f "$ENV_FILE" ]; then
+    echo -e "${CIANO}[INFO]${RESET} Gerando arquivo ${NEGRITO}.env${RESET} com nova SESSION_SECRET..."
+    "$NODE_BIN" "$PROJECT_DIR/scripts/gerar-env.js" "$PROJECT_DIR" || startup_failed
+else
+    echo -e "${VERDE}[OK]${RESET} Usando configuracao de sessao e ambiente existente (${CINZA}.env${RESET})."
+fi
+
+DB_NAME_DISPLAY="fulltime_db"
+if [ -f "$ENV_FILE" ]; then
+    VAL_DB=$(grep -E '^DB_NAME=' "$ENV_FILE" | head -n1 | cut -d'=' -f2- | tr -d '\r')
+    [ -n "$VAL_DB" ] && DB_NAME_DISPLAY="$VAL_DB"
+fi
+
+if [ ! -d "$PROJECT_DIR/node_modules/express" ]; then
+    echo -e "${AMARELO}[INFO]${RESET} Dependencias ausentes; executando ${NEGRITO}npm ci${RESET}..."
+    (cd "$PROJECT_DIR" && "$NPM_BIN" ci) || startup_failed
+fi
+
+echo -e "${CIANO}[INFO]${RESET} Iniciando MySQL/MariaDB..."
+if ! "$MYSQLADMIN_BIN" -h 127.0.0.1 -u root ping >/dev/null 2>&1; then
+    if [ "$IS_ANDROID" -eq 1 ]; then
+        mysqld_safe --datadir="$PREFIX/var/lib/mysql" >/dev/null 2>&1 &
+    elif [ -d "$DEV_DIR/mysql/data" ]; then
+        "$MYSQLD_BIN" --basedir="$DEV_DIR/mysql" --datadir="$DEV_DIR/mysql/data" >/dev/null 2>&1 &
+    else
+        "$MYSQLD_BIN" >/dev/null 2>&1 &
+    fi
+fi
+
+MYSQL_OK=0
+for _ in $(seq 1 60); do
+    if "$MYSQLADMIN_BIN" -h 127.0.0.1 -u root ping >/dev/null 2>&1; then
+        MYSQL_OK=1
+        break
+    fi
+    sleep 1
+done
+[ "$MYSQL_OK" -eq 0 ] && echo -e "${VERMELHO}[ERRO]${RESET} MySQL/MariaDB nao ficou pronto." && startup_failed
+echo -e "${VERDE}[OK]${RESET} Banco MySQL ${NEGRITO}\"$DB_NAME_DISPLAY\"${RESET} conectado e pronto!"
+
+# --- CALCULO REAL DOS LIMITES (MYSQL, NGINX E HARDWARE) ---
+MYSQL_MAX_CONN=$("$MYSQL_BIN" -h 127.0.0.1 -u root -N -e "SHOW VARIABLES LIKE 'max_connections';" 2>/dev/null | awk '{print $2}')
+[[ ! "$MYSQL_MAX_CONN" =~ ^[0-9]+$ ]] && MYSQL_MAX_CONN=151
+LIM_MYSQL=$(( (MYSQL_MAX_CONN - 20) / 15 ))
+[ "$LIM_MYSQL" -lt 1 ] && LIM_MYSQL=1
+
+NGINX_CONF_BASE="$NGINX_DIR/conf/nginx.conf"
+[ ! -f "$NGINX_CONF_BASE" ] && [ -f "$NGINX_DIR/nginx.conf" ] && NGINX_CONF_BASE="$NGINX_DIR/nginx.conf"
+NGINX_WORKERS=$(grep -E '^[[:space:]]*worker_processes[[:space:]]+[0-9]+' "$NGINX_CONF_BASE" 2>/dev/null | awk '{print $2}' | tr -d ';')
+NGINX_CONNS=$(grep -E '^[[:space:]]*worker_connections[[:space:]]+[0-9]+' "$NGINX_CONF_BASE" 2>/dev/null | awk '{print $2}' | tr -d ';')
+[[ ! "$NGINX_WORKERS" =~ ^[0-9]+$ ]] && NGINX_WORKERS=1
+[[ ! "$NGINX_CONNS" =~ ^[0-9]+$ ]] && NGINX_CONNS=1024
+LIM_NGINX=$(( (NGINX_WORKERS * NGINX_CONNS) / 32 ))
+[ "$LIM_NGINX" -lt 1 ] && LIM_NGINX=1
+
+RAM_MB_NODE=120
+[ "$DEV_MODE" -eq 1 ] && RAM_MB_NODE=220
+CPU_CORES=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+FREE_KB=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null || echo 2097152)
+FREE_MB=$(( (FREE_KB / 1024) - 512 ))
+[ "$FREE_MB" -lt "$RAM_MB_NODE" ] && FREE_MB="$RAM_MB_NODE"
+BY_RAM=$(( FREE_MB / RAM_MB_NODE ))
+BY_CPU=$(( CPU_CORES * 2 ))
+LIM_HW=$(( BY_RAM < BY_CPU ? BY_RAM : BY_CPU ))
+[ "$LIM_HW" -lt 1 ] && LIM_HW=1
+
+MAX_INSTANCES="$LIM_MYSQL"
+[ "$LIM_NGINX" -lt "$MAX_INSTANCES" ] && MAX_INSTANCES="$LIM_NGINX"
+[ "$LIM_HW" -lt "$MAX_INSTANCES" ] && MAX_INSTANCES="$LIM_HW"
+[ "$MAX_INSTANCES" -gt 64 ] && MAX_INSTANCES=64
+
+echo -e "${CIANO}[INFO]${RESET} Capacidade maxima calculada (MySQL/Nginx/Hardware): ${NEGRITO}${MAX_INSTANCES}${RESET} instancia(s)."
+
+while true; do
+    if [[ "$INSTANCE_COUNT" =~ ^[1-9][0-9]*$ ]] && [ "$INSTANCE_COUNT" -le "$MAX_INSTANCES" ]; then
+        break
+    fi
+    echo ""
+    echo -e "${VERMELHO}${NEGRITO}Instâncias de Servidor em excesso!${RESET} ${CINZA}(Limite maximo seguro: ${MAX_INSTANCES})${RESET}"
+    echo ""
+    read -r -p "Reentre um número de instâncias inferior: " INSTANCE_COUNT
+done
+LAST_NODE_PORT=$((3000 + INSTANCE_COUNT))
+NODE_PORTS=()
+for ((p=3001; p<=LAST_NODE_PORT; p++)); do
+    NODE_PORTS+=("$p")
+done
+
+# Gera nginx-runtime.conf dinamico baseado no nginx.conf existente
+NGINX_RUNTIME_CONF="$(dirname "$NGINX_CONF_BASE")/nginx-runtime.conf"
+if [ -f "$NGINX_CONF_BASE" ]; then
+    "$NODE_BIN" -e '
+      const fs = require("fs");
+      const [tplPath, outPath, ...ports] = process.argv.slice(1);
+      const tpl = fs.readFileSync(tplPath, "utf8");
+      const servers = ports.map(p => `        server 127.0.0.1:${p} max_fails=3 fail_timeout=10s;`).join("\n");
+      const upstream = `upstream fulltime_node {\n        ip_hash;\n${servers}\n    }`;
+      const out = tpl.replace(/upstream\s+fulltime_node\s*\{[^}]*\}/, upstream);
+      fs.writeFileSync(outPath, out, "utf8");
+    ' "$NGINX_CONF_BASE" "$NGINX_RUNTIME_CONF" || startup_failed
+fi
+
+if [ -f "$PROJECT_DIR/scripts/selecionar-empresa.js" ]; then
+    if [ "$NEW_INSTALL" -eq 1 ]; then
+        "$NODE_BIN" "$PROJECT_DIR/scripts/selecionar-empresa.js" --novo
+    else
+        "$NODE_BIN" "$PROJECT_DIR/scripts/selecionar-empresa.js"
+    fi
+fi
+
+echo -e "${CIANO}[INFO]${RESET} Iniciando ${NEGRITO}${INSTANCE_COUNT}${RESET} instancia(s) Node..."
+for p in "${NODE_PORTS[@]}"; do
+    PID_FILE="$RUNTIME_DIR/node-$p.pid"
+    LOG_OUT="$PROJECT_DIR/logs/stdout-$p.log"
+    if [ "$DEV_MODE" -eq 1 ]; then
+        (cd "$PROJECT_DIR" && PORT="$p" HOST="127.0.0.1" NODE_ENV="development" nohup "$NPM_BIN" run dev >"$LOG_OUT" 2>&1 & echo $! >"$PID_FILE")
+    else
+        (cd "$PROJECT_DIR" && PORT="$p" HOST="127.0.0.1" NODE_ENV="production" nohup "$NODE_BIN" "$PROJECT_DIR/server.js" >"$LOG_OUT" 2>&1 & echo $! >"$PID_FILE")
+    fi
+
+    NODE_READY=0
+    for _ in $(seq 1 60); do
+        if curl -fsS --noproxy "*" "http://127.0.0.1:$p/" >/dev/null 2>&1; then
+            NODE_READY=1
             break
         fi
-    done
-    if [[ -z "${NGINX_BIN:-}" ]]; then
-        NGINX_BIN="$(command -v nginx 2>/dev/null || true)"
-    fi
-fi
-if [[ -z "${NGINX_BIN:-}" || ! -x "$NGINX_BIN" ]]; then
-    echo "[ERRO] Nginx compativel com Linux nao foi encontrado."
-    echo "       O nginx.exe do Windows nao pode ser executado por este script."
-    echo "       Instale um binario Linux em $NGINX_DIR/sbin/nginx ou defina NGINX_BIN."
-    exit 1
-fi
-if [[ ! -f "$NGINX_DIR/conf/nginx.conf" ]]; then
-    echo "[ERRO] Configuracao Nginx nao encontrada em $NGINX_DIR/conf/nginx.conf."
-    exit 1
-fi
-mkdir -p "$NGINX_DIR/logs" "$NGINX_DIR/temp"
-
-if [[ ! -d "$PROJECT_DIR/node_modules/express" ]]; then
-    echo "[INFO] Dependencias ausentes; executando npm ci..."
-    (cd "$PROJECT_DIR" && npm ci) || {
-        echo "[ERRO] npm ci falhou."
-        exit 1
-    }
-fi
-
-if [[ -z "${SESSION_SECRET:-}" ]]; then
-    if ! SESSION_SECRET="$("$NODE_BIN" -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))")"; then
-        echo "[ERRO] Nao foi possivel gerar o segredo das sessoes."
-        exit 1
-    fi
-fi
-if [[ -z "$SESSION_SECRET" ]]; then
-    echo "[ERRO] SESSION_SECRET esta vazio."
-    exit 1
-fi
-export SESSION_SECRET
-
-"$NGINX_BIN" -p "$NGINX_DIR/" -c conf/nginx.conf -g "pid logs/nginx-linux.pid;" -t || {
-    echo "[ERRO] A configuracao do Nginx e invalida."
-    exit 1
-}
-
-port_is_open() {
-    (exec 3<>"/dev/tcp/127.0.0.1/$1") >/dev/null 2>&1
-}
-
-wait_for_port() {
-    local port="$1"
-    local attempts="${2:-90}"
-    local attempt
-    for ((attempt = 0; attempt < attempts; attempt++)); do
-        if port_is_open "$port"; then
-            return 0
-        fi
         sleep 1
     done
-    return 1
-}
-
-wait_for_mysql() {
-    local attempts="${1:-90}"
-    local attempt
-    for ((attempt = 0; attempt < attempts; attempt++)); do
-        if "$MYSQL_DIR/bin/mysqladmin" --protocol=tcp -h 127.0.0.1 -u root ping >/dev/null 2>&1; then
-            return 0
-        fi
-        sleep 1
-    done
-    return 1
-}
-
-is_our_nginx_running() {
-    [[ -f "$NGINX_PID_FILE" ]] || return 1
-    local pid
-    local actual_exe
-    local expected_exe
-    pid="$(cat "$NGINX_PID_FILE" 2>/dev/null)" || return 1
-    [[ "$pid" =~ ^[0-9]+$ && -e "/proc/$pid/exe" ]] || return 1
-    actual_exe="$(readlink -f "/proc/$pid/exe" 2>/dev/null)" || return 1
-    expected_exe="$(readlink -f "$NGINX_BIN" 2>/dev/null)" || return 1
-    [[ "$actual_exe" == "$expected_exe" ]]
-}
-
-for port in 3001 3002 3003 3004; do
-    if port_is_open "$port"; then
-        echo "[ERRO] A porta $port ja esta em uso. Verifique as instancias Node existentes."
-        exit 1
-    fi
+    [ "$NODE_READY" -eq 0 ] && echo -e "${VERMELHO}[ERRO]${RESET} A instancia Node na porta ${NEGRITO}$p${RESET} nao ficou pronta." && startup_failed
+    echo -e "${VERDE}[OK]${RESET} Node ouvindo em ${NEGRITO}127.0.0.1:$p${RESET}"
 done
 
-NGINX_RUNNING=0
-if is_our_nginx_running; then
-    NGINX_RUNNING=1
-else
-    rm -f "$NGINX_PID_FILE"
-    if port_is_open 8080; then
-        echo "[ERRO] A porta 8080 ja esta em uso por outro processo."
-        exit 1
+if [ -f "$NGINX_RUNTIME_CONF" ]; then
+    mkdir -p "$NGINX_DIR/logs" "$NGINX_DIR/temp"
+    "$NGINX_BIN" -p "$NGINX_DIR/" -c "conf/nginx-runtime.conf" -g "pid logs/nginx-runtime.pid;" -t >/dev/null 2>&1 || startup_failed
+    if [ -f "$NGINX_DIR/logs/nginx-runtime.pid" ] && kill -0 "$(cat "$NGINX_DIR/logs/nginx-runtime.pid")" 2>/dev/null; then
+        "$NGINX_BIN" -p "$NGINX_DIR/" -c "conf/nginx-runtime.conf" -g "pid logs/nginx-runtime.pid;" -s reload || startup_failed
+    else
+        "$NGINX_BIN" -p "$NGINX_DIR/" -c "conf/nginx-runtime.conf" -g "pid logs/nginx-runtime.pid;" || startup_failed
     fi
+    echo -e "${VERDE}[OK]${RESET} Nginx ouvindo em ${NEGRITO}http://localhost:8080${RESET}"
 fi
 
-cleanup_nodes() {
-    local pid
-    for pid in "${NODE_PIDS[@]}"; do
-        kill "$pid" 2>/dev/null || true
-    done
-}
-
-start_node_instance() {
-    local port="$1"
-    PORT="$port" HOST=127.0.0.1 SESSION_SECRET="$SESSION_SECRET" \
-        nohup "$NODE_BIN" "$PROJECT_DIR/server.js" >"$RUN_DIR/node-$port.log" 2>&1 &
-    local pid=$!
-    NODE_PIDS+=("$pid")
-    printf '%s\n' "$pid" > "$RUN_DIR/node-$port.pid"
-    if ! wait_for_port "$port" 90; then
-        echo "[ERRO] A instancia Node na porta $port nao ficou pronta."
-        tail -n 40 "$RUN_DIR/node-$port.log"
-        return 1
-    fi
-    echo "[OK] Node ouvindo em 127.0.0.1:$port (PID: $pid)"
-}
-
-if [[ -x "$MYSQL_DIR/bin/mysqld" && -x "$MYSQL_DIR/bin/mysqladmin" ]]; then
-    if [[ ! -d "$MYSQL_DIR/data" ]]; then
-        echo "[INFO] Inicializando banco de dados MySQL..."
-        "$MYSQL_DIR/bin/mysqld" --initialize-insecure --basedir="$MYSQL_DIR" --datadir="$MYSQL_DIR/data" || {
-            echo "[ERRO] Falha ao inicializar o MySQL."
-            exit 1
-        }
-    fi
-
-    if ! wait_for_mysql 1; then
-        echo "[INFO] Iniciando MySQL..."
-        nohup "$MYSQL_DIR/bin/mysqld" --basedir="$MYSQL_DIR" --datadir="$MYSQL_DIR/data" \
-            --socket="$MYSQL_DIR/mysql.sock" --port=3306 >"$RUN_DIR/mysql.log" 2>&1 &
-        printf '%s\n' "$!" > "$RUN_DIR/mysql.pid"
-    fi
-    if ! wait_for_mysql 90; then
-        echo "[ERRO] MySQL nao ficou pronto. Consulte $RUN_DIR/mysql.log."
-        cleanup_nodes
-        exit 1
-    fi
-else
-    echo "[ERRO] mysqld/mysqladmin Linux nao encontrados em $MYSQL_DIR/bin."
-    exit 1
-fi
-
-echo "[INFO] Iniciando quatro instancias Node..."
-for port in 3001 3002 3003 3004; do
-    if ! start_node_instance "$port"; then
-        cleanup_nodes
-        exit 1
-    fi
-done
-
-if [[ "$NGINX_RUNNING" -eq 1 ]]; then
-    echo "[INFO] Recarregando o Nginx..."
-    "$NGINX_BIN" -p "$NGINX_DIR/" -c conf/nginx.conf -g "pid logs/nginx-linux.pid;" -s reload || {
-        echo "[ERRO] Nao foi possivel recarregar o Nginx."
-        cleanup_nodes
-        exit 1
-    }
-else
-    echo "[INFO] Iniciando o Nginx..."
-    "$NGINX_BIN" -p "$NGINX_DIR/" -c conf/nginx.conf -g "pid logs/nginx-linux.pid;" || {
-        echo "[ERRO] Nao foi possivel iniciar o Nginx."
-        cleanup_nodes
-        exit 1
-    }
-fi
-
-if ! wait_for_port 8080 30; then
-    echo "[ERRO] O proxy Nginx nao respondeu em http://127.0.0.1:8080/."
-    cleanup_nodes
-    exit 1
-fi
-
-unset SESSION_SECRET PORT HOST
 echo ""
-echo "========================================================"
-echo "  Ambiente Pronto!"
-echo "========================================================"
-echo "  Aplicacao: http://localhost:8080"
-echo "  Instancias Node: 127.0.0.1:3001, :3002, :3003 e :3004"
-echo "  Logs e PIDs: $RUN_DIR"
-echo "  Parar o Nginx: $NGINX_BIN -p $NGINX_DIR/ -c conf/nginx.conf -g 'pid logs/nginx-linux.pid;' -s stop"
-echo "========================================================"
+echo -e "${VERDE}========================================================${RESET}"
+echo -e "${NEGRITO}${VERDE}  Sistema Pronto!${RESET}"
+echo -e "${VERDE}========================================================${RESET}"
+[ "$DEV_MODE" -eq 1 ] && echo -e "  Modo: ${MAGENTA}DEV (nodemon)${RESET}"
+[ "$NEW_INSTALL" -eq 1 ] && echo -e "  Instalacao: ${AMARELO}NOVO (.env gerado automaticamente)${RESET}"
+echo -e "  Acesse agora: ${CIANO}${NEGRITO}http://localhost:8080${RESET}"
+echo -e "  Instancias Node (${INSTANCE_COUNT}): ${VERDE}3001 ate ${LAST_NODE_PORT}${RESET}"
+echo -e "  Logs das aplicacoes: ${CINZA}\"$PROJECT_DIR/logs\"${RESET}"
+echo -e "${VERDE}========================================================${RESET}"
 echo ""
-
-exec "${SHELL:-/bin/bash}" -i

@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -20,13 +20,13 @@ Tema:
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <% const ordemForm = (typeof locals !== 'undefined' && locals.ordem) ? locals.ordem : {}; %>
+    <% const ordemForm = (typeof ordem !== 'undefined' && ordem) ? ordem : {}; %>
     <%- include('../partials/head', { pageTitle: `${ordemForm.id ? 'Editar' : 'Nova'} Ordem de Serviço` }) %>
     <style>
         .assinatura { border-top: 1px solid #555; padding-top: 8px; text-align: center; margin: 60px 24px 0; }
         @media print {
             body { padding: 0 !important; background: #fff !important; color: #000 !important; }
-            .navbar, .toolbar, .footer, .nao-imprimir { display: none !important; }
+            .navbar, .nao-imprimir, .footer { display: none !important; }
             .card-custom { box-shadow: none !important; border: 0 !important; }
             .card-header { display: none !important; }
             .form-control, .form-select { border: 1px solid #000 !important; }
@@ -35,157 +35,205 @@ Tema:
 </head>
 <body>
     <%- include('../partials/navbar') %>
-    <% const totalOrdensForm = (typeof locals !== 'undefined' && typeof locals.totalOrdens !== 'undefined') ? locals.totalOrdens : 0; %>
-    <% const mensagemForm = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const empresaForm = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {}; %>
-    <% const listaStatusOrdens = (typeof locals !== 'undefined' && Array.isArray(locals.statusOrdens)) ? locals.statusOrdens : ['Aberta', 'Em Andamento', 'Finalizada', 'Cancelada']; %>
-    <% const listaPrioridades = (typeof locals !== 'undefined' && Array.isArray(locals.prioridades)) ? locals.prioridades : ['Baixa', 'Normal', 'Alta', 'Urgente']; %>
-    <% const usuarioAtualForm = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioAtualForm || usuarioAtualForm.perfil === 'admin'; %>
-    <main class="container-fluid px-2">
-        <div class="card card-custom border-0 mt-3">
-            <div class="card-header bg-success text-white">
-                <h3 class="mb-0 text-center"><%= ordemForm.id ? 'Editar Ordem de Serviço' : 'Formulário de Ordens de Serviço' %></h3>
+    <%
+        const totalOrdensForm = (typeof totalOrdens !== 'undefined') ? totalOrdens : 0;
+        const mensagemForm = (typeof mensagem !== 'undefined' && mensagem) ? mensagem : null;
+        const empresaForm = (typeof empresa !== 'undefined' && empresa) ? empresa : {};
+        const listaStatusOrdens = (typeof statusOrdens !== 'undefined' && Array.isArray(statusOrdens))
+            ? statusOrdens
+            : ['Aberta', 'Em Andamento', 'Finalizada', 'Cancelada'];
+        const listaPrioridades = (typeof prioridades !== 'undefined' && Array.isArray(prioridades))
+            ? prioridades
+            : ['Baixa', 'Normal', 'Alta', 'Urgente'];
+        const usuarioAtualForm = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
+        const perfilAtualForm = usuarioAtualForm ? (usuarioAtualForm.perfil || 'admin') : 'admin';
+        const ehEdicao = Boolean(ordemForm.id);
+
+        const checarPermissaoOS = (acao) => {
+            if (typeof temPermissao === 'function') return temPermissao('ordens_servico', acao);
+            if (perfilAtualForm === 'admin' || perfilAtualForm === 'gerente') return true;
+            return acao === 'visualizar' || acao === 'exportar';
+        };
+
+        const podeCriarOS = checarPermissaoOS('criar');
+        const podeEditarOS = checarPermissaoOS('editar');
+        const podeSalvarFormulario = ehEdicao ? podeEditarOS : podeCriarOS;
+    %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4"><%= ehEdicao ? 'Editar Ordem de Serviço' : 'Formulário de Ordens de Serviço' %></h3>
+                <% if (!podeSalvarFormulario) { %>
+                    <span class="badge text-bg-warning text-dark">Modo Somente Leitura</span>
+                <% } %>
             </div>
-            <div class="toolbar sticky-top bg-body pt-2 pb-2 mb-3 border-bottom nao-imprimir" style="z-index:1020">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <% if (podeEditar) { %>
-                        <a href="/os/novo" class="btn btn-sm btn-primary text-light">➕ Nova OS</a>
-                        <button type="submit" form="formOrdemServico" class="btn btn-sm btn-secondary text-light">💾 Salvar</button>
-                        <button type="reset" form="formOrdemServico" class="btn btn-sm btn-outline-secondary">🧹 Limpar</button>
-                    <% } %>
-                    <button type="button" class="btn btn-sm btn-dark" onclick="window.print()">🖨️ Imprimir</button>
-                    <a href="/os" class="btn btn-sm btn-outline-success">📋 Tabela de O.S.</a>
-                    <span class="badge text-bg-secondary p-2">Total de O.S.: <strong><%= totalOrdensForm %></strong></span>
-                </div>
+
+            <div class="nao-imprimir">
+                <%- include('../partials/erp-toolbar', {
+                    toolbar: {
+                        departamento: 'ordens_servico',
+                        sticky: true,
+                        acoes: [
+                            { tipo: 'link', texto: 'Nova OS', icone: '🆕', classe: 'btn-primary', href: '/os/novo', permissao: 'criar' },
+                            { tipo: 'submit', texto: 'Salvar', icone: '💾', classe: 'btn-success', form: 'formOrdemServico', permissao: ehEdicao ? 'editar' : 'criar' },
+                            { tipo: 'button', texto: 'Limpar', icone: '🧹', classe: 'btn-outline-secondary', onclick: "if(confirm('Deseja limpar os campos?')) document.getElementById('formOrdemServico').reset()", permissao: 'criar' },
+                            { tipo: 'button', texto: 'Imprimir', icone: '🖨️', classe: 'btn-dark', onclick: 'window.print()' },
+                            { tipo: 'link', texto: 'Tabela de O.S.', icone: '📋', classe: 'btn-outline-success', href: '/os', permissao: 'visualizar' }
+                        ],
+                        total: totalOrdensForm,
+                        labelTotal: 'Total de O.S.'
+                    }
+                }) %>
             </div>
-            <div class="card-body">
-                <% if (mensagemForm) { %><div class="alert alert-danger" role="alert"><%= mensagemForm %></div><% } %>
+            <div class="card-body pt-2">
+                <% if (mensagemForm) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <%= mensagemForm %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                <% } %>
+
+                <% if (!podeSalvarFormulario) { %>
+                    <div class="alert alert-info nao-imprimir" role="alert">
+                        Você está visualizando esta Ordem de Serviço em <strong>modo somente leitura</strong> conforme as permissões do seu perfil.
+                    </div>
+                <% } %>
+
                 <div id="cabecalho-impressao-timbrado" class="text-center mb-3">
                     <h2 class="fw-bold text-success mb-1 text-uppercase"><%= empresaForm.nomeFantasia || 'FullTime Technology' %></h2>
                     <p class="text-muted small mb-0"><%= empresaForm.razaoSocial || '' %><% if (empresaForm.cnpj) { %> &bull; CNPJ: <%= empresaForm.cnpj %><% } %></p>
                     <p class="text-muted small mb-2"><%= [empresaForm.cidade, empresaForm.uf].filter(Boolean).join('/') %><% if (empresaForm.telefone) { %> &bull; Tel: <%= empresaForm.telefone %><% } %><% if (empresaForm.email) { %> &bull; <%= empresaForm.email %><% } %></p>
                     <h4 class="fw-semibold border-top border-bottom py-1 text-uppercase text-secondary">Ordem de Serviço</h4>
                 </div>
-                <form id="formOrdemServico" method="post" action="<%= ordemForm.id ? `/os/${ordemForm.id}` : '/os' %>" autocomplete="off">
-                    <section>
-                        <h5 class="titulo-secao">Dados da Ordem de Serviço</h5>
-                        <div class="row">
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="numeroOS">Número da OS</label>
-                                <input id="numeroOS" class="form-control bg-body-secondary text-muted" value="<%= ordemForm.id ? String(ordemForm.id).padStart(6, '0') : '(gerado ao salvar)' %>" disabled>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="dataAbertura">Data de Abertura</label>
-                                <input id="dataAbertura" name="dataAbertura" type="date" class="form-control" value="<%= ordemForm.dataAbertura || '' %>" required>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="status">Status</label>
-                                <select id="status" name="status" class="form-select">
-                                    <% listaStatusOrdens.forEach(status => { %>
-                                        <option value="<%= status %>" <%= ordemForm.status === status ? 'selected' : '' %>><%= status %></option>
-                                    <% }) %>
-                                </select>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="prioridade">Prioridade</label>
-                                <select id="prioridade" name="prioridade" class="form-select">
-                                    <% listaPrioridades.forEach(prioridade => { %>
-                                        <option value="<%= prioridade %>" <%= ordemForm.prioridade === prioridade ? 'selected' : '' %>><%= prioridade %></option>
-                                    <% }) %>
-                                </select>
-                            </div>
-                        </div>
-                    </section>
 
-                    <section>
-                        <h5 class="titulo-secao mt-4">Dados do Cliente</h5>
-                        <div class="row">
-                            <div class="col-md-8 mb-3">
-                                <label class="form-label" for="cliente">Nome do Cliente</label>
-                                <div class="input-group">
-                                    <input id="cliente" name="cliente" type="text" class="form-control" maxlength="255" value="<%= ordemForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
-                                    <button type="button" class="btn btn-outline-success" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; const tel = document.getElementById('telefone'); if (tel) tel.value = c.celular || c.telefone || ''; } })">🔍 Buscar Cliente</button>
+                <form id="formOrdemServico" method="post" action="<%= ordemForm.id ? `/os/${ordemForm.id}` : '/os' %>" autocomplete="off">
+                    <fieldset <%= !podeSalvarFormulario ? 'disabled' : '' %> class="border-0 p-0 m-0">
+
+                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Dados da Ordem de Serviço</h5>
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label" for="numeroOS">Número da OS</label>
+                                    <input id="numeroOS" class="form-control bg-body-secondary text-muted" value="<%= ordemForm.id ? String(ordemForm.id).padStart(6, '0') : '(gerado ao salvar)' %>" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold" for="dataAbertura">Data de Abertura <span class="text-danger">*</span></label>
+                                    <input id="dataAbertura" name="dataAbertura" type="date" class="form-control" value="<%= ordemForm.dataAbertura || '' %>" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="status">Status</label>
+                                    <select id="status" name="status" class="form-select">
+                                        <% listaStatusOrdens.forEach(status => { %>
+                                            <option value="<%= status %>" <%= ordemForm.status === status ? 'selected' : '' %>><%= status %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="prioridade">Prioridade</label>
+                                    <select id="prioridade" name="prioridade" class="form-select">
+                                        <% listaPrioridades.forEach(prioridade => { %>
+                                            <option value="<%= prioridade %>" <%= ordemForm.prioridade === prioridade ? 'selected' : '' %>><%= prioridade %></option>
+                                        <% }) %>
+                                    </select>
                                 </div>
                             </div>
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label" for="telefone">Telefone</label>
-                                <input id="telefone" name="telefone" type="tel" class="form-control" maxlength="30" value="<%= ordemForm.telefone || '' %>" placeholder="(51) 90000-0000">
-                            </div>
-                        </div>
-                    </section>
-                    <section>
-                        <h5 class="titulo-secao mt-4">Equipamento / Produto</h5>
-                        <div class="row">
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label" for="equipamento">Equipamento</label>
-                                <input id="equipamento" name="equipamento" type="text" class="form-control" maxlength="150" value="<%= ordemForm.equipamento || '' %>" placeholder="Notebook, celular, impressora...">
-                            </div>
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label" for="marca">Marca</label>
-                                <input id="marca" name="marca" type="text" class="form-control" maxlength="100" value="<%= ordemForm.marca || '' %>" placeholder="Marca">
-                            </div>
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label" for="modelo">Modelo</label>
-                                <input id="modelo" name="modelo" type="text" class="form-control" maxlength="100" value="<%= ordemForm.modelo || '' %>" placeholder="Modelo">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="numeroSerie">Número de Série</label>
-                                <input id="numeroSerie" name="numeroSerie" type="text" class="form-control" maxlength="150" value="<%= ordemForm.numeroSerie || '' %>" placeholder="Número de série">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="acessorios">Acessórios</label>
-                                <input id="acessorios" name="acessorios" type="text" class="form-control" maxlength="5000" value="<%= ordemForm.acessorios || '' %>" placeholder="Fonte, cabo, bateria...">
-                            </div>
-                        </div>
-                    </section>
-                    <section>
-                        <h5 class="titulo-secao mt-4">Relato do Problema</h5>
-                        <textarea id="relatoProblema" name="relatoProblema" class="form-control" rows="5" maxlength="10000" placeholder="Descreva o defeito informado pelo cliente..." required><%= ordemForm.relatoProblema || '' %></textarea>
-                    </section>
+                        </section>
 
-                    <section>
-                        <h5 class="titulo-secao mt-4">Serviço Executado</h5>
-                        <textarea id="servicoExecutado" name="servicoExecutado" class="form-control" rows="5" maxlength="10000" placeholder="Descreva os serviços realizados..."><%= ordemForm.servicoExecutado || '' %></textarea>
-                    </section>
+                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Dados do Cliente</h5>
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label fw-semibold" for="cliente">Nome do Cliente <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input id="cliente" name="cliente" type="text" class="form-control" maxlength="255" value="<%= ordemForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
+                                        <button type="button" class="btn btn-outline-success nao-imprimir" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; const tel = document.getElementById('telefone'); if (tel) tel.value = c.celular || c.telefone || ''; } })">🔍 Buscar Cliente</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="telefone">Telefone</label>
+                                    <input id="telefone" name="telefone" type="tel" class="form-control" maxlength="30" value="<%= ordemForm.telefone || '' %>" placeholder="(51) 90000-0000">
+                                </div>
+                            </div>
+                        </section>
 
-                    <section>
-                        <h5 class="titulo-secao mt-4">Valores</h5>
-                        <div class="row">
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="maoDeObra">Mão de Obra (R$)</label>
-                                <input id="maoDeObra" name="maoDeObra" type="number" min="0" max="9999999999.99" step="0.01" class="form-control valor-os" value="<%= ordemForm.maoDeObra ?? '' %>">
+                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Equipamento / Produto</h5>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label" for="equipamento">Equipamento</label>
+                                    <input id="equipamento" name="equipamento" type="text" class="form-control" maxlength="150" value="<%= ordemForm.equipamento || '' %>" placeholder="Notebook, celular, impressora...">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="marca">Marca</label>
+                                    <input id="marca" name="marca" type="text" class="form-control" maxlength="100" value="<%= ordemForm.marca || '' %>" placeholder="Marca">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="modelo">Modelo</label>
+                                    <input id="modelo" name="modelo" type="text" class="form-control" maxlength="100" value="<%= ordemForm.modelo || '' %>" placeholder="Modelo">
+                                </div>
                             </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="pecas">Peças (R$)</label>
-                                <input id="pecas" name="pecas" type="number" min="0" max="9999999999.99" step="0.01" class="form-control valor-os" value="<%= ordemForm.pecas ?? '' %>">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="numeroSerie">Número de Série</label>
+                                    <input id="numeroSerie" name="numeroSerie" type="text" class="form-control" maxlength="150" value="<%= ordemForm.numeroSerie || '' %>" placeholder="Número de série">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="acessorios">Acessórios</label>
+                                    <input id="acessorios" name="acessorios" type="text" class="form-control" maxlength="5000" value="<%= ordemForm.acessorios || '' %>" placeholder="Fonte, cabo, bateria...">
+                                </div>
                             </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="desconto">Desconto (R$)</label>
-                                <input id="desconto" name="desconto" type="number" min="0" max="9999999999.99" step="0.01" class="form-control valor-os" value="<%= ordemForm.desconto ?? '' %>">
+                        </section>
+                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Relato do Problema</h5>
+                            <textarea id="relatoProblema" name="relatoProblema" class="form-control" rows="4" maxlength="10000" placeholder="Descreva o defeito informado pelo cliente..." required><%= ordemForm.relatoProblema || '' %></textarea>
+                        </section>
+
+                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Serviço Executado</h5>
+                            <textarea id="servicoExecutado" name="servicoExecutado" class="form-control" rows="4" maxlength="10000" placeholder="Descreva os serviços realizados..."><%= ordemForm.servicoExecutado || '' %></textarea>
+                        </section>
+
+                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Valores</h5>
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label" for="maoDeObra">Mão de Obra (R$)</label>
+                                    <input id="maoDeObra" name="maoDeObra" type="number" min="0" max="9999999999.99" step="0.01" class="form-control valor-os" value="<%= ordemForm.maoDeObra ?? '' %>">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="pecas">Peças (R$)</label>
+                                    <input id="pecas" name="pecas" type="number" min="0" max="9999999999.99" step="0.01" class="form-control valor-os" value="<%= ordemForm.pecas ?? '' %>">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="desconto">Desconto (R$)</label>
+                                    <input id="desconto" name="desconto" type="number" min="0" max="9999999999.99" step="0.01" class="form-control valor-os" value="<%= ordemForm.desconto ?? '' %>">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="valorTotal">Valor Total (R$)</label>
+                                    <input id="valorTotal" type="number" class="form-control bg-body-secondary text-success fw-bold" value="<%= ordemForm.valorTotal ?? '' %>" disabled>
+                                </div>
                             </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="valorTotal">Valor Total (R$)</label>
-                                <input id="valorTotal" type="number" class="form-control bg-body-secondary fw-bold" value="<%= ordemForm.valorTotal ?? '' %>" disabled>
-                            </div>
+                            <div id="erroDesconto" class="form-text text-danger d-none mt-2">O desconto não pode ser maior que a soma da mão de obra e das peças.</div>
+                        </section>
+
+                        <section class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Observações</h5>
+                            <textarea id="observacoes" name="observacoes" class="form-control" rows="3" maxlength="10000" placeholder="Observações internas ou adicionais..."><%= ordemForm.observacoes || '' %></textarea>
+                        </section>
+
+                        <div class="row mt-4">
+                            <div class="col-md-6"><div class="assinatura">Assinatura do Cliente</div></div>
+                            <div class="col-md-6"><div class="assinatura">Assinatura do Técnico</div></div>
                         </div>
-                        <div id="erroDesconto" class="form-text text-danger d-none">O desconto não pode ser maior que a soma da mão de obra e das peças.</div>
-                    </section>
 
-                    <section>
-                        <h5 class="titulo-secao mt-4">Observações</h5>
-                        <textarea id="observacoes" name="observacoes" class="form-control" rows="4" maxlength="10000" placeholder="Observações internas ou adicionais..."><%= ordemForm.observacoes || '' %></textarea>
-                    </section>
+                        <% if (podeSalvarFormulario) { %>
+                            <div class="d-grid d-md-none mt-4 nao-imprimir">
+                                <button type="submit" class="btn btn-primary">Salvar Ordem de Serviço</button>
+                            </div>
+                        <% } %>
 
-                    <div class="row mt-4">
-                        <div class="col-md-6"><div class="assinatura">Assinatura do Cliente</div></div>
-                        <div class="col-md-6"><div class="assinatura">Assinatura do Técnico</div></div>
-                    </div>
-                    <% if (podeEditar) { %>
-                        <div class="d-grid d-md-none mt-4 nao-imprimir">
-                            <button type="submit" class="btn btn-primary">Salvar Ordem de Serviço</button>
-                        </div>
-                    <% } %>
+                    </fieldset>
                 </form>
             </div>
         </div>
@@ -196,4 +244,3 @@ Tema:
     <script src="/js/buscar-cliente-modal.js"></script>
 </body>
 </html>
-
