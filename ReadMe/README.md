@@ -1,30 +1,54 @@
 # 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
-
+---
 Uma aplicação web full‑stack que combina:
+---
+---
 - **Node.js/Express** (EJS) em 4 instâncias clusterizadas
 - **MySQL** portátil como banco de dados
 - **NGINX** como proxy reverso e load‑balancer
 - Front‑end em **HTML 5**, **CSS 3** (Bootstrap 5) e **JavaScript ES6**
 
+---
 ## Pré‑requisitos
-
+---
 - **Baixar o zip com os binários do Node.js** (Descompactar em `/dev/nodejs`, inclui npm)
-
 - **Baixar o zip com os binários do MySQL** (Descompactar em `/dev/mysql`)
-
 - **Baixar o zip com os binários do NGINX** (Descompactar em `/dev/nginx`)
-
 - Permissão para abrir portas acima de 1024 (execução sem privilégios de administrador)
-
+---
 ## 🚀 Instalação do Zero (Sem Conta GitHub)
+---
+### 1️⃣ Baixar ou clonar o repositório
 
-### 1️⃣ Clonar o repositório
+#### Com Git instalado (via terminal)
 ```powershell
-git clone https://github.com fulltime-node
+git clone https://github.com
 cd fulltime-node
 ```
 *(O `git clone` cria a pasta `fulltime-node` automaticamente e baixa todo o código sem exigir login).*
-***Sem Git instalado (via navegador):** Acesse o repositório no GitHub, clique em **`<> Code` → `Download ZIP`** e extraia o conteúdo como `fulltime-node` dentro da pasta desejada (`D:\dev\fulltime-node` ou `C:\Projetos\fulltime-node`).
+
+---
+#### Sem Git instalado (alternativas via navegador)
+---
+1. **Baixar o código completo (Download ZIP)**
+   Ideal se você só precisa dos arquivos atualizados na pasta do projeto (`D:\dev\fulltime-node`):
+   1. Acesse a página do repositório no GitHub pelo navegador.
+   2. Clique no botão verde **`<> Code`**.
+   3. Selecione **`Download ZIP`**.
+   4. Extraia o arquivo baixado (ele virá como `fulltime-node-main.zip`) e renomeie a pasta extraída para `fulltime-node`.
+   > **Nota:** Essa opção baixa apenas os arquivos atuais, sem a pasta oculta `.git` de histórico de commits.
+
+2. **Usar o GitHub.dev (Editor web sem instalar nada)**
+   Se quiser editar arquivos, fazer commits e navegar no repositório direto do navegador:
+   1. Abra a página do seu repositório no GitHub.
+   2. Pressione a tecla **`.`** (ponto) no teclado — ou troque `github.com` por `github.dev` na barra de endereços.
+   3. O **VS Code Web** abrirá com todo o repositório clonado na nuvem, permitindo editar e enviar commits sem instalar nada no computador.
+
+3. **Usar o GitHub Codespaces (Terminal completo no navegador)**
+   Se você realmente precisa rodar `git clone`, `npm` ou comandos de terminal na nuvem:
+   1. Na página do repositório, clique em **`<> Code` → aba `Codespaces` → `Create codespace on main`**.
+   2. Ele abre um ambiente completo com terminal Linux no navegador onde o Git já vem instalado e pronto para uso.
+---
 
 ### 2️⃣ Configurar o ambiente
 Como o arquivo `.env` não é versionado no GitHub por segurança, execute o script de inicialização com o parâmetro `novo`:
@@ -33,8 +57,7 @@ Como o arquivo `.env` não é versionado no GitHub por segurança, execute o scr
 ```
 Esse comando gera automaticamente um `.env` limpo com uma nova `SESSION_SECRET` exclusiva, inicializa o banco MySQL portável, instala as dependências (`npm ci`), inicia as 4 instâncias Node.js (`3001`–`3004`) e sobe o proxy NGINX em **`http://localhost:8080`**.
 
-*(Para atualizar o código futuramente na mesma pasta, basta rodar `git pull` e iniciar normalmente com `.\iniciar_ambiente.bat`).*
-
+---
 ### 3️⃣ Iniciar os serviços
 ```powershell
 .\iniciar_ambiente.bat   # já inclui NGINX + 4 instâncias Node + MySQL
@@ -230,10 +253,12 @@ flowchart TD
 ├── iniciar_ambiente.bat           # Sobe MySQL, 4 instâncias Node.js e NGINX
 └── parar_ambiente.bat             # Encerra todos os serviços com segurança
 ```
+---
 ## 📊 Modelo da Base de Dados
-
+---
 A aplicação utiliza um **MySQL** portável com o seguinte modelo relacional (ER). O diagrama abaixo está em **Mermaid** e pode ser visualizado em editores compatíveis (ex.: VS Code com a extensão *Markdown Preview Mermaid* ou em sites como https://mermaid.live).
 
+---
 ```mermaid
 erDiagram
     express_sessions {
@@ -344,22 +369,27 @@ erDiagram
 4. Para gerar ou atualizar o arquivo `mensagens_commit.txt` na raiz do projeto com todas as mensagens de commit em ordem cronológica (do mais antigo para o mais recente) e codificação UTF-8 preservada: execute **`npm run commits`** (ou **`node scripts/extrair-commits.js`**).
 5. Ao finalizar o trabalho, execute **`parar_ambiente.bat`** para encerrar os processos com segurança.
 
+---
 As sessões são armazenadas na tabela `express_sessions` do MySQL para serem compartilhadas pelas quatro instâncias. O iniciador carrega o segredo persistido em `data/session-secret` uma vez e o passa às quatro instâncias; mantenha esse arquivo entre reinicializações e não o compartilhe. Também é possível configurar `SESSION_SECRET` no ambiente (mínimo de 32 bytes). Em instalações com servidores separados, configure o mesmo `SESSION_SECRET` em todos eles.
 
 Por padrão, todas as instâncias usam o MySQL local (`127.0.0.1:3306`, banco `fulltime_db`). Para compartilhar o banco entre hosts, configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` com os mesmos valores em cada instância, apontando para um único servidor MySQL. `DB_NAME` aceita apenas letras, números e sublinhados. Para HTTPS, defina `SESSION_COOKIE_SECURE=true`; em HTTP local, mantenha essa opção desativada.
 
+---
 Consulte o [manual de configuração dos hosts remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md) para formatos, valores válidos, exemplos de configuração e requisitos de rede/segurança.
 
 ---
 
 ## 🤝 Contribuindo
+---
 1. Faça um **fork** do repositório.
 2. Crie uma branch para sua feature: `git checkout -b minha-feature`.
 3. Commit das alterações: `git commit -m "Descrição da feature"`.
 4. Envie para o seu fork: `git push origin minha-feature`.
 5. Abra um **Pull Request** descrevendo as mudanças.
 
+---
 ### Boas práticas
+---
 - Siga o padrão de código ES6 (arrow functions, `const/let`).
 - Atualize os testes (`npm test`) e a documentação de rotas quando necessário.
 - Mantenha o `.env.example` sincronizado com novas variáveis.
@@ -367,6 +397,7 @@ Consulte o [manual de configuração dos hosts remotos](./ReadMe/MANUAL-HOSTS-RE
 ---
 
 ## ⚖️ Licença
+---
 Este projeto é um Software Livre desenvolvido por **Felipe de Oliveira Rodrigues** e licenciado sob a **GNU Affero General Public License v3.0 ou posterior** (`AGPL-3.0-or-later`).
 
 > **Importante:** qualquer modificação, distribuição ou implantação em rede deve manter o código‑fonte completo aberto sob os mesmos termos da AGPL‑v3.
