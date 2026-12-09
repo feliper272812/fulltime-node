@@ -101,6 +101,63 @@ startup_failed() {
     echo -e "${VERMELHO}[ERRO]${RESET} Inicializacao interrompida. Verifique os caminhos e logs indicados acima."
     exit 1
 }
+
+instalar_launcher_linux() {
+    [ "$IS_ANDROID" -eq 1 ] && return 0
+    [ "$(uname -s 2>/dev/null)" != "Linux" ] && return 0
+    [ -z "${HOME:-}" ] && return 0
+
+    local ICON_PATH="$PROJECT_DIR/public/images/fulltime-icones/fulltime-launcher-icon.png"
+    [ ! -f "$ICON_PATH" ] && return 0
+
+    local APPS_DIR="$HOME/.local/share/applications"
+    local DESKTOP_FILE="$APPS_DIR/fulltime-node.desktop"
+    mkdir -p "$APPS_DIR"
+
+    cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=FullTime Node
+GenericName=Sistema FullTime
+Comment=Iniciar FullTime Node (Modo Dev - localhost:8080)
+Exec=bash -c '"$PROJECT_DIR/iniciar_ambiente.sh" dev; echo ""; read -r -p "Pressione ENTER para fechar..."'
+Path=$PROJECT_DIR
+Icon=$ICON_PATH
+Terminal=true
+Categories=Office;Development;
+StartupNotify=true
+EOF
+    chmod +x "$DESKTOP_FILE"
+
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
+    fi
+
+    local USER_DESKTOP=""
+    if command -v xdg-user-dir >/dev/null 2>&1; then
+        USER_DESKTOP="$(xdg-user-dir DESKTOP 2>/dev/null)"
+    fi
+    if [ -z "$USER_DESKTOP" ] || [ "$USER_DESKTOP" = "$HOME" ]; then
+        if [ -d "$HOME/Área de Trabalho" ]; then
+            USER_DESKTOP="$HOME/Área de Trabalho"
+        elif [ -d "$HOME/Desktop" ]; then
+            USER_DESKTOP="$HOME/Desktop"
+        fi
+    fi
+
+    if [ -n "$USER_DESKTOP" ] && [ -d "$USER_DESKTOP" ]; then
+        local DESKTOP_SHORTCUT="$USER_DESKTOP/fulltime-node.desktop"
+        cp "$DESKTOP_FILE" "$DESKTOP_SHORTCUT"
+        chmod +x "$DESKTOP_SHORTCUT"
+
+        if command -v gio >/dev/null 2>&1; then
+            gio set "$DESKTOP_SHORTCUT" metadata::trusted true >/dev/null 2>&1 || true
+        fi
+    fi
+}
+instalar_launcher_linux
+
 # --- VERIFICACAO DE SINCRONIZACAO COM GITHUB ---
 if command -v git >/dev/null 2>&1 && [ -d "$PROJECT_DIR/.git" ]; then
     echo "[GIT] Verificando sincronizacao com o GitHub..."

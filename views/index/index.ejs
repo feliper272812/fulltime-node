@@ -1,4 +1,4 @@
-﻿<!-- =========================================================
+<!-- =========================================================
   ARQUIVO: views/index/index.ejs
 
   TELA INICIAL DE SISTEMA COM LOGIN AUTÊNTICO POR BANCO MYSQL
@@ -75,6 +75,8 @@ Tema:
             overflow: hidden;
         }
     </style>
+    <!-- FAVICON OFICIAL FULLTIME TECHNOLOGY -->
+    <link rel="icon" href="/images/fulltime-icones/favicon.ico" sizes="any">
 </head>
 <% const usuarioIndex = (typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null; %>
 <% const bancoConectado = (typeof locals !== 'undefined' && Boolean(locals.dbConectado)); %>
