@@ -102,12 +102,30 @@ startup_failed() {
     exit 1
 }
 
-instalar_launcher_linux() {
-    [ "$IS_ANDROID" -eq 1 ] && return 0
-    [ "$(uname -s 2>/dev/null)" != "Linux" ] && return 0
+instalar_atalhos_unix() {
     [ -z "${HOME:-}" ] && return 0
-
     local ICON_PATH="$PROJECT_DIR/public/images/fulltime-icones/fulltime-launcher-icon.png"
+
+    # --- 1. ANDROID (TERMUX:WIDGET) ---
+    if [ "$IS_ANDROID" -eq 1 ]; then
+        local SHORTCUTS_DIR="$HOME/.shortcuts"
+        local ICONS_DIR="$SHORTCUTS_DIR/icons"
+        mkdir -p "$SHORTCUTS_DIR" "$ICONS_DIR"
+
+        local SH_SHORTCUT="$SHORTCUTS_DIR/FullTime Node.sh"
+        cat > "$SH_SHORTCUT" <<EOF
+#!/data/data/com.termux/files/usr/bin/bash
+cd "$PROJECT_DIR" && bash "./iniciar_ambiente.sh" dev
+echo ""
+read -r -p "Pressione ENTER para fechar..."
+EOF
+        chmod +x "$SH_SHORTCUT"
+        [ -f "$ICON_PATH" ] && cp "$ICON_PATH" "$ICONS_DIR/FullTime Node.sh.png"
+        return 0
+    fi
+
+    # --- 2. LINUX (DEBIAN / MATE / XDG) ---
+    [ "$(uname -s 2>/dev/null)" != "Linux" ] && return 0
     [ ! -f "$ICON_PATH" ] && return 0
 
     local APPS_DIR="$HOME/.local/share/applications"
@@ -130,33 +148,21 @@ StartupNotify=true
 EOF
     chmod +x "$DESKTOP_FILE"
 
-    if command -v update-desktop-database >/dev/null 2>&1; then
-        update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
-    fi
+    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
 
     local USER_DESKTOP=""
-    if command -v xdg-user-dir >/dev/null 2>&1; then
-        USER_DESKTOP="$(xdg-user-dir DESKTOP 2>/dev/null)"
-    fi
+    command -v xdg-user-dir >/dev/null 2>&1 && USER_DESKTOP="$(xdg-user-dir DESKTOP 2>/dev/null)"
     if [ -z "$USER_DESKTOP" ] || [ "$USER_DESKTOP" = "$HOME" ]; then
-        if [ -d "$HOME/Área de Trabalho" ]; then
-            USER_DESKTOP="$HOME/Área de Trabalho"
-        elif [ -d "$HOME/Desktop" ]; then
-            USER_DESKTOP="$HOME/Desktop"
-        fi
+        [ -d "$HOME/Área de Trabalho" ] && USER_DESKTOP="$HOME/Área de Trabalho" || { [ -d "$HOME/Desktop" ] && USER_DESKTOP="$HOME/Desktop"; }
     fi
 
     if [ -n "$USER_DESKTOP" ] && [ -d "$USER_DESKTOP" ]; then
-        local DESKTOP_SHORTCUT="$USER_DESKTOP/fulltime-node.desktop"
-        cp "$DESKTOP_FILE" "$DESKTOP_SHORTCUT"
-        chmod +x "$DESKTOP_SHORTCUT"
-
-        if command -v gio >/dev/null 2>&1; then
-            gio set "$DESKTOP_SHORTCUT" metadata::trusted true >/dev/null 2>&1 || true
-        fi
+        cp "$DESKTOP_FILE" "$USER_DESKTOP/fulltime-node.desktop"
+        chmod +x "$USER_DESKTOP/fulltime-node.desktop"
+        command -v gio >/dev/null 2>&1 && gio set "$USER_DESKTOP/fulltime-node.desktop" metadata::trusted true >/dev/null 2>&1 || true
     fi
 }
-instalar_launcher_linux
+instalar_atalhos_unix
 
 # --- VERIFICACAO DE SINCRONIZACAO COM GITHUB ---
 if command -v git >/dev/null 2>&1 && [ -d "$PROJECT_DIR/.git" ]; then

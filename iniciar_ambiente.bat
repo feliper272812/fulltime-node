@@ -36,7 +36,14 @@ for %%A in (%*) do (
         echo %%~A| findstr /R "^[0-9][0-9]*$" >nul
         if errorlevel 1 (
             echo [ERRO] Parametro invalido: "%%~A". Use numero de instancias, "dev" ou "novo".
-            goto :startup_failed
+            goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
         )
         set "INSTANCE_COUNT=%%~A"
     )
@@ -114,7 +121,14 @@ if not errorlevel 1 (
                         git -C "%PROJECT_DIR%" pull --rebase origin main
                         if errorlevel 1 (
                             echo [ERRO] Falha ao sincronizar automaticamente. Resolva manualmente com git status.
-                            goto :startup_failed
+                            goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
                         )
                         echo [OK] Repositorio atualizado com sucesso!
                     )
@@ -125,8 +139,12 @@ if not errorlevel 1 (
     )
 )
 
+call :instalar_atalho_windows
+
 echo %CIANO%========================================================%RESET%
 echo %NEGRITO%  Iniciando Ambiente Portatil (Sem Admin)%RESET%
+call :instalar_atalho_windows
+
 echo %CIANO%========================================================%RESET%
 
 if defined DEV_MODE (
@@ -138,37 +156,93 @@ if defined NEW_INSTALL (
 
 if not exist "%NODE_DIR%\node.exe" (
     echo %VERMELHO%[ERRO]%RESET% Node.js nao encontrado em %CINZA%"%NODE_DIR%"%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 if not exist "%NODE_DIR%\npm.cmd" (
     echo %VERMELHO%[ERRO]%RESET% npm.cmd nao encontrado em %CINZA%"%NODE_DIR%"%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 if not exist "%MYSQL_DIR%\bin\mysqld.exe" (
     echo %VERMELHO%[ERRO]%RESET% MySQL nao encontrado em %CINZA%"%MYSQL_DIR%\bin"%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 if not exist "%MYSQLADMIN%" (
     echo %VERMELHO%[ERRO]%RESET% mysqladmin.exe nao encontrado em %CINZA%"%MYSQL_DIR%\bin"%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 if not exist "%PROJECT_DIR%\server.js" (
     echo %VERMELHO%[ERRO]%RESET% Aplicacao nao encontrada em %CINZA%"%PROJECT_DIR%"%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 if not exist "%NGINX_EXE%" (
     echo %VERMELHO%[ERRO]%RESET% nginx.exe nao encontrado em %CINZA%"%NGINX_DIR%"%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 if not exist "%NGINX_DIR%\conf\nginx.conf" (
     echo %VERMELHO%[ERRO]%RESET% Configuracao Nginx nao encontrada em %CINZA%"%NGINX_DIR%\conf"%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 
 set "PATH=%NODE_DIR%;%MYSQL_DIR%\bin;%PATH%"
 
 call :ensure_env_file
-if errorlevel 1 goto :startup_failed
+if errorlevel 1 goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 
 set "DB_NAME_DISPLAY=fulltime_db"
 if exist "%ENV_FILE%" (
@@ -181,7 +255,14 @@ if not exist "%MYSQL_DIR%\data" (
     "%MYSQL_DIR%\bin\mysqld.exe" --initialize-insecure --basedir="%MYSQL_DIR%" --datadir="%MYSQL_DIR%\data"
     if errorlevel 1 (
         echo %VERMELHO%[ERRO]%RESET% Falha ao inicializar o MySQL.
-        goto :startup_failed
+        goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
     )
 )
 
@@ -192,7 +273,14 @@ if not exist "%PROJECT_DIR%\node_modules\express\package.json" (
     if errorlevel 1 (
         popd
         echo %VERMELHO%[ERRO]%RESET% npm ci falhou.
-        goto :startup_failed
+        goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
     )
     popd
 )
@@ -204,7 +292,14 @@ if defined DEV_MODE if not exist "%PROJECT_DIR%\node_modules\.bin\nodemon.cmd" (
     if errorlevel 1 (
         popd
         echo %VERMELHO%[ERRO]%RESET% npm ci falhou.
-        goto :startup_failed
+        goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
     )
     popd
 )
@@ -220,7 +315,14 @@ if errorlevel 1 (
 call :wait_for_mysql
 if errorlevel 1 (
     echo %VERMELHO%[ERRO]%RESET% MySQL nao ficou pronto. Consulte o log/janela do MySQL.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 echo %VERDE%[OK]%RESET% Banco MySQL %NEGRITO%"%DB_NAME_DISPLAY%"%RESET% conectado e pronto!
 
@@ -257,14 +359,28 @@ for /l %%P in (3001,1,!LAST_NODE_PORT!) do (
 call :gerar_nginx_conf
 if errorlevel 1 (
     echo %VERMELHO%[ERRO]%RESET% Nao foi possivel gerar a configuracao dinamica do Nginx.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 
 echo %CIANO%[INFO]%RESET% Validando configuracao do Nginx...
 "%NGINX_EXE%" -p "%NGINX_DIR%/" -c conf/nginx-runtime.conf -g "pid logs/nginx-windows.pid;" -t
 if errorlevel 1 (
     echo %VERMELHO%[ERRO]%RESET% A configuracao do Nginx e invalida.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 
 set "NGINX_RUNNING="
@@ -284,7 +400,14 @@ if not defined NGINX_RUNNING (
     if not errorlevel 1 (
         echo %VERMELHO%[ERRO]%RESET% Ha um processo NGINX antigo sem listener na porta %NEGRITO%8080%RESET%.
         echo        Execute %CINZA%"%PROJECT_DIR%\parar_ambiente.bat"%RESET% e tente novamente.
-        goto :startup_failed
+        goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
     )
 )
 
@@ -292,14 +415,28 @@ for %%P in (%NODE_PORTS%) do (
     call :check_port_free %%P
     if errorlevel 1 (
         echo %VERMELHO%[ERRO]%RESET% A porta %NEGRITO%%%P%RESET% ja esta em uso. Verifique as instancias Node existentes.
-        goto :startup_failed
+        goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
     )
 )
 if not defined NGINX_RUNNING (
     call :check_port_free 8080
     if errorlevel 1 (
         echo %VERMELHO%[ERRO]%RESET% A porta %NEGRITO%8080%RESET% ja esta em uso e o Nginx nao tem PID ativo.
-        goto :startup_failed
+        goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
     )
 )
 
@@ -325,7 +462,14 @@ for %%P in (%NODE_PORTS%) do (
     call :wait_for_http http://127.0.0.1:%%P/
     if errorlevel 1 (
         echo %VERMELHO%[ERRO]%RESET% A instancia Node na porta %NEGRITO%%%P%RESET% nao ficou pronta.
-        goto :startup_failed
+        goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
     )
     echo %VERDE%[OK]%RESET% Node ouvindo em %NEGRITO%127.0.0.1:%%P%RESET%
 )
@@ -343,12 +487,26 @@ if defined NGINX_RUNNING (
 )
 if errorlevel 1 (
     echo %VERMELHO%[ERRO]%RESET% Nao foi possivel iniciar/recarregar o Nginx.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 call :wait_for_port 8080
 if errorlevel 1 (
     echo %VERMELHO%[ERRO]%RESET% O proxy Nginx nao abriu a porta %NEGRITO%8080%RESET%.
-    goto :startup_failed
+    goto 
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
+
+:startup_failed
 )
 echo %VERDE%[OK]%RESET% Nginx ouvindo em %NEGRITO%http://localhost:8080%RESET%
 
@@ -490,6 +648,13 @@ for /l %%I in (1,1,90) do (
     timeout /t 1 /nobreak >nul
 )
 exit /b 1
+
+
+:instalar_atalho_windows
+set "ICO_WIN=%PROJECT_DIR%\public\images\fulltime-icones\fulltime-windows-shortcut.ico"
+if not exist "%ICO_WIN%" exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'FullTime Technology')); foreach ($d in $dirs) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }; $s = $ws.CreateShortcut((Join-Path $d 'FullTime Node.lnk')); $s.TargetPath = '%PROJECT_DIR%\iniciar_ambiente.bat'; $s.Arguments = 'dev'; $s.WorkingDirectory = '%PROJECT_DIR%'; $s.IconLocation = '%ICO_WIN%,0'; $s.Description = 'Iniciar FullTime Node (Modo Dev - localhost:8080)'; $s.Save() }" >nul 2>&1
+exit /b 0
 
 :startup_failed
 echo.
