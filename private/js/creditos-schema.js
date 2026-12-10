@@ -29,7 +29,7 @@ const APOIADORES_INICIAIS = [
   {
     nome: 'FullTime Technology',
     descricao: 'Idealizadora, mantenedora e desenvolvedora principal da arquitetura modular portável e das soluções de gestão, comunicação e produtividade do ecossistema FullTime.',
-    logotipo: '/images/logo-fulltime.png',
+    logotipo: '/images/Logotipos/logo-fulltime.png',
     ordem: 1
   },
   {

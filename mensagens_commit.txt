@@ -198,3 +198,5 @@ style(creditos): trava viewport 100vh sem barra de rolagem externa na apresenta�
 style(creditos): remove cards individuais na apresentação e posiciona título verde acima do logotipo compacto
 
 style(creditos): aplica grid CSS autoajustável com tamanho uniforme e rolagem sob demanda
+
+refactor(creditos): padroniza logotipos em public/images/Logotipos e sincroniza entre os projetos

@@ -25,7 +25,7 @@ const { pool, exigirAutenticacao } = require('../private/js/shared');
 const { inicializarTabelaCreditos } = require('../private/js/creditos-schema');
 
 const router = express.Router();
-const UPLOAD_DIR = path.resolve(__dirname, '..', 'public', 'images', 'creditos');
+const UPLOAD_DIR = path.resolve(__dirname, '..', 'public', 'images', 'Logotipos');
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MIME_EXT = {
   'image/png': '.png',
@@ -50,11 +50,11 @@ async function salvarLogotipoDataUrl(dataUrl) {
   const ext = MIME_EXT[mime] || '.png';
   const fileName = `apoiador-${Date.now()}-${randomBytes(4).toString('hex')}${ext}`;
   await fs.writeFile(path.join(UPLOAD_DIR, fileName), buffer);
-  return `/images/creditos/${fileName}`;
+  return `/images/Logotipos/${fileName}`;
 }
 
 async function removerArquivoLogotipo(caminhoWeb) {
-  if (!caminhoWeb || !caminhoWeb.startsWith('/images/creditos/')) return;
+  if (!caminhoWeb || !caminhoWeb.startsWith('/images/Logotipos/')) return;
   const fileName = path.basename(caminhoWeb);
   const fullPath = path.join(UPLOAD_DIR, fileName);
   await fs.unlink(fullPath).catch(() => {});

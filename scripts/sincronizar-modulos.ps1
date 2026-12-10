@@ -61,6 +61,7 @@ $ModulosERP = @(
 # Arquivos globais compartilhados entre todos os 3 projetos
 $ItensGlobais = @(
     "public\503.html",
+    "public\images\Logotipos",
     "instalar_ambiente_linux.sh",
     "instalar_ambiente_termux.sh",
     "parar_ambiente.sh",
