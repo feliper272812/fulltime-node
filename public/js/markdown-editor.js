@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     const fileSelect = document.getElementById('markdown-file');
     const editor = document.getElementById('markdown-content');
     const preview = document.getElementById('markdown-preview');
@@ -389,6 +389,104 @@
             setSaveStatus(error.message, true);
         }
     });
+
+    const newFileModalElement = document.getElementById('new-file-modal');
+    const newFileModal = newFileModalElement ? bootstrap.Modal.getOrCreateInstance(newFileModalElement) : null;
+    const newFileForm = document.getElementById('new-markdown-form');
+    const newFileNameInput = document.getElementById('new-markdown-filename');
+    const newFileSubmitButton = document.getElementById('create-markdown-submit');
+    const newFileStatus = document.getElementById('new-markdown-status');
+
+    function enableEditorControls() {
+        if (fileSelect) fileSelect.disabled = false;
+        if (saveButton) saveButton.disabled = false;
+        if (exportPdfButton) exportPdfButton.disabled = false;
+        if (exportPngButton) exportPngButton.disabled = false;
+        if (exportSlidesButton) exportSlidesButton.disabled = false;
+    }
+
+    if (newFileModalElement && newFileForm && newFileNameInput) {
+        newFileModalElement.addEventListener('show.bs.modal', event => {
+            if (editor.value !== savedContent && !window.confirm('Existem alterações não salvas no arquivo atual. Deseja descartá-las e criar um novo arquivo?')) {
+                event.preventDefault();
+                return;
+            }
+            newFileNameInput.value = '';
+            if (newFileStatus) {
+                newFileStatus.textContent = '';
+                newFileStatus.classList.remove('text-danger');
+            }
+        });
+
+        newFileModalElement.addEventListener('shown.bs.modal', () => {
+            newFileNameInput.focus();
+        });
+
+        newFileForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const rawName = newFileNameInput.value.trim();
+            if (!rawName) {
+                if (newFileStatus) {
+                    newFileStatus.textContent = 'Informe o nome do arquivo.';
+                    newFileStatus.classList.add('text-danger');
+                }
+                newFileNameInput.focus();
+                return;
+            }
+
+            if (newFileSubmitButton) newFileSubmitButton.disabled = true;
+            if (newFileStatus) {
+                newFileStatus.textContent = 'Criando arquivo...';
+                newFileStatus.classList.remove('text-danger');
+            }
+
+            try {
+                const response = await fetch('/markdown-editor/api/files', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fileName: rawName })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.sucesso) {
+                    throw new Error(result.mensagem || 'Não foi possível criar o arquivo.');
+                }
+
+                const createdName = result.fileName;
+                const existingOptions = Array.from(fileSelect.options);
+                const newOption = new Option(createdName, createdName, true, true);
+                const insertBeforeOption = existingOptions.find(opt =>
+                    opt.value.localeCompare(createdName, 'pt-BR') > 0
+                );
+                if (insertBeforeOption) {
+                    fileSelect.add(newOption, insertBeforeOption);
+                } else {
+                    fileSelect.add(newOption);
+                }
+
+                currentFile = createdName;
+                savedContent = result.content;
+                editor.value = result.content;
+                enableEditorControls();
+                resetEditorPosition();
+
+                const url = new URL(window.location.href);
+                url.searchParams.set('file', currentFile);
+                window.history.replaceState({}, '', url.toString());
+
+                if (newFileModal) newFileModal.hide();
+                setSaveStatus(result.mensagem || 'Novo arquivo criado.');
+                queuePreview();
+                editor.focus();
+            } catch (error) {
+                if (newFileStatus) {
+                    newFileStatus.textContent = error.message;
+                    newFileStatus.classList.add('text-danger');
+                }
+            } finally {
+                if (newFileSubmitButton) newFileSubmitButton.disabled = false;
+            }
+        });
+    }
 
     saveButton.addEventListener('click', saveFile);
     if (exportPdfButton) exportPdfButton.addEventListener('click', exportToPdf);

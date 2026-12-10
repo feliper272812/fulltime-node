@@ -185,6 +185,44 @@ function registerMarkdownEditorRoutes(app, { exigirAutenticacao, projectDir }) {
     }
   });
 
+  app.post('/markdown-editor/api/files', exigirAutenticacao, async (req, res) => {
+    const rawName = typeof req.body?.fileName === 'string' ? req.body.fileName.trim() : '';
+    if (!rawName) return jsonError(res, 400, 'Informe o nome do novo arquivo Markdown.');
+
+    const sanitizedBase = rawName.replace(/[<>:"/\\|?*\x00-\x1F]/g, '').trim();
+    if (!sanitizedBase || sanitizedBase.startsWith('.')) {
+      return jsonError(res, 400, 'O nome do arquivo contém caracteres inválidos.');
+    }
+
+    const fileName = sanitizedBase.toLowerCase().endsWith('.md') ? sanitizedBase : `${sanitizedBase}.md`;
+    if (!isMarkdownFileName(fileName)) return jsonError(res, 400, 'Nome de arquivo Markdown inválido.');
+
+    const filePath = path.resolve(readmeDir, fileName);
+    if (path.dirname(filePath) !== path.resolve(readmeDir)) {
+      return jsonError(res, 400, 'Caminho de arquivo inválido.');
+    }
+
+    const title = path.basename(fileName, '.md');
+    const initialContent = `# ${title}\n\nEscreva seu conteúdo Markdown aqui...\n`;
+
+    try {
+      await fs.mkdir(readmeDir, { recursive: true });
+      await fs.writeFile(filePath, initialContent, { encoding: 'utf8', flag: 'wx' });
+      return res.status(201).json({
+        sucesso: true,
+        fileName,
+        content: initialContent,
+        mensagem: `Arquivo "${fileName}" criado com sucesso.`
+      });
+    } catch (error) {
+      if (error.code === 'EEXIST') {
+        return jsonError(res, 409, `Já existe um arquivo chamado "${fileName}" em ReadMe/.`);
+      }
+      console.error('[ERRO ao criar arquivo Markdown]:', error);
+      return jsonError(res, 500, 'Não foi possível criar o novo arquivo Markdown.');
+    }
+  });
+
   app.get('/markdown-editor/api/files/:fileName', exigirAutenticacao, async (req, res) => {
     try {
       const filePath = await resolveMarkdownFile(readmeDir, req.params.fileName);

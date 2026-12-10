@@ -1,4 +1,4 @@
-﻿<!-- =========================================================
+<!-- =========================================================
   ARQUIVO: views/markdown-editor/markdown-editor.ejs
 
   EDITOR E VISUALIZADOR DE ARQUIVOS MARKDOWN COM MERMAID
@@ -107,6 +107,32 @@ Tema:
             </div>
         </section>
     </main>
+
+    <div class="modal fade" id="new-file-modal" tabindex="-1" aria-labelledby="new-file-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="new-markdown-form">
+                    <div class="modal-header bg-primary text-white">
+                        <h2 class="modal-title fs-5" id="new-file-title">Novo Arquivo Markdown</h2>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label class="form-label fw-semibold" for="new-markdown-filename">Nome do arquivo</label>
+                        <div class="input-group">
+                            <input class="form-control" id="new-markdown-filename" type="text" placeholder="ex: manual-usuario" maxlength="100" required>
+                            <span class="input-group-text">.md</span>
+                        </div>
+                        <div class="form-text">O arquivo será criado automaticamente dentro de <code>ReadMe/</code>.</div>
+                        <div class="small mt-2" id="new-markdown-status" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-primary btn-sm fw-semibold" id="create-markdown-submit" type="submit">Criar arquivo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <div class="modal fade" id="image-picker-modal" tabindex="-1" aria-labelledby="image-picker-title" aria-hidden="true">
         <div class="modal-dialog">

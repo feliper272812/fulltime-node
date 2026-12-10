@@ -170,3 +170,5 @@ docs(git): atualiza histórico cronológico em mensagens_commit.txt
 feat(nginx): adiciona página estática amigável 503.html para indisponibilidade
 
 fix(server): adiciona tratadores globais de erro fatal para resiliência do cluster
+
+feat(markdown-editor): adiciona botão e funcionalidade para criar novos arquivos .md
