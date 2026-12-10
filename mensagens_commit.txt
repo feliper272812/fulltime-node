@@ -202,3 +202,5 @@ style(creditos): aplica grid CSS autoajustável com tamanho uniforme e rolagem s
 refactor(creditos): padroniza logotipos em public/images/Logotipos e sincroniza entre os projetos
 
 style(creditos): amplia tamanho dos logotipos em 30% na tela de apresentação
+
+style(creditos): amplia tamanho dos logotipos em mais 30% na tela de apresentação
