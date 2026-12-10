@@ -186,3 +186,5 @@ chore(ai): adiciona skills padronizadas da FullTime em .github/skills
 chore(ai): configura servidores MCP leves (filesystem, mysql e github) no VS Code
 
 feat(creditos): adiciona página e CRUD de créditos e apoiadores com upload de logotipo
+
+feat(creditos): adiciona CRUD de créditos na nav e tela de apresentação institucional no dropdown do usuário

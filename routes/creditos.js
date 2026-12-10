@@ -60,7 +60,20 @@ async function removerArquivoLogotipo(caminhoWeb) {
   await fs.unlink(fullPath).catch(() => {});
 }
 
-router.get('/', async (req, res) => {
+router.get('/apresentacao', async (req, res) => {
+  try {
+    await inicializarTabelaCreditos(pool);
+    const [creditos] = await pool.query(
+      'SELECT id, nome, descricao, logotipo, ordem FROM creditos ORDER BY ordem ASC, nome ASC'
+    );
+    return res.render('index/creditos-apresentacao', { creditos });
+  } catch (error) {
+    console.error('[ERRO ao carregar apresentação de Créditos]:', error);
+    return res.status(500).send('Não foi possível carregar a apresentação de Créditos.');
+  }
+});
+
+router.get('/', exigirAutenticacao, async (req, res) => {
   try {
     await inicializarTabelaCreditos(pool);
     const [creditos] = await pool.query(
