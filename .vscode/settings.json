@@ -1,21 +1,23 @@
 {
-  "workbench.externalBrowser": "chrome",
-  "editor.wordWrap": "on",
-  "liveServer.settings.CustomBrowser": "chrome",
-  "git.autofetch": true,
-  "git.confirmSync": false,
-  "terminal.integrated.env.windows": {
-    "PATH": "D:\\dev\\nodejs;${env:PATH}"
-  },
-  "files.associations": {
-    "*.ejs": "html"
-  },
-  "html.validate.scripts": false,
-  "html.validate.styles": false,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.formatOnSave": true,
-  "prettier.singleQuote": true,
-  "prettier.tabWidth": 2,
-  "prettier.semi": true,
-  "prettier.printWidth": 100
+    "workbench.externalBrowser":  "chrome",
+    "editor.wordWrap":  "on",
+    "liveServer.settings.CustomBrowser":  "chrome",
+    "git.autofetch":  true,
+    "git.confirmSync":  false,
+    "terminal.integrated.env.windows":  {
+                                            "PATH":  "D:\\dev\\nodejs;${env:PATH}"
+                                        },
+    "files.associations":  {
+                               "*.ejs":  "html"
+                           },
+    "html.validate.scripts":  false,
+    "html.validate.styles":  false,
+    "editor.defaultFormatter":  "esbenp.prettier-vscode",
+    "editor.formatOnSave":  true,
+    "prettier.singleQuote":  true,
+    "prettier.tabWidth":  2,
+    "prettier.semi":  true,
+    "prettier.printWidth":  100,
+    "chat.disableAIFeatures":  false,
+    "chat.agent.enabled":  true
 }
