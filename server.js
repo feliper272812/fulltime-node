@@ -363,3 +363,14 @@ iniciarServidor().catch((err) => {
   logger.fatal({ err }, 'Falha crítica ao iniciar o servidor ou o banco MySQL.');
   process.exitCode = 1;
 });
+
+// --- TRATADORES GLOBAIS DE ERRO FATAL (RESILIÊNCIA DE CLUSTER) ---
+process.on('uncaughtException', (err) => {
+  console.error('[FATAL] Exceção não tratada na instância:', err);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[FATAL] Promise rejeitada sem tratamento:', reason);
+  process.exit(1);
+});
