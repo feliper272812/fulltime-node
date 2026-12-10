@@ -284,6 +284,87 @@ $('bScr').onclick = async () => {
   }
 };
 
+function encerrarApresentacaoCompleta() {
+  if (endingTimer) {
+    clearTimeout(endingTimer);
+    endingTimer = null;
+  }
+
+  const btnEnd = $('bEnd');
+  if (btnEnd) {
+    btnEnd.disabled = true;
+    btnEnd.textContent = '⏳ Encerrando...';
+  }
+
+  isEnding = true;
+  definirPausa(false);
+  draw();
+
+  // Mantém a tela de encerramento visível por 4 segundos antes de derrubar os convidados
+  endingTimer = setTimeout(() => {
+    // 1. Finaliza gravação se estiver ativa
+    if (rec && rec.state === 'recording') {
+      try {
+        rec.requestData();
+        rec.stop();
+      } catch (e) {}
+    }
+
+    // 2. Derruba todos os convidados conectados e limpa convites
+    for (const id of [...peers.keys()]) {
+      removePeer(id);
+    }
+    pendingPeerId = null;
+    if ($('offer')) $('offer').value = '';
+    if ($('ansIn')) $('ansIn').value = '';
+
+    // 3. Para compartilhamento de tela, câmera e microfone
+    if (scrS) {
+      scrS.getTracks().forEach((t) => t.stop());
+      scrS = null;
+      scr.srcObject = null;
+      capturingEntireMonitor = false;
+      if ($('bScr')) $('bScr').textContent = '🖥️ Compartilhar tela / janela';
+      setOn('bScr', false);
+    }
+    if (camS) {
+      camS.getTracks().forEach((t) => t.stop());
+      camS = null;
+      pip.show = false;
+      setOn('bCam', false);
+    }
+    if (micS) {
+      if (micN) micN.disconnect();
+      micS.getTracks().forEach((t) => t.stop());
+      micS = null;
+      setOn('bMic', false);
+    }
+
+    // 4. Restaura o estado inicial do canvas e do botão
+    isEnding = false;
+    endingTimer = null;
+    if (btnEnd) {
+      btnEnd.disabled = false;
+      btnEnd.textContent = '🛑 Encerrar Apresentação';
+    }
+    draw();
+  }, 4000);
+}
+
+if ($('bEnd')) {
+  $('bEnd').onclick = () => {
+    msg();
+    if (
+      !window.confirm(
+        'Deseja encerrar a apresentação? A tela de encerramento será exibida por 4 segundos antes de desconectar os convidados.',
+      )
+    ) {
+      return;
+    }
+    encerrarApresentacaoCompleta();
+  };
+}
+
 $('bPause').onclick = () => {
   msg();
   definirPausa(!isPaused);
@@ -429,7 +510,7 @@ const isClientTab = params.get('modo') === 'cliente';
 const enc = (d) => btoa(JSON.stringify(d)),
   dec = (s) => JSON.parse(atob(s.trim()));
 const sim = new BroadcastChannel('p2p-apresentador-sala');
-const h1 = document.querySelector('h1');
+const h1 = document.querySelector('.card-header h3, h1');
 
 const rtcConfig = {
   iceServers: [{ urls: 'stun:' + Array.of('stun', 'l', 'google', 'com').join('.') + ':19302' }],
@@ -446,7 +527,7 @@ function setRole(role) {
   currentRole = role;
   const isTx = role === 'tx';
   const titulo = isTx ? 'Apresentador Transmissor' : myGuestLabel || 'Apresentador Convidado';
-  h1.textContent = titulo;
+  if (h1) h1.textContent = titulo;
   document.title = titulo;
   $('secRx').hidden = isTx;
   $('secTx').hidden = !isTx;

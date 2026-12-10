@@ -172,3 +172,5 @@ feat(nginx): adiciona página estática amigável 503.html para indisponibilidad
 fix(server): adiciona tratadores globais de erro fatal para resiliência do cluster
 
 feat(markdown-editor): adiciona botão e funcionalidade para criar novos arquivos .md
+
+feat(apresentador): adiciona botão Encerrar Apresentação com tela de encerramento e corrige seletor de título
