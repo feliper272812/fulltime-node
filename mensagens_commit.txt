@@ -190,3 +190,5 @@ feat(creditos): adiciona página e CRUD de créditos e apoiadores com upload de 
 feat(creditos): adiciona CRUD de créditos na nav e tela de apresentação institucional no dropdown do usuário
 
 style(creditos): ajusta contêiner para container-fluid ocupando a largura máxima da tela
+
+style(creditos): aplica janela sem rolagem externa apenas na apresentação e mantém CRUD livre
