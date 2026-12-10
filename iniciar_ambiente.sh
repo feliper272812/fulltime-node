@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+
 # =========================================================
 #   ARQUIVO: iniciar_ambiente.sh
 #
@@ -212,7 +213,7 @@ echo -e "${CIANO}========================================================${RESET
 
 [ ! -x "$NODE_BIN" ] && echo -e "${VERMELHO}[ERRO]${RESET} Node.js nao encontrado." && startup_failed
 [ ! -f "$PROJECT_DIR/server.js" ] && echo -e "${VERMELHO}[ERRO]${RESET} server.js nao encontrado em $PROJECT_DIR." && startup_failed
-[ ! -x "$NGINX_BIN" ] && echo -e "${VERMELHO}[ERRO]${RESET} Nginx nao encontrado." && startup_failed
+[ "$IS_ANDROID" -eq 0 ] && [ ! -x "$NGINX_BIN" ] && echo -e "${VERMELHO}[ERRO]${RESET} Nginx nao encontrado." && startup_failed
 
 if [ "$NEW_INSTALL" -eq 1 ] || [ ! -f "$ENV_FILE" ]; then
     echo -e "${CIANO}[INFO]${RESET} Gerando arquivo ${NEGRITO}.env${RESET} com nova SESSION_SECRET..."
@@ -346,7 +347,7 @@ for p in "${NODE_PORTS[@]}"; do
     echo -e "${VERDE}[OK]${RESET} Node ouvindo em ${NEGRITO}127.0.0.1:$p${RESET}"
 done
 
-if [ -f "$NGINX_RUNTIME_CONF" ]; then
+if [ "$IS_ANDROID" -eq 0 ] && [ -f "$NGINX_RUNTIME_CONF" ]; then
     mkdir -p "$NGINX_DIR/logs" "$NGINX_DIR/temp"
     "$NGINX_BIN" -p "$NGINX_DIR/" -c "conf/nginx-runtime.conf" -g "pid logs/nginx-runtime.pid;" -t >/dev/null 2>&1 || startup_failed
     if [ -f "$NGINX_DIR/logs/nginx-runtime.pid" ] && kill -0 "$(cat "$NGINX_DIR/logs/nginx-runtime.pid")" 2>/dev/null; then
@@ -363,7 +364,11 @@ echo -e "${NEGRITO}${VERDE}  Sistema Pronto!${RESET}"
 echo -e "${VERDE}========================================================${RESET}"
 [ "$DEV_MODE" -eq 1 ] && echo -e "  Modo: ${MAGENTA}DEV (nodemon)${RESET}"
 [ "$NEW_INSTALL" -eq 1 ] && echo -e "  Instalacao: ${AMARELO}NOVO (.env gerado automaticamente)${RESET}"
-echo -e "  Acesse agora: ${CIANO}${NEGRITO}http://localhost:8080${RESET}"
+if [ "$IS_ANDROID" -eq 1 ]; then
+    echo -e "  Acesse agora: ${CIANO}${NEGRITO}http://localhost:3001${RESET}"
+else
+    echo -e "  Acesse agora: ${CIANO}${NEGRITO}http://localhost:8080${RESET}"
+fi
 echo -e "  Instancias Node (${INSTANCE_COUNT}): ${VERDE}3001 ate ${LAST_NODE_PORT}${RESET}"
 echo -e "  Logs das aplicacoes: ${CINZA}\"$PROJECT_DIR/logs\"${RESET}"
 echo -e "${VERDE}========================================================${RESET}"
