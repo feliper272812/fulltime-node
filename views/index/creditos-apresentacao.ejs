@@ -36,8 +36,8 @@
     <%
         const lista = (typeof locals !== 'undefined' && Array.isArray(locals.creditos)) ? locals.creditos : [];
     %>
-    <main class="container py-3">
-        <section class="card card-custom border-0 shadow-sm mb-4" aria-labelledby="titulo-creditos-apresentacao">
+    <main class="container-fluid py-2">
+        <section class="card card-custom border-0 shadow-sm mb-2" style="min-height: calc(100vh - 115px);" aria-labelledby="titulo-creditos-apresentacao">
             <header class="card-header bg-success text-white text-center py-3">
                 <h1 class="mb-0 fs-4 fw-bold" id="titulo-creditos-apresentacao">Créditos e Apoiadores</h1>
             </header>

@@ -188,3 +188,5 @@ chore(ai): configura servidores MCP leves (filesystem, mysql e github) no VS Cod
 feat(creditos): adiciona página e CRUD de créditos e apoiadores com upload de logotipo
 
 feat(creditos): adiciona CRUD de créditos na nav e tela de apresentação institucional no dropdown do usuário
+
+style(creditos): ajusta contêiner para container-fluid ocupando a largura máxima da tela
