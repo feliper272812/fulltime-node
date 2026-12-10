@@ -56,6 +56,7 @@ const { registerMarkdownEditorRoutes } = require('./routes/markdown-editor');
 
 // Importação dos módulos de rotas
 const indexRoutes = require('./routes/index');
+const creditosRoutes = require('./routes/creditos');
 const usuariosRoutes = require('./routes/usuarios');
 const empresaRoutes = require('./routes/empresa');
 const clientesRoutes = require('./routes/clientes');
@@ -334,6 +335,7 @@ async function iniciarServidor() {
   registerNewsRoutes(app, { mysql, dbConfig, DB_NAME, exigirAutenticacao });
 
   app.use('/', indexRoutes);
+  app.use('/creditos', creditosRoutes);
   app.use('/usuarios', usuariosRoutes);
   app.use('/empresa', empresaRoutes);
   app.use('/', clientesRoutes);

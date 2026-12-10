@@ -184,3 +184,5 @@ docs(readme): adiciona diagrama de arquitetura DNS e Web em ReadMe/DNS.md
 chore(ai): adiciona skills padronizadas da FullTime em .github/skills
 
 chore(ai): configura servidores MCP leves (filesystem, mysql e github) no VS Code
+
+feat(creditos): adiciona página e CRUD de créditos e apoiadores com upload de logotipo

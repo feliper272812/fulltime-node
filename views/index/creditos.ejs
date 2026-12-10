@@ -1,0 +1,115 @@
+<!-- =========================================================
+  ARQUIVO: views/index/creditos.ejs
+  PÁGINA DE CRÉDITOS E APOIADORES COM LOGOTIPOS
+  Tecnologias: HTML5, CSS3, Bootstrap 5.3, ExpressJS, EJS
+  Tema: Light, Dark, Auto
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+    <%- include('../partials/head', { pageTitle: 'Créditos e Apoiadores | FullTime Technology' }) %>
+    <style>
+        .credito-logo-box { height: 110px; display: flex; align-items: center; justify-content: center; background-color: var(--bs-tertiary-bg); border-bottom: 1px solid var(--bs-border-color); padding: 1rem; }
+        .credito-logo-box img { max-height: 82px; max-width: 100%; object-fit: contain; }
+        .credito-descricao { text-align: justify; hyphens: auto; line-height: 1.55; }
+    </style>
+</head>
+<body>
+    <%- include('../partials/nav-sistema') %>
+    <%
+        const lista = (typeof locals !== 'undefined' && Array.isArray(locals.creditos)) ? locals.creditos : [];
+        const msgOk = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : '';
+        const msgErr = (typeof locals !== 'undefined' && locals.erro) ? locals.erro : '';
+        const logado = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : ((typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null);
+    %>
+    <main class="container py-3">
+        <section class="card card-custom border-0 shadow-sm mb-4">
+            <header class="card-header bg-success text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h1 class="mb-0 fs-4">🤝 Créditos e Apoiadores</h1>
+                <span class="badge text-bg-light text-dark"><%= lista.length %> <%= lista.length === 1 ? 'apoiador' : 'apoiadores' %></span>
+            </header>
+            <div class="bg-body-tertiary border-bottom px-3 py-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <% if (logado) { %>
+                        <button class="btn btn-primary btn-sm fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNovo">➕ Novo</button>
+                        <button class="btn btn-success btn-sm fw-semibold" type="submit" form="form-novo-credito">💾 Salvar</button>
+                    <% } %>
+                    <button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()">🖨️ Imprimir</button>
+                    <span class="small text-body-secondary ms-auto">Empresas e entidades que contribuem com o ecossistema FullTime</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <% if (msgOk) { %><div class="alert alert-success alert-dismissible fade show py-2"><%= msgOk %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
+                <% if (msgErr) { %><div class="alert alert-danger alert-dismissible fade show py-2"><%= msgErr %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
+
+                <% if (logado) { %>
+                    <div class="collapse mb-4" id="collapseNovo">
+                        <form id="form-novo-credito" action="/creditos" method="POST" class="border rounded-3 p-3 bg-body-tertiary">
+                            <input type="hidden" name="logoDataUrl" id="novo-logo-dataurl">
+                            <div class="row g-3">
+                                <div class="col-md-5"><label class="form-label fw-semibold small" for="novo-nome">Nome *</label><input type="text" class="form-control form-control-sm" id="novo-nome" name="nome" required></div>
+                                <div class="col-md-5"><label class="form-label fw-semibold small" for="novo-logo-file">Logotipo (Procurar Imagem)</label><input type="file" class="form-control form-control-sm" id="novo-logo-file" accept="image/*"></div>
+                                <div class="col-md-2"><label class="form-label fw-semibold small" for="novo-ordem">Ordem</label><input type="number" class="form-control form-control-sm" id="novo-ordem" name="ordem" value="<%= lista.length + 1 %>"></div>
+                                <div class="col-md-9"><label class="form-label fw-semibold small" for="novo-descricao">Descrição (exibida justificada) *</label><textarea class="form-control form-control-sm" id="novo-descricao" name="descricao" rows="3" required></textarea></div>
+                                <div class="col-md-3 d-flex align-items-center justify-content-center border rounded bg-body p-2"><img id="novo-logo-preview" src="" alt="Prévia" class="d-none" style="max-height:70px;max-width:100%"><span id="novo-logo-placeholder" class="small text-body-secondary">Sem imagem</span></div>
+                                <div class="col-12 text-end"><button type="submit" class="btn btn-success btn-sm fw-semibold">💾 Salvar Apoiador</button></div>
+                            </div>
+                        </form>
+                    </div>
+                <% } %>
+
+                <div class="row g-4">
+                    <% lista.forEach(item => { %>
+                        <div class="col-12 col-md-6">
+                            <article class="card h-100 border shadow-sm">
+                                <div class="credito-logo-box">
+                                    <% if (item.logotipo) { %>
+                                        <img src="<%= item.logotipo %>" alt="<%= item.nome %>" onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
+                                        <span class="fw-bold fs-5 text-secondary d-none">🏛️ <%= item.nome %></span>
+                                    <% } else { %>
+                                        <span class="fw-bold fs-5 text-secondary">🏛️ <%= item.nome %></span>
+                                    <% } %>
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h2 class="h5 fw-bold text-success mb-2"><%= item.nome %></h2>
+                                    <p class="small text-body-secondary credito-descricao mb-3 flex-grow-1"><%= item.descricao %></p>
+                                    <% if (logado) { %>
+                                        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                                            <button type="button" class="btn btn-outline-primary btn-sm btn-editar-credito" data-id="<%= item.id %>" data-nome="<%= item.nome %>" data-descricao="<%= item.descricao %>" data-logotipo="<%= item.logotipo || '' %>" data-ordem="<%= item.ordem %>">✏️ Editar</button>
+                                            <form action="/creditos/<%= item.id %>/excluir" method="POST" onsubmit="return confirm('Remover este apoiador?');"><button type="submit" class="btn btn-outline-danger btn-sm">🗑️ Excluir</button></form>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </article>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <% if (logado) { %>
+        <div class="modal fade" id="modalEditarCredito" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form id="form-editar-credito" method="POST" class="modal-content">
+                    <div class="modal-header bg-primary text-white"><h5 class="modal-title">Editar Apoiador</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <input type="hidden" name="logoDataUrl" id="editar-logo-dataurl">
+                        <div class="mb-2"><label class="form-label fw-semibold small">Nome *</label><input type="text" class="form-control form-control-sm" id="editar-nome" name="nome" required></div>
+                        <div class="mb-2"><label class="form-label fw-semibold small">Logotipo (Procurar Imagem)</label><input type="file" class="form-control form-control-sm" id="editar-logo-file" accept="image/*"></div>
+                        <div class="mb-2 text-center border rounded p-2 bg-body-tertiary"><img id="editar-logo-preview" src="" alt="Prévia" class="d-none" style="max-height:65px"><span id="editar-logo-placeholder" class="small text-body-secondary">Sem logotipo</span></div>
+                        <div class="mb-2"><label class="form-label fw-semibold small">Ordem</label><input type="number" class="form-control form-control-sm" id="editar-ordem" name="ordem"></div>
+                        <div><label class="form-label fw-semibold small">Descrição *</label><textarea class="form-control form-control-sm" id="editar-descricao" name="descricao" rows="3" required></textarea></div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary btn-sm fw-semibold">💾 Salvar</button></div>
+                </form>
+            </div>
+        </div>
+    <% } %>
+
+    <%- include('../partials/footer') %>
+    <%- include('../partials/scripts') %>
+    <script src="/js/creditos.js"></script>
+</body>
+</html>
