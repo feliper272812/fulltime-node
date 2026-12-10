@@ -164,3 +164,7 @@ feat: adiciona icones oficiais FullTime, favicon nas views e launcher Linux MATE
 feat: adiciona criacao automatica de atalhos no Windows, Linux (MATE) e Android (Termux)
 
 feat(scripts): adiciona instaladores Linux/Termux e condiciona Nginx por ambiente
+
+docs(git): atualiza histórico cronológico em mensagens_commit.txt
+
+feat(nginx): adiciona página estática amigável 503.html para indisponibilidade
