@@ -10,6 +10,36 @@
 <head>
     <%- include('../partials/head', { pageTitle: 'Créditos e Apoiadores | FullTime Technology' }) %>
     <style>
+        @media (min-width: 768px) {
+            html, body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            body {
+                display: flex;
+                flex-direction: column;
+            }
+            main.creditos-apresentacao-main {
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                padding-bottom: 0.5rem !important;
+            }
+            main.creditos-apresentacao-main > section.card {
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                margin-bottom: 0 !important;
+            }
+            main.creditos-apresentacao-main .card-body {
+                flex: 1 1 auto;
+                overflow-y: auto;
+                overflow-x: hidden;
+                max-height: none !important;
+            }
+        }
         .credito-apresentacao-logo {
             height: 120px;
             display: flex;
@@ -36,7 +66,7 @@
     <%
         const lista = (typeof locals !== 'undefined' && Array.isArray(locals.creditos)) ? locals.creditos : [];
     %>
-    <main class="container-fluid py-2 overflow-hidden">
+    <main class="container-fluid py-2 creditos-apresentacao-main">
         <section class="card card-custom border-0 shadow-sm mb-2" style="min-height: calc(100vh - 115px);" aria-labelledby="titulo-creditos-apresentacao">
             <header class="card-header bg-success text-white text-center py-3">
                 <h1 class="mb-0 fs-4 fw-bold" id="titulo-creditos-apresentacao">Créditos e Apoiadores</h1>

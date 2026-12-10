@@ -192,3 +192,5 @@ feat(creditos): adiciona CRUD de créditos na nav e tela de apresentação insti
 style(creditos): ajusta contêiner para container-fluid ocupando a largura máxima da tela
 
 style(creditos): aplica janela sem rolagem externa apenas na apresentação e mantém CRUD livre
+
+style(creditos): trava viewport 100vh sem barra de rolagem externa na apresentação
