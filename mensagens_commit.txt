@@ -124,3 +124,43 @@ Remove chamada duplicada de selecionar-empresa.js no iniciar_ambiente.bat
 Atualiza histórico de commits em UTF-8
 
 Corrige importacao de clientes-pj-utils em routes/empresa.js
+
+Atualiza histórico de commits em UTF-8
+
+criado front-end parav cadastro da empresa
+
+jsonreader, remover-fundo e imagens do gabriel
+
+Apresentação,simulador e imagens
+
+Imagens novas gabriel e script de comparação c: - Pendrive
+
+Nanual de sistema 2.odt
+
+Sub sistema AX Adicionado
+
+sincronização com pendrive
+
+README.md com modelo da BD
+
+Refatoração de Scripts .js
+
+refactor: unifica clientes PF/PJ, centraliza utilitarios compartilhados e padroniza modulos
+
+chore: remove pasta backup do rastreamento do git
+
+Refatorados logotipos e etc
+
+Refatorados e movidos para pastas na view
+
+Refatoração UX/UI e README.md novo
+
+README.md Alterado /dev/node, etc.
+
+README.md Clonar via navegador
+
+feat: adiciona icones oficiais FullTime, favicon nas views e launcher Linux MATE
+
+feat: adiciona criacao automatica de atalhos no Windows, Linux (MATE) e Android (Termux)
+
+feat(scripts): adiciona instaladores Linux/Termux e condiciona Nginx por ambiente
