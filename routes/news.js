@@ -1,4 +1,22 @@
-﻿const { exigirPerfil } = require('../private/js/shared');
+/* =========================================================
+  ARQUIVO: routes/news.js
+
+  ROTAS DE GERENCIAMENTO DE EDIÇÕES E MATÉRIAS (CONSTANTINO NEWS)
+
+  Tecnologias:
+- Node.js
+- Express.js
+- MySQL2
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= */
+const { exigirPerfil } = require('../private/js/shared');
 const {
   dataHoraParaMySQL,
   formatarDataBR,

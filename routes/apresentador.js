@@ -1,7 +1,19 @@
-﻿/* =========================================================
-   ARQUIVO: routes/apresentador.js
-   Rotas do módulo Apresentador (Transmissão P2P e Gravação)
-   Autor: Felipe Rodrigues - FullTime Technology
+/* =========================================================
+  ARQUIVO: routes/apresentador.js
+
+  ROTAS DO MÓDULO APRESENTADOR (TRANSMISSÃO P2P E GRAVAÇÃO)
+
+  Tecnologias:
+- Node.js
+- Express.js
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');

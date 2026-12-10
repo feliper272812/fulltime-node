@@ -1,7 +1,19 @@
-﻿/* =========================================================
-   ARQUIVO: routes/jsonreader5.js
-   Rotas do módulo Editor JSON Hierárquico
-   Autor: Felipe Rodrigues - FullTime Technology
+/* =========================================================
+  ARQUIVO: routes/jsonreader5.js
+
+  ROTAS DO MÓDULO EDITOR JSON HIERÁRQUICO
+
+  Tecnologias:
+- Node.js
+- Express.js
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');

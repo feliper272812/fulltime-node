@@ -11,169 +11,126 @@
 - EJS (Embedded JavaScript)
 - JavaScript ES6 (WebRTC Multi-Peer + BroadcastChannel)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
 
   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <%- include('../partials/head', { pageTitle: 'VideoChat P2P - FullTime Technology' }) %>
-
-  <style>
-    html, body {
-      height: 100vh !important;
-      margin: 0;
-      overflow: hidden !important;
-    }
-    body {
-      background-color: #f5f7fb;
-      display: flex;
-      flex-direction: column;
-      padding-top: 50px;
-    }
-    [data-bs-theme="dark"] body {
-      background-color: #121212;
-    }
-    .chat-container {
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 92px) !important;
-      overflow: hidden !important;
-    }
-    .chat-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      padding-bottom: 6px !important;
-    }
-    .videos-grid {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 10px;
-      overflow-y: auto;
-      padding: 2px;
-    }
-    .video-wrapper {
-      position: relative;
-      background-color: #000;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 2px solid #198754;
-      width: 100%;
-      height: 100%;
-      min-height: 180px;
-    }
-    .video-wrapper video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .video-label {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(0, 0, 0, 0.72);
-      color: #fff;
-      padding: 3px 9px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-    }
-    #localVideo {
-      transform: scaleX(-1);
-    }
-  </style>
+    <%- include('../partials/head', { pageTitle: 'VideoChat P2P | FullTime Technology' }) %>
+    <style>
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 12px;
+        }
+        .video-wrapper {
+            position: relative;
+            background-color: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--bs-success);
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            min-height: 220px;
+        }
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .video-label {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(0, 0, 0, 0.72);
+            color: #fff;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        #localVideo {
+            transform: scaleX(-1);
+        }
+    </style>
 </head>
 <body>
-
-  <header>
     <%- include('../partials/nav-sistema') %>
-  </header>
 
-  <main class="container-fluid px-0 pt-2 chat-container">
-    <div class="card border-0 shadow-sm h-100 d-flex flex-column">
-      <div class="card-header bg-success text-white position-relative d-flex justify-content-center align-items-center py-2">
-        <h4 id="tituloSala" class="h5 mb-0 text-center">📹 VideoChat P2P &amp; Sala em Grupo</h4>
-        <span id="statusConexao" class="badge bg-light text-dark position-absolute end-0 me-3">Aguardando Câmera...</span>
-      </div>
-
-      <!-- Barra de Controles de Mídia e Simulação -->
-      <div class="bg-body-tertiary p-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
-        <button id="btnIniciarCamera" class="btn btn-sm btn-primary fw-bold" onclick="iniciarCamera()">🎥 1. Ligar Câmera e Microfone</button>
-        <button id="btnMutarAudio" class="btn btn-sm btn-outline-secondary" onclick="alternarAudio()" disabled>🎤 Áudio: Ativo</button>
-        <button id="btnPausarVideo" class="btn btn-sm btn-outline-secondary" onclick="alternarVideo()" disabled>📷 Vídeo: Ativo</button>
-        <button id="btnNovaAba" class="btn btn-sm btn-outline-success fw-semibold" onclick="abrirAbaCliente()">🪟 Abrir Aba Cliente (Simular)</button>
-        <span id="contadorSala" class="badge text-bg-secondary">Participantes: 1 (Você)</span>
-        <button id="btnDesligar" class="btn btn-sm btn-danger ms-auto fw-bold" onclick="encerrarChamada()" disabled>❌ Encerrar Tudo</button>
-      </div>
-
-      <!-- Área Principal -->
-      <div class="card-body chat-body p-2">
-        <!-- Grade Dinâmica de Vídeos (P2P 1x1 ou Grupo) -->
-        <div id="videosGrid" class="videos-grid">
-          <div class="video-wrapper shadow-sm" id="wrapLocal">
-            <video id="localVideo" autoplay playsinline muted></video>
-            <span class="video-label" id="lblLocal">👤 Você (Local)</span>
-          </div>
-          <div class="video-wrapper shadow-sm" id="wrapPlaceholder">
-            <video id="remoteVideoPlaceholder" autoplay playsinline></video>
-            <span class="video-label">🌐 Aguardando interlocutor ou grupo...</span>
-          </div>
-        </div>
-
-        <!-- Painel de Sinalização P2P / Sala (Troca de Chaves SDP sem Servidor) -->
-        <div class="card border-success mt-2 flex-shrink-0">
-          <div class="card-header bg-success-subtle text-success-emphasis fw-bold py-1 px-3 d-flex justify-content-between align-items-center small">
-            <span>🔗 Conexão Direta (1x1 ou Adicionar Participante à Sala)</span>
-            <span id="badgeIpLocal" class="badge bg-secondary">IP LAN: Aguardando câmera...</span>
-          </div>
-
-          <div class="card-body py-2 px-3">
-            <div class="row g-2">
-              <!-- Lado A: Criar Convite (Anfitrião) -->
-              <div class="col-md-6 border-end">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <h6 class="small fw-bold text-primary mb-0">Passo A: Iniciar / Convidar para Sala</h6>
-                  <span class="text-body-secondary" style="font-size: 0.72rem;">Automático em abas locais</span>
-                </div>
-                <div class="input-group input-group-sm">
-                  <button id="btnCriarOferta" class="btn btn-success text-nowrap" onclick="criarOferta()" disabled>📤 Gerar Convite</button>
-                  <input type="text" id="txtOferta" class="form-control font-monospace" placeholder="Código do convite (clique novamente para +1 pessoa)..." readonly>
-                  <button class="btn btn-outline-success text-nowrap" onclick="copiarTexto('txtOferta')">📋 Copiar</button>
-                </div>
-              </div>
-
-              <!-- Lado B: Conectar / Responder (Cliente ou Anfitrião recebendo Resposta) -->
-              <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <h6 class="small fw-bold text-success mb-0">Passo B: Entrar na Sala / Concluir Conexão</h6>
-                  <span class="text-body-secondary" style="font-size: 0.72rem;">Cole convite ou resposta</span>
-                </div>
-                <div class="input-group input-group-sm">
-                  <button id="btnProcessarSinal" class="btn btn-primary text-nowrap" onclick="processarSinalRemoto()" disabled>⚡ Conectar / Responder</button>
-                  <input type="text" id="txtResposta" class="form-control font-monospace" placeholder="Cole aqui o código recebido...">
-                  <button class="btn btn-outline-primary text-nowrap" onclick="copiarTexto('txtResposta')">📋 Copiar</button>
-                </div>
-              </div>
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 id="tituloSala" class="mb-0 fs-4">📹 VideoChat P2P &amp; Sala em Grupo</h3>
+                <span id="statusConexao" class="badge text-bg-light text-dark">Aguardando Câmera...</span>
             </div>
-          </div>
+
+            <div class="bg-body-tertiary border-bottom px-3 py-2 sticky-top" style="top: var(--navbar-height, 56px); z-index: 1010;">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" id="btnIniciarCamera" class="btn btn-sm btn-primary fw-semibold" onclick="iniciarCamera()">🎥 1. Ligar Câmera e Microfone</button>
+                    <button type="button" id="btnMutarAudio" class="btn btn-sm btn-outline-secondary" onclick="alternarAudio()" disabled>🎤 Áudio: Ativo</button>
+                    <button type="button" id="btnPausarVideo" class="btn btn-sm btn-outline-secondary" onclick="alternarVideo()" disabled>📷 Vídeo: Ativo</button>
+                    <button type="button" id="btnNovaAba" class="btn btn-sm btn-outline-success fw-semibold" onclick="abrirAbaCliente()">🪟 Abrir Aba Cliente (Simular)</button>
+                    <span id="contadorSala" class="badge text-bg-secondary">Participantes: 1 (Você)</span>
+                    <button type="button" id="btnDesligar" class="btn btn-sm btn-danger ms-auto fw-semibold" onclick="encerrarChamada()" disabled>❌ Encerrar Tudo</button>
+                </div>
+            </div>
+            <div class="card-body pt-3">
+                <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                    <h5 class="titulo-secao mb-3 pb-2 border-bottom">Transmissão de Vídeo</h5>
+                    <div id="videosGrid" class="videos-grid">
+                        <div class="video-wrapper shadow-sm" id="wrapLocal">
+                            <video id="localVideo" autoplay playsinline muted></video>
+                            <span class="video-label" id="lblLocal">👤 Você (Local)</span>
+                        </div>
+                        <div class="video-wrapper shadow-sm" id="wrapPlaceholder">
+                            <video id="remoteVideoPlaceholder" autoplay playsinline></video>
+                            <span class="video-label">🌐 Aguardando interlocutor ou grupo...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                        <h5 class="titulo-secao mb-0">🔗 Conexão Direta (1x1 ou Adicionar Participante à Sala)</h5>
+                        <span id="badgeIpLocal" class="badge text-bg-secondary">IP LAN: Aguardando câmera...</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6 border-end-md">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-bold text-primary mb-0" for="txtOferta">Passo A: Iniciar / Convidar para Sala</label>
+                                <span class="text-body-secondary small">Automático em abas locais</span>
+                            </div>
+                            <div class="input-group input-group-sm">
+                                <button type="button" id="btnCriarOferta" class="btn btn-success text-nowrap" onclick="criarOferta()" disabled>📤 Gerar Convite</button>
+                                <input type="text" id="txtOferta" class="form-control font-monospace" placeholder="Código do convite (clique novamente para +1 pessoa)..." readonly>
+                                <button type="button" class="btn btn-outline-success text-nowrap" onclick="copiarTexto('txtOferta')">📋 Copiar</button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-bold text-success mb-0" for="txtResposta">Passo B: Entrar na Sala / Concluir Conexão</label>
+                                <span class="text-body-secondary small">Cole convite ou resposta</span>
+                            </div>
+                            <div class="input-group input-group-sm">
+                                <button type="button" id="btnProcessarSinal" class="btn btn-primary text-nowrap" onclick="processarSinalRemoto()" disabled>⚡ Conectar / Responder</button>
+                                <input type="text" id="txtResposta" class="form-control font-monospace" placeholder="Cole aqui o código recebido...">
+                                <button type="button" class="btn btn-outline-primary text-nowrap" onclick="copiarTexto('txtResposta')">📋 Copiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </main>
+    </main>
 
-  <%- include('../partials/footer') %>
-
-  <%- include('../partials/scripts') %>
-
-  <!-- SCRIPT EXTERNO DO VIDEOCHAT P2P -->
-  <script src="/js/video-chat/webRTCvideoChat.js"></script>
-
+    <%- include('../partials/footer') %>
+    <%- include('../partials/scripts') %>
+    <script src="/js/video-chat/webRTCvideoChat.js"></script>
 </body>
 </html>

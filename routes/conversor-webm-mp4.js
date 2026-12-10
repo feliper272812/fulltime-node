@@ -1,7 +1,19 @@
-﻿/* =========================================================
-   ARQUIVO: routes/conversor-webm-mp4.js
-   Rotas do módulo Conversor de Vídeo WebM para MP4
-   Autor: Felipe Rodrigues - FullTime Technology
+/* =========================================================
+  ARQUIVO: routes/conversor-webm-mp4.js
+
+  ROTAS DO MÓDULO CONVERSOR DE VÍDEO WEBM PARA MP4
+
+  Tecnologias:
+- Node.js
+- Express.js
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');

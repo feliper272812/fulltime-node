@@ -11,7 +11,7 @@
 - EJS (Embedded JavaScript)
 - MediaRecorder / Canvas / Web Audio API / Web Worker
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -21,15 +21,15 @@ Tema:
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
   <head>
-    <%- include('../partials/head', { pageTitle: 'Conversor WebM para MP4' }) %>
-
+    <%- include('../partials/head', { pageTitle: 'Conversor WebM para MP4 | FullTime Technology' }) %>
     <style>
       .drop-zone {
-        border: 2px dashed var(--bs-border-color);
+        border: 2px dashed var(--bs-success);
         border-radius: var(--bs-border-radius-lg);
         padding: 2rem 1rem;
         text-align: center;
         color: var(--bs-secondary-color);
+        background-color: var(--bs-body-bg);
         cursor: pointer;
         transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
       }
@@ -42,92 +42,83 @@ Tema:
       #preview {
         display: none;
         width: 100%;
-        max-height: 360px;
+        max-height: 380px;
         border-radius: var(--bs-border-radius);
         background: #000;
       }
     </style>
   </head>
-  <body class="d-flex flex-column min-vh-100">
-
+  <body>
     <%- include('../partials/nav-sistema') %>
 
-    <main class="container py-4 mb-5 flex-grow-1" style="max-width: 760px;">
-
-      <div class="card shadow-sm">
-        <div class="card-header bg-success text-white py-2 px-3">
-          <h1 class="h5 mb-0 fw-semibold">Conversor WebM para MP4</h1>
+    <main class="container-fluid py-2">
+      <div class="card card-custom border-0 shadow-sm">
+        <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <h3 class="mb-0 fs-4">🎞️ Conversor WebM para MP4</h3>
+          <span class="badge text-bg-light text-dark">Processamento Local no Navegador</span>
         </div>
+        <div class="card-body pt-3">
+          <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+            <h5 class="titulo-secao mb-2 pb-2 border-bottom">Seleção de Arquivo</h5>
+            <p class="small text-body-secondary mb-3">
+              Converta gravações <strong>.webm</strong> para <strong>.mp4</strong> diretamente no navegador, sem enviar arquivos para servidores externos.
+            </p>
 
-        <div class="card-body p-4">
-          <p class="small text-body-secondary mb-3">
-            Converta gravações <strong>.webm</strong> para <strong>.mp4</strong> diretamente no navegador, sem enviar arquivos para servidores externos.
-          </p>
-
-          <!-- ÁREA DE ARRASTAR / SELECIONAR ARQUIVO -->
-          <div class="drop-zone" id="drop" tabindex="0">
-            Arraste seu arquivo <strong>.webm</strong> aqui ou clique para escolher
-          </div>
-          <input id="fi" type="file" accept="video/webm,video/*,.webm" hidden>
-          <!-- PAINEL DE CONVERSÃO -->
-          <div id="panel" class="card bg-body-tertiary border mt-3" hidden>
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
-                <strong id="fileName" class="text-break">arquivo.webm</strong>
-                <span id="fileInfo" class="badge text-bg-secondary">0 KB</span>
-              </div>
-
-              <div class="row g-2 align-items-end mb-3">
-                <div class="col-12 col-sm-4">
-                  <label for="fps" class="form-label small mb-1">Taxa de quadros</label>
-                  <select id="fps" class="form-select form-select-sm">
-                    <option value="30" selected>30 fps (Padrão)</option>
-                    <option value="60">60 fps (Fluido)</option>
-                    <option value="24">24 fps (Leve)</option>
-                  </select>
-                </div>
-
-                <div class="col-12 col-sm-4">
-                  <label for="bitrate" class="form-label small mb-1">Qualidade</label>
-                  <select id="bitrate" class="form-select form-select-sm">
-                    <option value="5000000" selected>Alta (5 Mbps)</option>
-                    <option value="2500000">Média (2.5 Mbps)</option>
-                    <option value="8000000">Máxima (8 Mbps)</option>
-                  </select>
-                </div>
-
-                <div class="col-12 col-sm-4 d-flex gap-2">
-                  <button id="btnConvert" type="button" class="btn btn-success btn-sm w-100 fw-semibold">
-                    Converter
-                  </button>
-                  <button id="btnSave" type="button" class="btn btn-primary btn-sm w-100 fw-semibold" hidden>
-                    Salvar MP4
-                  </button>
-                </div>
-              </div>
-
-              <!-- BARRA DE PROGRESSO BOOTSTRAP -->
-              <div id="progWrap" class="progress mb-2" style="height: 12px;" hidden>
-                <div id="progBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
-              </div>
-
-              <div id="status" class="small text-body-secondary">Pronto para converter.</div>
-
-              <video id="preview" class="mt-3 shadow-sm" controls playsinline></video>
+            <div class="drop-zone" id="drop" tabindex="0">
+              Arraste seu arquivo <strong>.webm</strong> aqui ou clique para escolher
             </div>
+            <input id="fi" type="file" accept="video/webm,video/*,.webm" hidden>
+          </div>
+
+          <div id="panel" class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25" hidden>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+              <h5 class="titulo-secao mb-0 text-break" id="fileName">arquivo.webm</h5>
+              <span id="fileInfo" class="badge text-bg-secondary">0 KB</span>
+            </div>
+
+            <div class="row g-3 align-items-end mb-3">
+              <div class="col-12 col-sm-4">
+                <label for="fps" class="form-label fw-semibold small mb-1">Taxa de quadros</label>
+                <select id="fps" class="form-select form-select-sm">
+                  <option value="30" selected>30 fps (Padrão)</option>
+                  <option value="60">60 fps (Fluido)</option>
+                  <option value="24">24 fps (Leve)</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-sm-4">
+                <label for="bitrate" class="form-label fw-semibold small mb-1">Qualidade</label>
+                <select id="bitrate" class="form-select form-select-sm">
+                  <option value="5000000" selected>Alta (5 Mbps)</option>
+                  <option value="2500000">Média (2.5 Mbps)</option>
+                  <option value="8000000">Máxima (8 Mbps)</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-sm-4 d-flex gap-2">
+                <button id="btnConvert" type="button" class="btn btn-success btn-sm w-100 fw-semibold">
+                  🔄 Converter
+                </button>
+                <button id="btnSave" type="button" class="btn btn-primary btn-sm w-100 fw-semibold" hidden>
+                  💾 Salvar MP4
+                </button>
+              </div>
+            </div>
+
+            <div id="progWrap" class="progress mb-2" style="height: 14px;" hidden>
+              <div id="progBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+            </div>
+
+            <div id="status" class="small text-body-secondary">Pronto para converter.</div>
+
+            <video id="preview" class="mt-3 shadow-sm" controls playsinline></video>
           </div>
         </div>
       </div>
-
     </main>
 
-    <!-- RODAPÉ FIXO (FOOTER) -->
     <%- include('../partials/footer') %>
-
     <%- include('../partials/scripts') %>
-
-    <!-- SCRIPT EXTERNO DO CONVERSOR WEBM PARA MP4 -->
     <script src="/js/conversor-webm-mp4/conversorWebm-MP4.js"></script>
-
   </body>
 </html>

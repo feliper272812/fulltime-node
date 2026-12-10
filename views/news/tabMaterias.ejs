@@ -10,7 +10,7 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
@@ -31,49 +31,72 @@ Tema:
 </head>
 <body>
     <%- include('../partials/nav-sistema') %>
-    <% const usuarioGrade = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)) ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual) : null; %>
-    <% const podeEditar = !usuarioGrade || usuarioGrade.perfil === 'admin'; %>
-    <% const listaMaterias = (typeof locals !== 'undefined' && Array.isArray(locals.materias)) ? locals.materias : []; %>
-    <% const qtdTotalMaterias = (typeof locals !== 'undefined' && typeof locals.totalMaterias !== 'undefined') ? locals.totalMaterias : listaMaterias.length; %>
-    <% const mensagemGrade = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
-    <% const buscaGrade = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : ''; %>
-    <% const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function') ? locals.formatarDataBR : (v) => v || ''; %>
-    <% const edicaoFechada = edicaoGrade.status === 'Fechada'; %>
+    <%
+        const usuarioGrade = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual))
+            ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)
+            : null;
+        const podeEditar = !usuarioGrade || usuarioGrade.perfil === 'admin' || usuarioGrade.perfil === 'operador';
+        const listaMaterias = (typeof locals !== 'undefined' && Array.isArray(locals.materias)) ? locals.materias : [];
+        const qtdTotalMaterias = (typeof locals !== 'undefined' && typeof locals.totalMaterias !== 'undefined') ? locals.totalMaterias : listaMaterias.length;
+        const mensagemGrade = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null;
+        const buscaGrade = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : '';
+        const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function') ? locals.formatarDataBR : (v) => v || '';
+        const edicaoFechada = edicaoGrade.status === 'Fechada';
+        const urlBaseMaterias = `/edicoes/${encodeURIComponent(edicaoGrade.id || '')}/materias`;
+    %>
 
-    <main class="container-fluid px-2">
-        <div class="card card-custom border-0 mt-3">
-            <div class="card-header bg-success text-white">
-                <h1 class="h4 mb-0 text-center">Grade de matérias — Edição nº <%= edicaoGrade.numero || '' %></h1>
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4">Grade de matérias — Edição nº <%= edicaoGrade.numero || '' %></h3>
+                <span class="badge <%= edicaoFechada ? 'text-bg-warning text-dark' : 'text-bg-light text-dark' %>">
+                    <%= edicaoGrade.titulo || '' %> · <%= formatarData(edicaoGrade.data) %> · <%= edicaoGrade.status || '' %>
+                </span>
             </div>
-            <div class="card-body">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <a href="/edicoes" class="btn btn-sm btn-outline-success">📰 Edições</a>
-                    <% if (!edicaoFechada && podeEditar) { %>
-                        <a href="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/materias/nova" class="btn btn-sm btn-success">🆕 Cadastrar matéria</a>
-                    <% } %>
-                    <a href="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/preview?preview=1" class="btn btn-sm btn-outline-danger" title="Abrir a edição em formato de impressão">👁️ Preview PDF</a>
-                    <a href="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/exportar.json" class="btn btn-sm btn-outline-secondary">⬇ JSON da edição</a>
-                    <a href="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/materias<%= buscaGrade ? `?q=${encodeURIComponent(buscaGrade)}` : '' %>" class="btn btn-sm btn-outline-secondary">🔄 Atualizar grade</a>
-                    <span class="badge text-bg-secondary"><%= edicaoGrade.titulo || '' %> · <%= formatarData(edicaoGrade.data) %> · <%= edicaoGrade.status || '' %></span>
-                </div>
 
-                <% if (mensagemGrade) { %><div class="alert alert-info" role="status"><%= mensagemGrade %></div><% } %>
-                <% if (edicaoFechada) { %>
-                    <div class="alert alert-warning">Esta edição está fechada e somente pode ser consultada. Reabra-a na lista de edições para alterar matérias.</div>
+            <%- include('../partials/erp-toolbar', {
+                toolbar: {
+                    departamento: 'news',
+                    sticky: true,
+                    acoes: [
+                        { tipo: 'link', texto: 'Edições', icone: '📰', classe: 'btn-outline-success', href: '/edicoes' },
+                        ...((!edicaoFechada && podeEditar) ? [{ tipo: 'link', texto: 'Nova Matéria', icone: '🆕', classe: 'btn-success', href: `${urlBaseMaterias}/nova` }] : []),
+                        { tipo: 'link', texto: 'Preview PDF', icone: '👁️', classe: 'btn-outline-danger', href: `/edicoes/${encodeURIComponent(edicaoGrade.id || '')}/preview?preview=1` },
+                        { tipo: 'link', texto: 'JSON', icone: '⬇', classe: 'btn-outline-secondary', href: `/edicoes/${encodeURIComponent(edicaoGrade.id || '')}/exportar.json` }
+                    ],
+                    total: qtdTotalMaterias,
+                    labelTotal: 'Matérias',
+                    busca: {
+                        action: urlBaseMaterias,
+                        name: 'q',
+                        valor: buscaGrade,
+                        placeholder: 'Filtrar matérias na grade...',
+                        ariaLabel: 'Buscar matérias',
+                        temFiltroAtivo: Boolean(buscaGrade),
+                        urlLimpar: urlBaseMaterias
+                    }
+                }
+            }) %>
+            <div class="card-body pt-2">
+                <% if (mensagemGrade) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        <%= mensagemGrade %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
                 <% } %>
 
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <span class="badge text-bg-dark"><%= qtdTotalMaterias %> matéria(s) cadastrada(s)</span>
-                    <% if (buscaGrade) { %><span class="small text-body-secondary"><%= listaMaterias.length %> resultado(s) para “<%= buscaGrade %>”</span><% } %>
-                    <form class="input-group input-group-sm ms-md-auto" action="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/materias" method="get" style="max-width:380px">
-                        <input name="q" type="search" class="form-control" value="<%= buscaGrade %>" placeholder="Filtrar matérias na grade..." aria-label="Buscar matérias">
-                        <button class="btn btn-outline-success" type="submit">🔍</button>
-                        <% if (buscaGrade) { %><a class="btn btn-outline-secondary" href="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/materias" title="Limpar busca">❌</a><% } %>
-                    </form>
-                </div>
+                <% if (edicaoFechada) { %>
+                    <div class="alert alert-warning">
+                        Esta edição está fechada e somente pode ser consultada. Reabra-a na lista de edições para alterar matérias.
+                    </div>
+                <% } %>
+
                 <% if (!listaMaterias.length) { %>
-                    <div class="alert alert-info mb-3">
-                        <%= buscaGrade ? 'Nenhuma matéria corresponde à busca.' : 'Nenhuma matéria cadastrada nesta edição.' %>
+                    <div class="alert alert-info mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span><%= buscaGrade ? `Nenhuma matéria corresponde à busca "${buscaGrade}".` : 'Nenhuma matéria cadastrada nesta edição.' %></span>
+                        <% if (buscaGrade) { %>
+                            <a class="btn btn-sm btn-outline-secondary" href="<%= urlBaseMaterias %>">Limpar busca</a>
+                        <% } %>
                     </div>
                 <% } %>
 
@@ -94,7 +117,7 @@ Tema:
                                         <div class="alert alert-warning text-center py-4 my-2">
                                             <div class="fw-bold mb-1 small">Coluna sem matérias<%= buscaGrade ? ' encontradas' : '' %>.</div>
                                             <% if (!buscaGrade && !edicaoFechada && podeEditar) { %>
-                                                <a class="btn btn-xs btn-outline-warning fw-bold mt-2" href="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/materias/nova?coluna=<%= coluna %>">+ Preencher coluna</a>
+                                                <a class="btn btn-sm btn-outline-warning fw-bold mt-2" href="<%= urlBaseMaterias %>/nova?coluna=<%= coluna %>">+ Preencher coluna</a>
                                             <% } %>
                                         </div>
                                     <% } else { %>
@@ -113,9 +136,9 @@ Tema:
                                                         <span class="text-body-tertiary small">Posição: <strong class="text-body"><%= item.ordem %></strong> · <%= item.tipo %></span>
                                                         <% if (!edicaoFechada && podeEditar) { %>
                                                             <div class="text-nowrap">
-                                                                <a class="btn btn-xs btn-outline-success" href="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/materias/<%= encodeURIComponent(item.id) %>" title="Editar matéria">✏️ Editar</a>
-                                                                <form class="d-inline" method="post" action="/edicoes/<%= encodeURIComponent(edicaoGrade.id) %>/materias/<%= encodeURIComponent(item.id) %>/excluir" onsubmit="return confirm('Excluir esta matéria?');">
-                                                                    <button type="submit" class="btn btn-xs btn-outline-danger" title="Excluir matéria">🗑️</button>
+                                                                <a class="btn btn-sm btn-outline-success py-0" href="<%= urlBaseMaterias %>/<%= encodeURIComponent(item.id) %>" title="Editar matéria">✏️ Editar</a>
+                                                                <form class="d-inline" method="post" action="<%= urlBaseMaterias %>/<%= encodeURIComponent(item.id) %>/excluir" onsubmit="return confirm('Excluir esta matéria?');">
+                                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0" title="Excluir matéria">🗑️</button>
                                                                 </form>
                                                             </div>
                                                         <% } else { %>

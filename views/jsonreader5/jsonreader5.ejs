@@ -10,156 +10,50 @@
 - ExpressJS
 - EJS (Embedded JavaScript)
 
-Tema:
+  Tema:
 - Light
 - Dark
 - Auto
 
   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <%- include('../partials/head', { pageTitle: 'Editor JSON' }) %>
-
+    <%- include('../partials/head', { pageTitle: 'Editor JSON | FullTime Technology' }) %>
     <style>
-        :root{
-            --gap-vertical: 2px;
-            --nav-h: 58px;
-            --footer-h: 38px;
-            --transition-speed: .30s;
-        }
-        html, body{
-            height: 100% !important;
-            margin: 0 !important;
-            overflow: hidden !important;
-        }
-        body{
-            background-color: var(--bs-body-bg);
-            color: var(--bs-body-color);
-            padding: var(--nav-h) 0 var(--footer-h) 0 !important;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-        }
-        .main-wrapper{
-            flex: 1 1 auto;
-            min-height: 0;
-            padding: var(--gap-vertical) 0;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .card-custom{
-            border-radius: 0;
-            box-shadow: 0 0 25px rgba(0,0,0,0.3);
-            flex: 1 1 auto;
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .card-custom .card-body-toolbar{
-            flex: 0 0 auto;
-        }
-        .card-custom .card-body-scroll{
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow-y: auto;
-        }
-        .toolbar{
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-        }
-        .json-node{
+        .json-node {
             margin-left: 18px;
-            margin-top: 16px;
+            margin-top: 14px;
             padding-left: 16px;
             border-left: 4px solid var(--bs-success);
             position: relative;
         }
-        .node-header{
-            background: var(--bs-tertiary-bg);
+        .node-header {
+            background: var(--bs-body-bg);
             border: 1px solid var(--bs-border-color);
-            border-radius: 16px;
-            padding: 16px;
-            transition: all var(--transition-speed);
-            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 14px;
+            transition: all .25s ease;
         }
-        [data-bs-theme="dark"] .node-header{
-            background: rgba(33,37,41,.85);
-        }
-        [data-bs-theme="light"] .node-header{
-            background: rgba(255,255,255,.92);
-        }
-        .node-title{
-            margin-bottom: 12px;
+        .node-title {
+            margin-bottom: 10px;
             font-size: 14px;
             font-weight: 700;
             color: var(--bs-secondary-color);
         }
-        .main-wrapper .form-label{
-            font-weight: 600;
-            color: var(--bs-body-color);
-        }
-        .main-wrapper .form-control,
-        .main-wrapper .form-select{
-            background: var(--bs-body-bg) !important;
-            color: var(--bs-body-color) !important;
-            border: 1px solid var(--bs-border-color);
-            transition: all var(--transition-speed);
-            border-radius: 10px;
-        }
-        .main-wrapper .form-control:focus,
-        .main-wrapper .form-select:focus{
-            background: var(--bs-body-bg) !important;
-            color: var(--bs-body-color) !important;
-            border-color: var(--bs-success);
-            box-shadow: 0 0 0 .25rem rgba(var(--bs-success-rgb), .20);
-        }
-        .main-wrapper .form-control:disabled{
-            background: var(--bs-secondary-bg) !important;
-            color: var(--bs-secondary-color) !important;
-            opacity: 1;
-        }
-        textarea{
+        #editor textarea,
+        #preview {
             font-family: Consolas, monospace;
             resize: vertical;
         }
-        #preview{
-            min-height: 320px;
-            background: var(--bs-secondary-bg) !important;
-            color: var(--bs-body-color) !important;
-        }
-        .main-wrapper .btn{
-            transition: all .2s ease;
-            border-radius: 10px;
-            font-weight: 600;
-        }
-        .main-wrapper .btn:hover{
-            transform: translateY(-1px);
-        }
-        .main-wrapper .alert{
-            border-radius: 12px;
-            border: 1px solid rgba(var(--bs-info-rgb), .30);
-        }
-        .badge-level{
-            font-size: 11px;
-        }
-        ::-webkit-scrollbar{
-            width: 10px;
-        }
-        ::-webkit-scrollbar-track{
+        #preview {
+            min-height: 280px;
             background: var(--bs-secondary-bg);
+            color: var(--bs-body-color);
         }
-        ::-webkit-scrollbar-thumb{
-            background: var(--bs-secondary-color);
-            border-radius: 20px;
-        }
-        ::-webkit-scrollbar-thumb:hover{
-            background: var(--bs-success);
+        .badge-level {
+            font-size: 11px;
         }
         #fileInput::file-selector-button {
             background-color: var(--bs-primary);
@@ -174,72 +68,57 @@ Tema:
     </style>
 </head>
 <body>
-
     <%- include('../partials/nav-sistema') %>
 
-    <main class="main-wrapper">
-        <div class="card card-custom border-0">
-
-            <!-- HEADER -->
-            <div class="card-header bg-success text-white text-center py-2">
-                <h4 class="mb-0">🗂️ Editor JSON Hierárquico</h4>
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0 fs-4">🗂️ Editor JSON Hierárquico</h3>
+                <span class="badge text-bg-light text-dark">Estrutura &amp; Validação JSON</span>
             </div>
 
-            <!-- TOOLBAR -->
-            <div class="card-body card-body-toolbar py-2 border-bottom">
-                <div class="toolbar">
-
+            <div class="bg-body-tertiary border-bottom px-3 py-2 sticky-top" style="top: var(--navbar-height, 56px); z-index: 1010;">
+                <div class="d-flex flex-wrap align-items-center gap-2">
                     <input
                         type="file"
                         id="fileInput"
                         class="form-control form-control-sm"
                         accept=".json"
-                        style="max-width:320px;">
+                        aria-label="Carregar arquivo JSON"
+                        style="max-width: 320px;">
 
-                    <div class="vr"></div>
+                    <div class="vr d-none d-sm-block"></div>
 
-                    <button class="btn btn-sm btn-success" id="btnNovo">
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnNovo">
                         🆕 Novo JSON
                     </button>
 
-                    <button class="btn btn-sm btn-success" id="btnAdicionarRaiz">
+                    <button type="button" class="btn btn-sm btn-success fw-semibold" id="btnAdicionarRaiz">
                         ➕ Adicionar Campo Raiz
                     </button>
 
-                    <button class="btn btn-sm btn-warning" id="btnExportar">
+                    <button type="button" class="btn btn-sm btn-outline-warning fw-semibold" id="btnExportar">
                         ⬇ Exportar JSON
                     </button>
-
                 </div>
             </div>
 
-            <!-- EDITOR + PREVIEW (área com rolagem) -->
-            <div class="card-body card-body-scroll p-3">
-
-                <!-- EDITOR -->
-                <div id="editor"></div>
-
-                <!-- PREVIEW -->
-                <div class="mt-4">
-                    <label class="form-label">Preview JSON</label>
-                    <textarea
-                        id="preview"
-                        class="form-control"
-                        readonly></textarea>
+            <div class="card-body pt-3">
+                <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
+                    <h5 class="titulo-secao mb-3 pb-2 border-bottom">Estrutura Hierárquica</h5>
+                    <div id="editor"></div>
                 </div>
 
+                <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
+                    <label for="preview" class="form-label titulo-secao mb-3 pb-2 border-bottom d-block">Pré-visualização JSON</label>
+                    <textarea id="preview" class="form-control" readonly></textarea>
+                </div>
             </div>
-
         </div>
     </main>
 
-    <!-- RODAPÉ FIXO (FOOTER) -->
     <%- include('../partials/footer') %>
-
     <%- include('../partials/scripts') %>
-
-    <!-- SCRIPT EXTERNO DO EDITOR JSON HIERÁRQUICO -->
     <script src="/js/jsonreader5/jsonreader5.js"></script>
-
 </body>
 </html>

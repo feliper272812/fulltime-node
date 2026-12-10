@@ -1,7 +1,19 @@
-﻿/* =========================================================
-   ARQUIVO: routes/video-chat.js
-   Rotas do módulo VideoChat P2P & Sala em Grupo (WebRTC)
-   Autor: Felipe Rodrigues - FullTime Technology
+/* =========================================================
+  ARQUIVO: routes/video-chat.js
+
+  ROTAS DO MÓDULO VIDEOCHAT P2P & SALA EM GRUPO (WEBRTC)
+
+  Tecnologias:
+- Node.js
+- Express.js
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');

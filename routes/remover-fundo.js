@@ -1,7 +1,19 @@
-﻿/* =========================================================
-   ARQUIVO: routes/remover-fundo.js
-   Rotas do módulo Processador de Imagem - Fundo Transparente (IA)
-   Autor: Felipe Rodrigues - FullTime Technology
+/* =========================================================
+  ARQUIVO: routes/remover-fundo.js
+
+  ROTAS DO MÓDULO PROCESSADOR DE IMAGEM - FUNDO TRANSPARENTE (IA)
+
+  Tecnologias:
+- Node.js
+- Express.js
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
 const express = require('express');
