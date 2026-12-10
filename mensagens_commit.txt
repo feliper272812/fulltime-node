@@ -194,3 +194,5 @@ style(creditos): ajusta contêiner para container-fluid ocupando a largura máxi
 style(creditos): aplica janela sem rolagem externa apenas na apresentação e mantém CRUD livre
 
 style(creditos): trava viewport 100vh sem barra de rolagem externa na apresentação
+
+style(creditos): remove cards individuais na apresentação e posiciona título verde acima do logotipo compacto

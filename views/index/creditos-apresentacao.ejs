@@ -11,53 +11,33 @@
     <%- include('../partials/head', { pageTitle: 'Créditos e Apoiadores | FullTime Technology' }) %>
     <style>
         @media (min-width: 768px) {
-            html, body {
-                height: 100vh;
-                overflow: hidden;
-            }
-            body {
-                display: flex;
-                flex-direction: column;
-            }
-            main.creditos-apresentacao-main {
-                flex: 1 1 auto;
-                display: flex;
-                flex-direction: column;
-                min-height: 0;
-                padding-bottom: 0.5rem !important;
-            }
-            main.creditos-apresentacao-main > section.card {
-                flex: 1 1 auto;
-                display: flex;
-                flex-direction: column;
-                min-height: 0;
-                margin-bottom: 0 !important;
-            }
-            main.creditos-apresentacao-main .card-body {
-                flex: 1 1 auto;
-                overflow-y: auto;
-                overflow-x: hidden;
-                max-height: none !important;
-            }
+            html, body { height: 100vh; overflow: hidden; }
+            body { display: flex; flex-direction: column; }
+            main.creditos-apresentacao-main { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding-bottom: 0.5rem !important; }
+            main.creditos-apresentacao-main > section.card { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-bottom: 0 !important; }
+            main.creditos-apresentacao-main .card-body { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; }
         }
-        .credito-apresentacao-logo {
-            height: 120px;
+        .credito-item-limpo {
+            max-width: 280px;
+            margin: 0 auto;
+        }
+        .credito-logo-limpo {
+            height: 76px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: var(--bs-tertiary-bg);
-            border-bottom: 1px solid var(--bs-border-color);
-            padding: 1rem;
+            margin-bottom: 0.75rem;
         }
-        .credito-apresentacao-logo img {
-            max-height: 88px;
-            max-width: 100%;
+        .credito-logo-limpo img {
+            max-height: 64px;
+            max-width: 150px;
             object-fit: contain;
         }
-        .credito-apresentacao-texto {
+        .credito-texto-limpo {
             text-align: justify;
             hyphens: auto;
-            line-height: 1.6;
+            font-size: 0.85rem;
+            line-height: 1.5;
         }
     </style>
 </head>
@@ -67,32 +47,30 @@
         const lista = (typeof locals !== 'undefined' && Array.isArray(locals.creditos)) ? locals.creditos : [];
     %>
     <main class="container-fluid py-2 creditos-apresentacao-main">
-        <section class="card card-custom border-0 shadow-sm mb-2" style="min-height: calc(100vh - 115px);" aria-labelledby="titulo-creditos-apresentacao">
-            <header class="card-header bg-success text-white text-center py-3">
+        <section class="card card-custom border-0 shadow-sm mb-0" aria-labelledby="titulo-creditos-apresentacao">
+            <header class="card-header bg-success text-white text-center py-2">
                 <h1 class="mb-0 fs-4 fw-bold" id="titulo-creditos-apresentacao">Créditos e Apoiadores</h1>
             </header>
 
-            <div class="card-body p-4">
+            <div class="card-body d-flex align-items-center justify-content-center p-4">
                 <% if (!lista.length) { %>
                     <div class="alert alert-info text-center mb-0">Nenhum apoiador cadastrado até o momento.</div>
                 <% } else { %>
-                    <div class="row g-4">
+                    <div class="row g-4 w-100 justify-content-center align-items-start">
                         <% lista.forEach(item => { %>
-                            <div class="col-12 col-md-6">
-                                <article class="card h-100 border shadow-sm">
-                                    <div class="credito-apresentacao-logo">
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <div class="credito-item-limpo">
+                                    <h2 class="h6 fw-bold text-success text-center mb-2"><%= item.nome %></h2>
+                                    <div class="credito-logo-limpo">
                                         <% if (item.logotipo) { %>
                                             <img src="<%= item.logotipo %>" alt="Logotipo <%= item.nome %>" onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
-                                            <span class="fw-bold fs-5 text-secondary d-none">🏛️ <%= item.nome %></span>
+                                            <span class="fw-bold small text-secondary d-none">🏛️ <%= item.nome %></span>
                                         <% } else { %>
-                                            <span class="fw-bold fs-5 text-secondary">🏛️ <%= item.nome %></span>
+                                            <span class="fw-bold small text-secondary">🏛️ <%= item.nome %></span>
                                         <% } %>
                                     </div>
-                                    <div class="card-body d-flex flex-column">
-                                        <h2 class="h5 fw-bold text-success text-center mb-3"><%= item.nome %></h2>
-                                        <p class="small text-body-secondary credito-apresentacao-texto mb-0 flex-grow-1"><%= item.descricao %></p>
-                                    </div>
-                                </article>
+                                    <p class="text-body-secondary credito-texto-limpo mb-0"><%= item.descricao %></p>
+                                </div>
                             </div>
                         <% }); %>
                     </div>
