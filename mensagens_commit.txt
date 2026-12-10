@@ -180,3 +180,5 @@ chore(sync): sincroniza módulos refatorados de fulltime-apps e fulltime-ERP
 chore(scripts): adiciona sincronizador de módulos e habilita suporte a agentes no VS Code
 
 docs(readme): adiciona diagrama de arquitetura DNS e Web em ReadMe/DNS.md
+
+chore(ai): adiciona skills padronizadas da FullTime em .github/skills
