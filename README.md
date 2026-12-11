@@ -425,6 +425,7 @@ erDiagram
 
 ## 🤖 Agent Experience (AX), Skills & MCP
 
+---
 O repositório inclui suporte nativo para agentes de IA e automação no VS Code:
 
 - **Manifesto `public/llms.txt`:** descreve a arquitetura, rotas públicas e endpoints de dados do sistema para modelos de linguagem.
