@@ -224,3 +224,5 @@ feat(ax): adiciona skills multi-projeto, mcp.json e permissoes de creditos
 docs: atualiza historico de commits
 
 feat(ia): configura MCPs portaveis, regras multiplataforma e manual incremental de skills
+
+feat(busca): implementa filtro inteligente por coluna com deteccao semantica
