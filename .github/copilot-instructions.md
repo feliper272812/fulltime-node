@@ -12,3 +12,7 @@ $token = (Select-String -Path ".env" -Pattern "^AX_AGENT_TOKEN=(.+)").Matches.Gr
 Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/ax/schema" -Headers @{ "X-Agent-Token" = $token } | ConvertTo-Json -Depth 4
 ```
 
+
+
+## Controle de Pendencias
+- Sempre consulte e atualize `C:/Projetos/PENDENCIAS.txt` ao iniciar, concluir ou identificar novas pendencias.
