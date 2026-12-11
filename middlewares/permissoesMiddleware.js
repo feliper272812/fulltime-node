@@ -29,7 +29,8 @@ const DEPARTAMENTOS_SISTEMA = [
     'ordens_servico',
     'financeiro',
     'usuarios',
-    'empresa'
+    'empresa',
+    'creditos'
 ];
 
 function gerarPermissoesPadraoPorPerfil(perfil) {
@@ -45,7 +46,7 @@ function gerarPermissoesPadraoPorPerfil(perfil) {
                 exportar: true
             };
         } else if (perfil === 'gerente') {
-            const ehAdministrativo = dep === 'usuarios' || dep === 'empresa';
+            const ehAdministrativo = dep === 'usuarios' || dep === 'empresa' || dep === 'creditos';
             mapa[dep] = {
                 visualizar: !ehAdministrativo,
                 criar: !ehAdministrativo,
@@ -54,7 +55,7 @@ function gerarPermissoesPadraoPorPerfil(perfil) {
                 exportar: !ehAdministrativo
             };
         } else if (perfil === 'operador') {
-            const ehAdministrativo = dep === 'usuarios' || dep === 'empresa';
+            const ehAdministrativo = dep === 'usuarios' || dep === 'empresa' || dep === 'creditos';
             mapa[dep] = {
                 visualizar: !ehAdministrativo,
                 criar: false,

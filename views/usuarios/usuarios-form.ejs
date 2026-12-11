@@ -275,7 +275,7 @@
                 checkboxes.forEach((chk) => {
                     const dep = chk.dataset.dep;
                     const acao = chk.dataset.acao;
-                    const ehRestrito = dep === 'usuarios' || dep === 'empresa';
+                    const ehRestrito = dep === 'usuarios' || dep === 'empresa' || dep === 'creditos';
 
                     chk.disabled = ehAdmin;
                     if (ehAdmin) {

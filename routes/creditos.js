@@ -22,6 +22,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const { pool, exigirAutenticacao } = require('../private/js/shared');
+const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
 const { inicializarTabelaCreditos } = require('../private/js/creditos-schema');
 
 const router = express.Router();
@@ -73,7 +74,7 @@ router.get('/apresentacao', async (req, res) => {
   }
 });
 
-router.get('/', exigirAutenticacao, async (req, res) => {
+router.get('/', exigirAutenticacao, exigirPermissao('creditos', 'visualizar'), async (req, res) => {
   try {
     await inicializarTabelaCreditos(pool);
     const [creditos] = await pool.query(
@@ -90,7 +91,7 @@ router.get('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/', exigirAutenticacao, async (req, res) => {
+router.post('/', exigirAutenticacao, exigirPermissao('creditos', 'criar'), async (req, res) => {
   try {
     await inicializarTabelaCreditos(pool);
     const nome = typeof req.body?.nome === 'string' ? req.body.nome.trim() : '';
@@ -115,7 +116,7 @@ router.post('/', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id/editar', exigirAutenticacao, async (req, res) => {
+router.post('/:id/editar', exigirAutenticacao, exigirPermissao('creditos', 'editar'), async (req, res) => {
   try {
     const id = Number.parseInt(req.params.id, 10);
     const nome = typeof req.body?.nome === 'string' ? req.body.nome.trim() : '';
@@ -151,7 +152,7 @@ router.post('/:id/editar', exigirAutenticacao, async (req, res) => {
   }
 });
 
-router.post('/:id/excluir', exigirAutenticacao, async (req, res) => {
+router.post('/:id/excluir', exigirAutenticacao, exigirPermissao('creditos', 'excluir'), async (req, res) => {
   try {
     const id = Number.parseInt(req.params.id, 10);
     if (!id) return res.redirect('/creditos');

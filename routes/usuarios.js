@@ -41,7 +41,8 @@ const LABELS_DEPARTAMENTOS = {
   ordens_servico: 'Ordens de Serviço',
   financeiro: 'Financeiro',
   usuarios: 'Usuários',
-  empresa: 'Empresa'
+  empresa: 'Empresa',
+  creditos: 'Créditos (Apoiadores)'
 };
 
 router.use(exigirAutenticacao);
@@ -68,7 +69,7 @@ function criarMatrizPadrao(perfil) {
     if (perfil === 'admin') {
       matriz[dep] = { visualizar: true, criar: true, editar: true, excluir: true, exportar: true };
     } else if (perfil === 'gerente') {
-      const restrito = dep === 'usuarios' || dep === 'empresa';
+      const restrito = dep === 'usuarios' || dep === 'empresa' || dep === 'creditos';
       matriz[dep] = {
         visualizar: !restrito,
         criar: !restrito,
@@ -77,7 +78,7 @@ function criarMatrizPadrao(perfil) {
         exportar: !restrito
       };
     } else if (perfil === 'operador') {
-      const restrito = dep === 'usuarios' || dep === 'empresa';
+      const restrito = dep === 'usuarios' || dep === 'empresa' || dep === 'creditos';
       matriz[dep] = {
         visualizar: !restrito,
         criar: false,
