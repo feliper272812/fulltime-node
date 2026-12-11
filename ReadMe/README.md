@@ -1,86 +1,131 @@
 # 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
----
-Uma aplicação web full‑stack que combina:
----
----
-- **Node.js/Express** (EJS) em 4 instâncias clusterizadas
-- **MySQL** portátil como banco de dados
-- **NGINX** como proxy reverso e load‑balancer
-- Front‑end em **HTML 5**, **CSS 3** (Bootstrap 5) e **JavaScript ES6**
+
+Uma aplicação web full‑stack portável, multiplataforma e não bloqueante projetada para rodar diretamente em pendrive, armazenamento local, **Linux (Debian/MATE)** ou **Android (Termux)** sem exigir privilégios de administrador, combinando:
+
+- **NGINX** como Proxy Reverso e Load Balancer (`ip_hash` + tolerância a falhas e fallback `503.html`)
+- **Node.js / Express 5 (EJS)** em cluster dinâmico multi-instância (`1` a `64` instâncias)
+- **MySQL 8.0+ / MariaDB** como banco de dados relacional e armazenamento compartilhado de sessões
+- **Agent Experience (AX)** com documentação semântica (`public/llms.txt`) e API autenticada (`routes/axRoutes.js`)
+- Front‑end responsivo em **HTML5**, **CSS3 (Bootstrap 5.3)** e **JavaScript ES6** com suporte nativo a temas **Light / Dark / Auto**
 
 ---
-## Pré‑requisitos
+
+## 📋 Pré‑requisitos
+
+### Windows (Ambiente Portável)
+- Descompactar os binários portáveis na pasta `/dev/` (irmã de `fulltime-node`):
+  - **Node.js** em `/dev/nodejs` (inclui `node.exe` e `npm.cmd`)
+  - **MySQL 8.0+** em `/dev/mysql`
+  - **NGINX** em `/dev/nginx`
+- Permissão para abrir portas TCP acima de `1024` (`3001`–`3064` e `8080`, sem exigir administrador).
+
+### Linux (Debian / Ubuntu / Linux Mint / MATE) e Android (Termux)
+Utilize os scripts de provisionamento incluídos na raiz do repositório:
+- **Linux:** `chmod +x instalar_ambiente_linux.sh && ./instalar_ambiente_linux.sh` (instala `nodejs` LTS, `nginx`, `mariadb-server`, `git` e aplica `chmod +x` nos scripts).
+- **Android / Termux:** `chmod +x instalar_ambiente_termux.sh && ./instalar_ambiente_termux.sh` (instala `nodejs-lts`, `mariadb`, `git`, `openssl-tool`, inicializa `mariadb-install-db` e cria `~/.shortcuts`).
+
 ---
-- **Baixar o zip com os binários do Node.js** (Descompactar em `/dev/nodejs`, inclui npm)
-- **Baixar o zip com os binários do MySQL** (Descompactar em `/dev/mysql`)
-- **Baixar o zip com os binários do NGINX** (Descompactar em `/dev/nginx`)
-- Permissão para abrir portas acima de 1024 (execução sem privilégios de administrador)
----
-## 🚀 Instalação do Zero (Sem Conta GitHub)
----
+
+## 🚀 Instalação do Zero
+
 ### 1️⃣ Baixar ou clonar o repositório
-
-#### Com Git instalado (via terminal)
-```powershell
+~~~bash
 git clone https://github.com
 cd fulltime-node
-```
-*(O `git clone` cria a pasta `fulltime-node` automaticamente e baixa todo o código sem exigir login).*
+~~~
+*(Caso não tenha Git instalado, baixe o pacote via **`<> Code → Download ZIP`** no GitHub ou utilize o **GitHub.dev** / **GitHub Codespaces** diretamente no navegador).*
 
----
-#### Sem Git instalado (alternativas via navegador)
----
-1. **Baixar o código completo (Download ZIP)**
-   Ideal se você só precisa dos arquivos atualizados na pasta do projeto (`D:\dev\fulltime-node`):
-   1. Acesse a página do repositório no GitHub pelo navegador.
-   2. Clique no botão verde **`<> Code`**.
-   3. Selecione **`Download ZIP`**.
-   4. Extraia o arquivo baixado (ele virá como `fulltime-node-main.zip`) e renomeie a pasta extraída para `fulltime-node`.
-   > **Nota:** Essa opção baixa apenas os arquivos atuais, sem a pasta oculta `.git` de histórico de commits.
+### 2️⃣ Primeira Configuração e Inicialização
+Como o arquivo `.env` não é versionado no GitHub por segurança, inicie o ambiente com o parâmetro `novo`:
 
-2. **Usar o GitHub.dev (Editor web sem instalar nada)**
-   Se quiser editar arquivos, fazer commits e navegar no repositório direto do navegador:
-   1. Abra a página do seu repositório no GitHub.
-   2. Pressione a tecla **`.`** (ponto) no teclado — ou troque `github.com` por `github.dev` na barra de endereços.
-   3. O **VS Code Web** abrirá com todo o repositório clonado na nuvem, permitindo editar e enviar commits sem instalar nada no computador.
+* **Windows:**
+  ~~~powershell
+  .\iniciar_ambiente.bat novo
+  ~~~
+* **Linux / Android (Termux):**
+  ~~~bash
+  ./iniciar_ambiente.sh novo
+  ~~~
 
-3. **Usar o GitHub Codespaces (Terminal completo no navegador)**
-   Se você realmente precisa rodar `git clone`, `npm` ou comandos de terminal na nuvem:
-   1. Na página do repositório, clique em **`<> Code` → aba `Codespaces` → `Create codespace on main`**.
-   2. Ele abre um ambiente completo com terminal Linux no navegador onde o Git já vem instalado e pronto para uso.
----
-
-### 2️⃣ Configurar o ambiente
-Como o arquivo `.env` não é versionado no GitHub por segurança, execute o script de inicialização com o parâmetro `novo`:
-```powershell
-.\iniciar_ambiente.bat novo
-```
-Esse comando gera automaticamente um `.env` limpo com uma nova `SESSION_SECRET` exclusiva, inicializa o banco MySQL portável, instala as dependências (`npm ci`), inicia as 4 instâncias Node.js (`3001`–`3004`) e sobe o proxy NGINX em **`http://localhost:8080`**.
-
----
-### 3️⃣ Iniciar os serviços
-```powershell
-.\iniciar_ambiente.bat   # já inclui NGINX + 4 instâncias Node + MySQL
-```
-
-> Para atualizações futuras basta rodar `git pull` e depois `.\iniciar_ambiente.bat`.
-
----
-Sistema web completo e portável projetado para execução direta em pendrive ou drive local sem necessidade de privilégios de administrador, utilizando proxy reverso e balanceamento de carga com **NGINX**, múltiplas instâncias **Node.js/Express (EJS)** em arquitetura modular e persistência em **MySQL**.
+Esse comando executa automaticamente `scripts/gerar-env.js` (criando um `.env` limpo com uma `SESSION_SECRET` exclusiva de 64 caracteres hex e token `AX_AGENT_TOKEN`), inicializa o diretório de dados do MySQL/MariaDB caso esteja vazio, instala as dependências (`npm ci`), abre o seletor/cadastro de empresa ativa (`scripts/selecionar-empresa.js --novo`), sobe as instâncias Node.js e inicia o proxy NGINX em **`http://localhost:8080`** *(no Termux, o Node sobe diretamente em `http://localhost:8080` e na rede local `http://<IP_REDE>:8080`)*.
 
 ---
 
-O **Sistema FullTime-Node** é uma aplicação não bloqueante e escalável baseada nos loops de eventos do **NGINX** e do **Node.js**.
+## ⚙️ Inicialização, Encerramento e Parâmetros CLI
 
-O **NGINX** atua como Proxy Reverso e o **Node.js** como Servidor Web. Ambos são orientados a eventos, assíncronos e não bloqueantes: cada requisição HTTP recebida gera um callback assíncrono e libera o sistema imediatamente para a próxima requisição. Desta forma, a disponibilidade é altíssima, pois o sistema continua recebendo e processando outras requisições simultaneamente e encaminha cada resposta à sua origem assim que concluída.
+Os scripts `iniciar_ambiente` e `parar_ambiente` são multiplataforma e executam automaticamente:
+1. **Verificação de Sincronização Git:** consulta `origin/main` e alerta caso existam commits remotos para baixar (`git pull --rebase`), commits locais pendentes ou arquivos modificados.
+2. **Atalhos Nativos do Sistema Operacional:**
+   - **Windows:** cria atalhos `FullTime Node.lnk` na Área de Trabalho e no Menu Iniciar (`FullTime Technology`) com o ícone `fulltime-windows-shortcut.ico`.
+   - **Linux (MATE/XDG):** gera `fulltime-node.desktop` em `~/.local/share/applications` e na Área de Trabalho marcado como confiável (`gio set ... metadata::trusted true`).
+   - **Android (Termux):** gera o atalho `~/.shortcuts/FullTime Node.sh` com ícone para o **Termux:Widget**.
+3. **Cálculo Dinâmico de Capacidade Máxima:** calcula em tempo real o limite seguro de instâncias Node com base em:
+   - `max_connections` do MySQL/MariaDB (`(max_connections - 20) / 15`)
+   - `worker_processes × worker_connections` do NGINX (`/ 32`)
+   - Memória RAM disponível (`120 MB` por instância em produção; `220 MB` em modo `dev`) e núcleos de CPU (`cores × 2`), com teto de `64` instâncias.
+4. **Geração Dinâmica do Proxy (`nginx-runtime.conf`):** reescreve o bloco `upstream fulltime_node` com `ip_hash` e `max_fails=3 fail_timeout=10s` apenas para as portas ativas (`3001` até `3000 + N`).
 
-O Proxy Reverso NGINX foi configurado para distribuir o tráfego entre **4 instâncias** do servidor Node.js (`server.js`), que escutam respectivamente nas portas TCP **3001, 3002, 3003 e 3004**. Assim, quando uma instância está ocupada, outra responde imediatamente à próxima requisição. Como os servidores são virtuais e gerenciados pelo proxy reverso, novas instâncias podem ser adicionadas facilmente, promovendo alta escalabilidade e balanceamento de carga (*Round-Robin*).
+### Parâmetros de Inicialização (`iniciar_ambiente.bat` / `./iniciar_ambiente.sh`)
+
+| Comando | Modo | Instâncias Node | Portas | Comportamento |
+| :--- | :--- | :---: | :--- | :--- |
+| `iniciar_ambiente` *(sem args)* | **Produção** | `4` *(padrão)* | `3001`–`3004` | Sobe MySQL, 4 processos `node server.js` e NGINX (`8080`). |
+| `iniciar_ambiente <N>` | **Produção** | `<N>` *(1 a 64)* | `3001`–`3000+N` | Valida `<N>` contra o limite real de hardware/MySQL/NGINX. |
+| `iniciar_ambiente dev` | **Desenvolvimento** | `1` *(padrão)* | `3001` | Executa via `nodemon` (`npm run dev`) com reload automático. |
+| `iniciar_ambiente dev <N>` | **Desenvolvimento** | `<N>` *(1 a 64)* | `3001`–`3000+N` | Sobe `<N>` instâncias em modo desenvolvimento com `nodemon`. |
+| `iniciar_ambiente novo` | **Nova Instalação** | `4` *(ou `<N>`)* | `3001`–`3000+N` | Regenera `.env` com nova `SESSION_SECRET` e abre o assistente `--novo` de empresa. |
+
+### Parâmetros de Encerramento (`parar_ambiente.bat` / `./parar_ambiente.sh`)
+
+| Comando | Efeito |
+| :--- | :--- |
+| `parar_ambiente` *(sem args)* | Encerra graciosamente NGINX, todas as instâncias Node ativas (`3001`–`3064`) e o MySQL/MariaDB portável. |
+| `parar_ambiente <PORTA>` | Encerra apenas a instância Node (e árvore `nodemon`, se houver) da porta informada (ex.: `parar_ambiente 3002`). |
+
+---
+## 🏗️ Diagrama de Arquitetura (Proxy Reverso e Balanceamento)
+
+~~~mermaid
+flowchart TD
+    Cliente(["🌐 Navegador do Usuário / Agente AX<br/>http://localhost:8080"])
+
+    subgraph AmbientePortavel["💾 Ambiente Portável (/dev - Sem Admin)"]
+        NGINX["🛡️ NGINX (Proxy Reverso & Load Balancer)<br/>nginx-runtime.conf | Porta: 8080 | ip_hash"]
+
+        subgraph ClusterNode["⚙️ Cluster Backend: fulltime-node (Node.js + Express 5 + EJS)"]
+            N1["🟢 Instância Node 1<br/>127.0.0.1:3001"]
+            N2["🟢 Instância Node 2<br/>127.0.0.1:3002"]
+            N3["🟢 Instância Node 3<br/>127.0.0.1:3003"]
+            N4["🟢 Instância Node N<br/>127.0.0.1:3000+N"]
+        end
+
+        DB[("🗄️ MySQL 8.0+ / MariaDB<br/>127.0.0.1:3306 | fulltime_db<br/>(mysql2/promise + express-mysql-session)")]
+    end
+
+    Cliente <-->|"HTTP / WebSockets"| NGINX
+    NGINX <-->|"proxy_pass"| N1
+    NGINX <-->|"proxy_pass"| N2
+    NGINX <-->|"proxy_pass"| N3
+    NGINX <-->|"proxy_pass"| N4
+
+    N1 <-->|"Pool TCP / SQL"| DB
+    N2 <-->|"Pool TCP / SQL"| DB
+    N3 <-->|"Pool TCP / SQL"| DB
+    N4 <-->|"Pool TCP / SQL"| DB
+
+    style NGINX fill:#009639,stroke:#004d1d,color:#fff,stroke-width:2px
+    style N1 fill:#339933,stroke:#1b5e20,color:#fff
+    style N2 fill:#339933,stroke:#1b5e20,color:#fff
+    style N3 fill:#339933,stroke:#1b5e20,color:#fff
+    style N4 fill:#339933,stroke:#1b5e20,color:#fff
+    style DB fill:#00758F,stroke:#003b49,color:#fff,stroke-width:2px
+~~~
 
 ---
 
 ## 🔄 Loop de Eventos do Node.js
 
-```mermaid
+~~~mermaid
 %%{init: {'themeVariables': {'fontSize': '18px'}}}%%
 flowchart TD
     Q1["<b>Req 01</b><br/>Cliente 1"]
@@ -109,295 +154,346 @@ flowchart TD
     style Q2 fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
     style Q3 fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
     style Q4 fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
-
     style EL fill:#68a347,stroke:#ffffff,stroke-width:3px,color:#ffffff
-
     style Pool fill:#3f4438,stroke:#68a347,stroke-width:2px,color:#ffffff
     style FS fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
     style NW fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
     style PR fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
     style OT fill:#68a347,stroke:#ffffff,stroke-width:1px,color:#ffffff
-```
+~~~
 
----
-
-## 📌 Como usar
-- Abra o navegador e acesse **http://localhost:8080** (NGINX proxy).
-- As rotas da aplicação estão disponíveis em `/api/...` (ex.: `http://localhost:8080/api/usuarios`).
-- Front‑end está em `public/` e serve páginas EJS renderizadas pelo Express.
----
-
-## 🏗️ Diagrama de Arquitetura (Proxy Reverso e Balanceamento)
-
-```mermaid
-flowchart TD
-    Cliente(["🌐 Navegador do Usuário<br/>http://localhost:8080"])
-
-    subgraph AmbientePortavel["💾 Ambiente Portável (/dev - Sem Admin)"]
-        NGINX["🛡️ NGINX (Proxy Reverso & Load Balancer)<br/>/dev/nginx | Porta: 8080 | Round-Robin"]
-
-        subgraph ClusterNode["⚙️ Cluster Backend: fulltime-node (Node.js + Express + EJS)"]
-            N1["🟢 Instância Node 1<br/>127.0.0.1:3001"]
-            N2["🟢 Instância Node 2<br/>127.0.0.1:3002"]
-            N3["🟢 Instância Node 3<br/>127.0.0.1:3003"]
-            N4["🟢 Instância Node 4<br/>127.0.0.1:3004"]
-        end
-
-        DB[("🗄️ MySQL Portável<br/>/dev/mysql | 127.0.0.1:3306<br/>(mysql2/promise)")]
-    end
-
-    Cliente <-->|"HTTP / WebSockets"| NGINX
-    NGINX <-->|"proxy_pass"| N1
-    NGINX <-->|"proxy_pass"| N2
-    NGINX <-->|"proxy_pass"| N3
-    NGINX <-->|"proxy_pass"| N4
-
-    N1 <-->|"TCP / SQL"| DB
-    N2 <-->|"TCP / SQL"| DB
-    N3 <-->|"TCP / SQL"| DB
-    N4 <-->|"TCP / SQL"| DB
-
-    style NGINX fill:#009639,stroke:#004d1d,color:#fff,stroke-width:2px
-    style N1 fill:#339933,stroke:#1b5e20,color:#fff
-    style N2 fill:#339933,stroke:#1b5e20,color:#fff
-    style N3 fill:#339933,stroke:#1b5e20,color:#fff
-    style N4 fill:#339933,stroke:#1b5e20,color:#fff
-    style DB fill:#00758F,stroke:#003b49,color:#fff,stroke-width:2px
-```
 ---
 ## 📁 Estrutura de Diretórios do Ambiente
 
-```text
+~~~text
 /dev/
-├── nginx/                         # Binários portáveis do NGINX
+├── nginx/                               # Binários e configurações do NGINX
 │   ├── conf/
-│   │   └── nginx.conf             # Configuração de upstream (4 portas) e proxy reverso
-│   ├── logs/                      # Logs de acesso e erros do proxy
-│   └── nginx.exe                  # Executável principal
+│   │   ├── nginx.conf                   # Template base do proxy reverso
+│   │   └── nginx-runtime.conf           # Gerado dinamicamente com as portas ativas
+│   └── logs/                            # Logs e PIDs (nginx-windows.pid / nginx-runtime.pid)
 │
-├── nodejs/                        # Binários portáveis do Node.js
-│   ├── node.exe                   # Runtime Node.js
-│   └── npm.cmd                    # Gerenciador de pacotes
+├── nodejs/                              # Binários portáveis do Node.js (Windows)
+├── mysql/                               # Binários e diretório data/ do MySQL Portável
 │
-├── mysql/                         # Binários e dados do MySQL Portável
-│   ├── bin/
-│   │   ├── mysqld.exe             # Servidor MySQL
-│   │   └── mysql.exe              # Cliente CLI
-│   └── data/                      # Arquivos do banco de dados
-│
-├── fulltime-node/                 # Aplicação Web Principal (Arquitetura Modular)
-│   ├── routes/                    # Controladores e rotas Express por domínio
-│   │   ├── index.js               # Autenticação e páginas institucionais/iniciais
-│   │   ├── usuarios.js            # CRUD de usuários e upload/webcam de perfil
-│   │   ├── clientes.js            # CRUD e CSV de Clientes PF e PJ
-│   │   ├── fornecedores.js        # CRUD e CSV de Fornecedores
-│   │   ├── produtos.js            # CRUD, API e CSV de Produtos
-│   │   ├── orcamentos.js          # CRUD, API, CSV e JSON de Orçamentos
-│   │   ├── ordens-servico.js      # CRUD e CSV de Ordens de Serviço
-│   │   ├── news.js                # Edições e matérias (Constantino News)
-│   │   ├── markdown-editor.js     # Editor integrado de documentação Markdown
-│   │   ├── apresentador.js        # Transmissão P2P e gravação (Apresentador)
-│   │   ├── conversor-webm-mp4.js  # Conversor nativo de vídeo WebM para MP4
-│   │   ├── pdv.js                 # Frente de Caixa (PDV) e leitor de código de barras
-│   │   ├── jsonreader5.js         # Editor JSON Hierárquico
-│   │   ├── remover-fundo.js       # Processador de imagem com IA (Fundo Transparente)
-│   │   └── video-chat.js          # Chamada de vídeo P2P e sala em grupo (WebRTC)
-│   │
-│   ├── private/
-│   │   └── js/                    # Lógica de servidor, validações, schemas SQL e helpers
-│   │       ├── shared.js          # Configuração MySQL, autenticação e CSV
-│   │       ├── password-utils.js  # Hash e verificação segura de senhas
-│   │       └── *-utils.js / *-schema.js # Validações de domínio e DDL das tabelas
-│   │
-│   ├── public/                    # Arquivos estáticos servidos pelo Express
-│   │   ├── css/                   # Bootstrap 5.3 e estilos locais
-│   │   ├── js/                    # Scripts de frontend organizados por módulo e bibliotecas
-│   │   │   ├── apresentador/      # Scripts do módulo Apresentador
-│   │   │   ├── conversor-webm-mp4/# Scripts do conversor WebM para MP4
-│   │   │   ├── pdv/               # Scripts da Frente de Caixa e scanner
-│   │   │   ├── jsonreader5/       # Scripts do Editor JSON Hierárquico
-│   │   │   ├── remover-fundo/     # Motor de IA para remoção de fundo
-│   │   │   └── video-chat/        # Scripts de sinalização e WebRTC Multi-Peer
-│   │   └── images/                # Logotipos, ícones e imagens de produtos/matérias
-│   │
-│   ├── views/                     # Templates dinâmicos EJS organizados por módulo
-│   │   ├── partials/              # Componentes reutilizáveis (head, navbar, nav-sistema, dropdowns, footer, scripts)
-│   │   ├── index/                 # Páginas iniciais e retaguarda do sistema
-│   │   ├── usuarios/              # Listagem e formulário de usuários
-│   │   ├── clientes/              # Listagem e formulários de Clientes PF e PJ
-│   │   ├── fornecedores/          # Listagem e formulário de fornecedores
-│   │   ├── produtos/              # Listagem e formulário de produtos
-│   │   ├── orcamentos/            # Listagem e formulário de orçamentos
-│   │   ├── ordens-servico/        # Listagem e formulário de ordens de serviço
-│   │   ├── news/                  # Edições, matérias, grade e preview PDF do jornal
-│   │   ├── markdown-editor/       # Interface do editor Markdown
-│   │   ├── apresentador/          # Interface do módulo Apresentador
-│   │   ├── conversor-webm-mp4/    # Interface do conversor WebM para MP4
-│   │   ├── pdv/                   # Interface da Frente de Caixa (PDV)
-│   │   ├── jsonreader5/           # Interface do Editor JSON Hierárquico
-│   │   ├── remover-fundo/         # Interface do removedor de fundo com IA
-│   │   └── video-chat/            # Interface do VideoChat P2P e sala em grupo
-│   │
-│   ├── data/                      # Arquivos JSON legados e backups de migração
-│   ├── scripts/                   # Scripts CLI de importação/migração e utilitários (extrair-commits.js)
-│   ├── test/                      # Suíte de testes automatizados (node --test)
-│   ├── logs/                      # Logs diários estruturados por instância (Pino)
-│   ├── ReadMe/                    # Documentação e recursos visuais
-│   │   ├── README.md              # Documentação principal da arquitetura
-│   │   └── EventLoop.jpg          # Diagrama do Loop de Eventos do Node.js
-│   ├── mensagens_commit.txt       # Histórico cronológico de commits extraído em UTF-8
-│   ├── .env.example               # Modelo padrão de variáveis de ambiente (banco, sessão e empresa)
-│   ├── server.js                  # Núcleo Express, sessão, middlewares e init do MySQL
-│   └── package.json               # Dependências e scripts NPM
-│
-├── iniciar_ambiente.bat           # Sobe MySQL, 4 instâncias Node.js e NGINX
-└── parar_ambiente.bat             # Encerra todos os serviços com segurança
-```
----
-## 📊 Modelo da Base de Dados
----
-A aplicação utiliza um **MySQL** portável com o seguinte modelo relacional (ER). O diagrama abaixo está em **Mermaid** e pode ser visualizado em editores compatíveis (ex.: VS Code com a extensão *Markdown Preview Mermaid* ou em sites como https://mermaid.live).
+└── fulltime-node/                       # Aplicação Web Principal (Arquitetura Modular)
+    ├── .github/
+    │   ├── copilot-instructions.md      # Regras globais de arquitetura e padrões do projeto
+    │   └── skills/                      # Agent Skills (criar-modulo-crud, padrao-cabecalho-ejs, sincronizar-git-fulltime)
+    ├── .vscode/                         # extensions.json, mcp.json e settings.json portáveis
+    ├── middlewares/                     # permissoesMiddleware.js (Admin vs Operador)
+    ├── routes/                          # Controladores Express (clientes/, axRoutes, usuarios, empresa, creditos, fornecedores, produtos, orcamentos, ordens-servico, news, markdown-editor, apresentador, conversor-webm-mp4, pdv, jsonreader5, remover-fundo, video-chat)
+    ├── private/js/                      # shared.js, password-utils.js, session-secret.js, empresa-config.js, vitrine-config.js e *-schema.js / *-utils.js
+    ├── public/                          # 503.html, llms.txt, css/, js/ e images/ (fulltime-icones, Logotipos, Materias, News, Produtos, Usuarios)
+    ├── views/                           # Templates EJS (partials, index, institucional, simbolos, retaguarda, empresa e módulos)
+    ├── scripts/                         # gerar-env.js, selecionar-empresa.js, extrair-commits.js, sincronizar-modulos.ps1 e migrações
+    ├── data/                            # Arquivos JSON legados e backups de migração
+    ├── test/                            # Suíte de testes automatizados (node --test) e testar-ax.ps1
+    ├── logs/                            # Logs estruturados (Pino) e PIDs em logs/runtime/
+    ├── ReadMe/                          # README.md, DNS.md, MANUAL-HOSTS-REMOTOS.md, guia-nodejs-android-termux.md
+    ├── .clinerules                      # Diretrizes de arquitetura para assistentes de código
+    ├── backup.js                        # Utilitário de backup completo para ~/Downloads
+    ├── iniciar_ambiente.bat / .sh       # Inicializadores multiplataforma (Windows, Linux, Android/Termux)
+    ├── parar_ambiente.bat / .sh         # Encerradores multiplataforma (total ou por porta)
+    ├── instalar_ambiente_linux.sh       # Provisionamento automático Debian/Ubuntu/Mint
+    ├── instalar_ambiente_termux.sh      # Provisionamento automático Android (Termux)
+    ├── mensagens_commit.txt             # Histórico cronológico de commits em UTF-8
+    ├── .env.example                     # Modelo de variáveis de ambiente
+    ├── server.js                        # Núcleo Express, sessão MySQL, middlewares e boot das tabelas
+    └── package.json                     # Dependências e scripts NPM
+~~~
 
 ---
-```mermaid
+
+## 📊 Modelo da Base de Dados (`fulltime_db`)
+
+O sistema cria e atualiza automaticamente todas as tabelas no MySQL/MariaDB durante a inicialização (`server.js` e `private/js/*-schema.js`) usando `utf8mb4_unicode_ci`.
+
+~~~mermaid
 erDiagram
     express_sessions {
-        BIGINT id PK "auto increment"
-        VARCHAR session_id "chave da sessão"
-        TEXT data "dados da sessão (JSON)"
-        TIMESTAMP expires "expiração"
+        VARCHAR session_id PK
+        INT expires
+        MEDIUMTEXT data
     }
-    usuarios {
-        INT id PK "auto increment"
-        VARCHAR username "login"
-        VARCHAR email "e‑mail"
-        VARCHAR password_hash "hash da senha"
-        VARCHAR nome "nome completo"
-        VARCHAR foto "caminho da foto"
-        ENUM role "admin | user"
+
+    empresas {
+        INT id PK "auto_increment"
+        VARCHAR razao_social
+        VARCHAR nome_fantasia
+        VARCHAR cnpj
+        VARCHAR telefone
+        VARCHAR email
+        VARCHAR cidade
+        VARCHAR uf
+        TINYINT ativa
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
+
+    usuarios {
+        INT id PK "auto_increment"
+        VARCHAR username UK
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR nome
+        VARCHAR foto
+        VARCHAR perfil "admin | operador"
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
     clientes {
-        INT id PK
-        VARCHAR tipo "PF | PJ"
-        VARCHAR nome
-        VARCHAR cpf_cnpj
+        INT id PK "unsigned auto_increment"
+        ENUM tipo "PF | PJ"
+        VARCHAR documento UK "CPF ou CNPJ"
+        TINYINT documento_valido
+        VARCHAR nome_razao
+        VARCHAR nome_fantasia
+        DATE data_nascimento
+        VARCHAR rg
+        VARCHAR sexo
+        VARCHAR ie
+        DATE data_abertura
+        VARCHAR porte
+        VARCHAR regime_tributario
+        VARCHAR nome_responsavel
+        VARCHAR cargo
         VARCHAR telefone
+        VARCHAR celular
         VARCHAR email
-        TEXT endereco
-        TIMESTAMP created_at
+        VARCHAR cep
+        VARCHAR rua
+        VARCHAR numero
+        VARCHAR bairro
+        VARCHAR cidade
+        CHAR estado "UF (2)"
+        TEXT observacoes
+        DATETIME data_cadastro
+        DATETIME data_alteracao
     }
+
     fornecedores {
-        INT id PK
-        VARCHAR nome
-        VARCHAR cnpj
-        VARCHAR contato
+        INT id PK "unsigned auto_increment"
+        VARCHAR razao_social
+        VARCHAR cnpj UK
+        VARCHAR nome_fantasia
+        VARCHAR ie
+        DATE data_abertura
+        VARCHAR porte
+        VARCHAR regime_tributario
+        VARCHAR nome_responsavel
+        VARCHAR cargo
         VARCHAR telefone
+        VARCHAR celular
         VARCHAR email
-        TEXT endereco
-        TIMESTAMP created_at
+        VARCHAR cep
+        VARCHAR rua
+        VARCHAR numero
+        VARCHAR bairro
+        VARCHAR cidade
+        CHAR estado "UF (2)"
+        TEXT observacoes
+        DATETIME data_cadastro
+        DATETIME data_alteracao
     }
+
     produtos {
-        INT id PK
-        VARCHAR codigo "código interno"
-        VARCHAR descricao
-        DECIMAL preco
-        INT estoque
-        INT fornecedor_id FK "referência a fornecedores.id"
-        TIMESTAMP created_at
+        INT id PK "unsigned auto_increment"
+        VARCHAR codigo UK
+        VARCHAR codigo_barras UK
+        VARCHAR sku UK
+        VARCHAR nome
+        VARCHAR marca
+        VARCHAR categoria
+        VARCHAR unidade
+        VARCHAR ncm
+        VARCHAR cest
+        DECIMAL preco_custo
+        DECIMAL preco_venda
+        DECIMAL estoque
+        DECIMAL estoque_minimo
+        VARCHAR status
+        TEXT descricao
+        LONGTEXT imagem_base64
+        VARCHAR imagem_nome
+        VARCHAR local_imagem
+        VARCHAR nome_arquivo_imagem
+        DATETIME data_cadastro
+        DATETIME data_alteracao
     }
+
     orcamentos {
-        INT id PK
-        INT cliente_id FK "referência a clientes.id"
-        DECIMAL total
-        DATE data
-        ENUM status "aberto | aprovado | rejeitado"
-        TIMESTAMP created_at
+        INT id PK "unsigned auto_increment"
+        VARCHAR cliente
+        DECIMAL valor_total
+        DATETIME data_cadastro
+        DATETIME data_alteracao
     }
-    ordem_servico {
-        INT id PK
-        INT cliente_id FK "referência a clientes.id"
-        INT produto_id FK "referência a produtos.id"
+
+    orcamento_itens {
+        INT orcamento_id PK,FK "ON DELETE CASCADE"
+        SMALLINT sequencia PK
         VARCHAR descricao
-        ENUM status "pendente | em_execucao | concluida"
-        TIMESTAMP created_at
+        INT quantidade
+        DECIMAL valor_unitario
+        DECIMAL subtotal
     }
-    noticias {
-        INT id PK
+
+    ordens_servico {
+        INT id PK "unsigned auto_increment"
+        DATE data_abertura
+        ENUM status "Aberta | Em Andamento | Finalizada | Cancelada"
+        ENUM prioridade "Baixa | Média | Alta | Urgente"
+        VARCHAR cliente_nome
+        VARCHAR cliente_telefone
+        VARCHAR equipamento
+        VARCHAR marca
+        VARCHAR modelo
+        VARCHAR numero_serie
+        TEXT acessorios
+        TEXT relato_problema
+        TEXT servico_executado
+        DECIMAL mao_de_obra
+        DECIMAL pecas
+        DECIMAL desconto
+        DECIMAL valor_total
+        TEXT observacoes
+        DATETIME data_cadastro
+        DATETIME data_alteracao
+    }
+
+    edicoes {
+        VARCHAR id PK
+        INT numero UK
+        DATE data UK
         VARCHAR titulo
-        TEXT conteudo
-        DATE data_publicacao
-        VARCHAR autor
-        TIMESTAMP created_at
+        VARCHAR status "Editando | Fechada"
+        VARCHAR responsavel
+        VARCHAR observacao
+        VARCHAR arquivo
+        DATETIME criado_em
+        DATETIME atualizado_em
+        DATETIME fechada_em
     }
-    express_sessions ||--o{ usuarios : "session_user"
-    usuarios ||--o{ orcamentos : "cria"
-    clientes ||--o{ orcamentos : "possui"
-    fornecedores ||--o{ produtos : "fornece"
-    produtos ||--o{ ordem_servico : "é usado em"
-    clientes ||--o{ ordem_servico : "solicita"
-    usuarios ||--o{ noticias : "escreve"
-```
 
-> **Observação**: os nomes das tabelas e colunas são definidos nos arquivos `*_schema.js` dentro de `private/js/`. Caso altere o modelo, lembre‑se de atualizar os scripts de migração e os testes correspondentes.
+    materias {
+        VARCHAR edicao_id PK,FK "ON DELETE CASCADE"
+        VARCHAR id PK
+        TINYINT coluna
+        INT ordem
+        VARCHAR tipo
+        VARCHAR status "Ativo | Inativo"
+        VARCHAR categoria
+        VARCHAR titulo
+        TEXT link
+        TEXT resumo
+        VARCHAR autor
+        VARCHAR tempo
+        MEDIUMTEXT imagem
+        VARCHAR legenda
+        DATETIME criado_em
+        DATETIME atualizado_em
+    }
+
+    creditos {
+        INT id PK "auto_increment"
+        VARCHAR nome
+        TEXT descricao
+        VARCHAR logotipo
+        INT ordem
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    vitrine_paginas {
+        VARCHAR slug PK
+        VARCHAR titulo
+        VARCHAR imagem_url
+        ENUM formato "redondo | quadrado | retangular"
+        INT largura_px
+        INT altura_px
+        INT escala_percentual
+        TIMESTAMP atualizado_em
+    }
+
+    orcamentos ||--|{ orcamento_itens : "contém itens"
+    edicoes ||--o{ materias : "publica matérias"
+~~~
 
 ---
 
-## 🔄 Fluxo de Funcionamento
+## 🤖 Agent Experience (AX), Skills & MCP
 
-1. **Entrada Única (`/dev/nginx` — Porta `8080`):**
-   * O usuário acessa `http://localhost:8080`.
-   * Como não há exigência de privilégios de administrador, o NGINX escuta na porta `8080` (acima de `1024`) e atua como proxy reverso.
-   * Distribui as requisições recebidas entre as 4 instâncias do `fulltime-node` via bloco `upstream`.
-2. **Camada de Aplicação (`/dev/fulltime-node` — Portas `3001` a `3004`):**
-   * Executada utilizando o binário portável `/dev/nodejs/node.exe`.
-   * Quatro processos independentes do `server.js` rodam simultaneamente nas portas `3001`, `3002`, `3003` e `3004`, delegando as requisições para os módulos especializados em `routes/`.
-3. **Camada de Dados (`/dev/mysql` — Porta `3306`):**
-   * Todas as 4 instâncias compartilham o mesmo banco MySQL portável (`/dev/mysql/bin/mysqld.exe`), criando e migrando automaticamente as tabelas na inicialização e garantindo consistência independentemente de qual instância atendeu a requisição.
+O repositório inclui suporte nativo para agentes de IA e automação no VS Code:
+
+- **Manifesto `public/llms.txt`:** descreve a arquitetura, rotas públicas e endpoints de dados do sistema para modelos de linguagem.
+- **API AX (`routes/axRoutes.js`):** endpoints de leitura autenticados via cabeçalho `X-Agent-Token` (configurado via `AX_AGENT_TOKEN` no `.env`), validados pelo script `test/testar-ax.ps1` e pela suíte `test/ax-routes.test.js`.
+- **Regras de Workspace:** `.github/copilot-instructions.md` e `.clinerules` documentam os padrões de UI, segurança, banco MySQL e permissões (`Admin` vs `operador`).
+- **Agent Skills (`.github/skills/`):**
+  - `criar-modulo-crud`: geração padronizada de rotas, views EJS, validações e schemas MySQL.
+  - `padrao-cabecalho-ejs`: padronização de cabeçalhos, temas Light/Dark/Auto e `locals` nas views.
+  - `sincronizar-git-fulltime`: fluxo seguro de verificação, commit e sincronização entre repositório local e GitHub.
+- **MCP (`.vscode/mcp.json`):** configuração dos servidores Model Context Protocol integrados ao ambiente de desenvolvimento.
+
+---
+
+## 🔐 Variáveis de Ambiente (`.env`)
+
+O arquivo `.env` é gerado automaticamente por `scripts/gerar-env.js` na primeira execução (ou com o parâmetro `novo`) e contém:
+
+| Grupo | Variáveis | Descrição |
+| :--- | :--- | :--- |
+| **Sessão & Cookie** | `NODE_ENV`, `SESSION_NAME`, `SESSION_SECRET`, `SESSION_MAX_AGE_MS`, `COOKIE_HTTP_ONLY`, `COOKIE_SECURE`, `COOKIE_SAME_SITE` | Compartilhamento de sessão via MySQL (`express_sessions`) entre todas as instâncias do cluster. Use `COOKIE_SECURE=true` apenas sob HTTPS. |
+| **Banco de Dados** | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_CONNECTION_LIMIT` | Configuração do pool `mysql2/promise` (padrão `127.0.0.1:3306`, banco `fulltime_db`). |
+| **White-Label** | `EMPRESA_RAZAO_SOCIAL`, `EMPRESA_NOME_FANTASIA`, `EMPRESA_CNPJ`, `EMPRESA_TELEFONE`, `EMPRESA_EMAIL`, `EMPRESA_CIDADE`, `EMPRESA_UF` | Dados da empresa ativa exibidos no sistema (sincronizados com a tabela `empresas`). |
+| **Segurança & IA (AX)** | `ALLOW_USER_IMPORT`, `AX_AGENT_TOKEN` | Controle de importação inicial e token de leitura para agentes de IA (*Agent Experience*). |
 
 ---
 
-## 🚀 Como Executar
+## 🛠️ Scripts Utilitários e Testes
 
-1. Execute o script **`iniciar_ambiente.bat`** em `/dev/` para iniciar:
-   * O servidor **MySQL Portável** (`/dev/mysql/bin/mysqld.exe` na porta `3306`)
-   * As **4 instâncias do Node.js** (`/dev/nodejs/node.exe` rodando `fulltime-node/server.js` nas portas `3001` a `3004`)
-   * O **NGINX** (`/dev/nginx/nginx.exe` na porta `8080`)
-2. Acesse no navegador: **`http://localhost:8080`**
-3. Para validar os testes automatizados: execute **`npm test`** dentro de `/dev/fulltime-node`.
-4. Para gerar ou atualizar o arquivo `mensagens_commit.txt` na raiz do projeto com todas as mensagens de commit em ordem cronológica (do mais antigo para o mais recente) e codificação UTF-8 preservada: execute **`npm run commits`** (ou **`node scripts/extrair-commits.js`**).
-5. Ao finalizar o trabalho, execute **`parar_ambiente.bat`** para encerrar os processos com segurança.
+Dentro da pasta `fulltime-node`, os seguintes comandos NPM estão disponíveis:
+
+~~~bash
+npm start                        # Inicia uma instância em modo produção (server.js)
+npm run dev                      # Inicia em modo desenvolvimento com nodemon
+npm test                         # Executa a suíte de testes automatizados (node --test test/*.test.js)
+npm run commits                  # Extrai o histórico cronológico de commits para mensagens_commit.txt (UTF-8)
+node backup.js                   # Gera backup completo do projeto em ~/Downloads/fulltime-node-backup-<timestamp>
+~~~
+
+Scripts de migração de dados legados (JSON → MySQL):
+- `npm run migrate:users-json` *(requer `ALLOW_USER_IMPORT=true`)*
+- `npm run migrate:clientes-pj-json`
+- `npm run migrate:fornecedores-json`
+- `npm run migrate:produtos-json`
+- `npm run migrate:orcamentos-json`
+- `npm run migrate:ordens-servico-json`
+- `npm run migrate:news-json`
 
 ---
-As sessões são armazenadas na tabela `express_sessions` do MySQL para serem compartilhadas pelas quatro instâncias. O iniciador carrega o segredo persistido em `data/session-secret` uma vez e o passa às quatro instâncias; mantenha esse arquivo entre reinicializações e não o compartilhe. Também é possível configurar `SESSION_SECRET` no ambiente (mínimo de 32 bytes). Em instalações com servidores separados, configure o mesmo `SESSION_SECRET` em todos eles.
 
-Por padrão, todas as instâncias usam o MySQL local (`127.0.0.1:3306`, banco `fulltime_db`). Para compartilhar o banco entre hosts, configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` com os mesmos valores em cada instância, apontando para um único servidor MySQL. `DB_NAME` aceita apenas letras, números e sublinhados. Para HTTPS, defina `SESSION_COOKIE_SECURE=true`; em HTTP local, mantenha essa opção desativada.
+## 📚 Documentação Complementar
 
----
-Consulte o [manual de configuração dos hosts remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md) para formatos, valores válidos, exemplos de configuração e requisitos de rede/segurança.
+- [Manual de Configuração de Hosts Remotos](./MANUAL-HOSTS-REMOTOS.md)
+- [Guia Node.js no Android (Termux)](./guia-nodejs-android-termux.md)
+- [Configuração de DNS](./DNS.md)
 
 ---
 
 ## 🤝 Contribuindo
----
+
 1. Faça um **fork** do repositório.
 2. Crie uma branch para sua feature: `git checkout -b minha-feature`.
-3. Commit das alterações: `git commit -m "Descrição da feature"`.
-4. Envie para o seu fork: `git push origin minha-feature`.
-5. Abra um **Pull Request** descrevendo as mudanças.
-
----
-### Boas práticas
----
-- Siga o padrão de código ES6 (arrow functions, `const/let`).
-- Atualize os testes (`npm test`) e a documentação de rotas quando necessário.
-- Mantenha o `.env.example` sincronizado com novas variáveis.
+3. Siga o padrão ES6 (`const`/`let`, arrow functions) e mantenha os cabeçalhos EJS, temas Light/Dark/Auto e validações centralizadas em `private/js/shared.js`.
+4. Atualize os testes (`npm test`) e o `.env.example` quando adicionar novas variáveis.
+5. Envie um **Pull Request** descrevendo as alterações.
 
 ---
 
 ## ⚖️ Licença
----
-Este projeto é um Software Livre desenvolvido por **Felipe de Oliveira Rodrigues** e licenciado sob a **GNU Affero General Public License v3.0 ou posterior** (`AGPL-3.0-or-later`).
+
+Este projeto é Software Livre desenvolvido por **Felipe de Oliveira Rodrigues** e licenciado sob a **GNU Affero General Public License v3.0 ou posterior** (`AGPL-3.0-or-later`).
 
 > **Importante:** qualquer modificação, distribuição ou implantação em rede deve manter o código‑fonte completo aberto sob os mesmos termos da AGPL‑v3.
