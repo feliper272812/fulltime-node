@@ -216,3 +216,7 @@ docs: atualiza README.md com arquitetura multiplataforma, CLI e modelo ER
 chore: remove arquivos temporarios da raiz
 
 feat(permissoes): adiciona controle administrativo para Creditos (Apoiadores)
+
+docs: atualiza historico de commits
+
+feat(ax): adiciona skills multi-projeto, mcp.json e permissoes de creditos
