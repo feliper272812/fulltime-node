@@ -200,7 +200,34 @@ function formatarDocumento(valor) {
   return String(valor || '');
 }
 
+
+function normalizarBusca(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function resolverCamposBusca(raw, defs) {
+  const todas = defs.map(c => c.chave);
+  if (!raw) return todas;
+  const arr = (Array.isArray(raw) ? raw : String(raw).split(',')).map(s => s.trim()).filter(s => todas.includes(s));
+  return arr.length ? [...new Set(arr)] : todas;
+}
+function filtrarComContadores(registros, busca, rawCampos, defs) {
+  const sel = resolverCamposBusca(rawCampos, defs);
+  const termo = normalizarBusca(busca).trim();
+  const contadores = {};
+  const filtrados = !termo ? registros : registros.filter(reg => {
+    let bateu = false;
+    for (const d of defs) {
+      const ok = normalizarBusca(d.val(reg)).includes(termo);
+      if (ok) contadores[d.chave] = (contadores[d.chave] || 0) + 1;
+      if (ok && sel.includes(d.chave)) bateu = true;
+    }
+    return bateu;
+  });
+  const opcoes = defs.map(d => ({ chave: d.chave, rotulo: d.rotulo, padrao: d.padrao || 'texto', ativo: sel.includes(d.chave), qtd: termo ? (contadores[d.chave] || 0) : undefined }));
+  return { itens: filtrados, camposSelecionados: sel, opcoesCamposBusca: opcoes };
+}
+
 module.exports = {
+  resolverCamposBusca,
+  filtrarComContadores,
   ESTADOS,
   dbConfig,
   DB_NAME,

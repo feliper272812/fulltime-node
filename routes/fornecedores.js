@@ -30,6 +30,7 @@ const {
   obterConexao,
   idValido,
   escaparCampoCSV,
+  filtrarComContadores,
   normalizarCNPJ: normalizarCNPJFornecedor,
   validarCNPJ: validarCNPJFornecedor,
   formatarCNPJ: formatarCNPJFornecedor,
@@ -95,25 +96,17 @@ function fornecedorParaView(registro) {
   };
 }
 
-async function consultarFornecedores(conn, busca) {
-  const filtro = `%${busca}%`;
-  const cnpjBusca = normalizarCNPJFornecedor(busca) || busca;
-  const [registros] = await conn.execute(
-    `SELECT id, razao_social, cnpj, nome_fantasia, ie, data_abertura, porte,
-            regime_tributario, nome_responsavel, cargo, telefone, celular, email,
-            cep, rua, numero, bairro, cidade, estado, observacoes,
-            data_cadastro, data_alteracao
-     FROM fornecedores
-     WHERE razao_social LIKE ?
-        OR cnpj LIKE ?
-        OR nome_fantasia LIKE ?
-        OR email LIKE ?
-        OR rua LIKE ?
-        OR DATE_FORMAT(data_abertura, '%d/%m/%Y') LIKE ?
-     ORDER BY id DESC`,
-    [filtro, `%${cnpjBusca}%`, filtro, filtro, filtro, filtro]
-  );
-  return registros.map(fornecedorParaView);
+const COLUNAS_BUSCA_FORN = [
+  { chave: 'razao_social', rotulo: 'Razão Social', padrao: 'texto', val: x => x.razaoSocial },
+  { chave: 'nome_fantasia', rotulo: 'Nome Fantasia', padrao: 'texto', val: x => x.nomeFantasia },
+  { chave: 'cnpj', rotulo: 'CNPJ', padrao: 'documento', val: x => x.cnpj },
+  { chave: 'email', rotulo: 'E-mail', padrao: 'email', val: x => x.email },
+  { chave: 'rua', rotulo: 'Rua / Endereço', padrao: 'endereco', val: x => x.rua }
+];
+async function consultarFornecedores(conn, busca, rawCampos) {
+  const filtro = '%' + busca + '%', cnpjBusca = normalizarCNPJFornecedor(busca) || busca;
+  const [registros] = await conn.execute(`SELECT * FROM fornecedores WHERE razao_social LIKE ? OR cnpj LIKE ? OR nome_fantasia LIKE ? OR email LIKE ? OR rua LIKE ? OR DATE_FORMAT(data_abertura, '%d/%m/%Y') LIKE ? ORDER BY id DESC`, [filtro, '%' + cnpjBusca + '%', filtro, filtro, filtro, filtro]);
+  return filtrarComContadores(registros.map(fornecedorParaView), busca, rawCampos, COLUNAS_BUSCA_FORN);
 }
 
 function renderizarFormularioFornecedor(res, fornecedor, mensagem, status = 200) {
@@ -137,7 +130,7 @@ router.get('/', exigirAutenticacao, exigirPermissao('fornecedores', 'visualizar'
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const fornecedores = await consultarFornecedores(conn, busca);
+    const { itens: fornecedores } = await consultarFornecedores(conn, busca, req.query.campos);
     const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
     res.render('fornecedores/tabFornecedores', {
       fornecedores,
@@ -158,7 +151,7 @@ router.get('/exportar.csv', exigirAutenticacao, exigirPermissao('fornecedores', 
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const fornecedores = await consultarFornecedores(conn, busca);
+    const { itens: fornecedores } = await consultarFornecedores(conn, busca, req.query.campos);
     const cabecalho = [
       'ID', 'Razão Social', 'CNPJ', 'Nome Fantasia', 'Inscrição Estadual',
       'Data de Abertura', 'Porte', 'Regime Tributário', 'Responsável', 'Cargo',

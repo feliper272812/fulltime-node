@@ -51,7 +51,11 @@
         const formatarData = (typeof locals !== 'undefined' && typeof locals.formatarDataBR === 'function')
             ? locals.formatarDataBR
             : (v) => v || '';
-        const queryExportarCsv = new URLSearchParams({ q: buscaTabela }).toString();
+        const camposSelTab = Array.isArray(locals.camposSelecionados) ? locals.camposSelecionados : [];
+        const opcoesCamposTab = Array.isArray(locals.opcoesCamposBusca) ? locals.opcoesCamposBusca : [];
+        const filtroParc = opcoesCamposTab.length > 0 && camposSelTab.length < opcoesCamposTab.length;
+        const spCsv = new URLSearchParams({ q: buscaTabela }); if (filtroParc) spCsv.set('campos', camposSelTab.join(','));
+        const queryExportarCsv = spCsv.toString();
     %>
 
     <main class="container-fluid py-2">
@@ -93,7 +97,8 @@
                         valor: buscaTabela,
                         placeholder: 'Razão, CNPJ, fantasia, e-mail ou rua',
                         ariaLabel: 'Pesquisar fornecedores',
-                        temFiltroAtivo: Boolean(buscaTabela),
+                        campos: opcoesCamposTab,
+                        temFiltroAtivo: Boolean(buscaTabela) || filtroParc,
                         urlLimpar: '/fornecedores'
                     }
                 }

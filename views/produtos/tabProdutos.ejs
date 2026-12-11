@@ -46,7 +46,11 @@
         const buscaTabela = (typeof busca !== 'undefined' && busca) ? busca : '';
         const formatarPreco = (typeof formatarMoeda === 'function') ? formatarMoeda : (v) => v ?? '0,00';
         const formatarData = (typeof formatarDataBR === 'function') ? formatarDataBR : (v) => v || '';
-        const queryExportarCsv = new URLSearchParams({ q: buscaTabela }).toString();
+        const camposSelTab = Array.isArray(locals.camposSelecionados) ? locals.camposSelecionados : [];
+        const opcoesCamposTab = Array.isArray(locals.opcoesCamposBusca) ? locals.opcoesCamposBusca : [];
+        const filtroParc = opcoesCamposTab.length > 0 && camposSelTab.length < opcoesCamposTab.length;
+        const spCsv = new URLSearchParams({ q: buscaTabela }); if (filtroParc) spCsv.set('campos', camposSelTab.join(','));
+        const queryExportarCsv = spCsv.toString();
     %>
 
     <main class="container-fluid py-2">
@@ -74,7 +78,8 @@
                         valor: buscaTabela,
                         placeholder: 'Nome, código, SKU, marca, categoria ou estoque',
                         ariaLabel: 'Pesquisar produtos',
-                        temFiltroAtivo: Boolean(buscaTabela),
+                        campos: opcoesCamposTab,
+                        temFiltroAtivo: Boolean(buscaTabela) || filtroParc,
                         urlLimpar: '/produtos'
                     }
                 }

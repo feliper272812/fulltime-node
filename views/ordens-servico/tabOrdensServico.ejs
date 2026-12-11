@@ -47,7 +47,11 @@
         const listaOrdens = (typeof ordens !== 'undefined' && Array.isArray(ordens)) ? ordens : [];
         const mensagemTabela = (typeof mensagem !== 'undefined' && mensagem) ? mensagem : null;
         const buscaTabela = (typeof busca !== 'undefined' && busca) ? busca : '';
-        const queryExportacao = new URLSearchParams({ q: buscaTabela }).toString();
+        const camposSelTab = Array.isArray(locals.camposSelecionados) ? locals.camposSelecionados : [];
+        const opcoesCamposTab = Array.isArray(locals.opcoesCamposBusca) ? locals.opcoesCamposBusca : [];
+        const filtroParc = opcoesCamposTab.length > 0 && camposSelTab.length < opcoesCamposTab.length;
+        const spCsv = new URLSearchParams({ q: buscaTabela }); if (filtroParc) spCsv.set('campos', camposSelTab.join(','));
+        const queryExportacao = spCsv.toString();
         const formatarData = (typeof formatarDataBR === 'function') ? formatarDataBR : (v) => v || '';
         const formatarPreco = (typeof formatarMoeda === 'function') ? formatarMoeda : (v) => v ?? '0,00';
     %>
@@ -77,7 +81,8 @@
                         valor: buscaTabela,
                         placeholder: 'Pesquisar por número, cliente ou equipamento',
                         ariaLabel: 'Pesquisar ordens de serviço',
-                        temFiltroAtivo: Boolean(buscaTabela),
+                        campos: opcoesCamposTab,
+                        temFiltroAtivo: Boolean(buscaTabela) || filtroParc,
                         urlLimpar: '/os'
                     }
                 }

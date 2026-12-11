@@ -49,7 +49,11 @@
         const listaOrcamentos = (typeof orcamentos !== 'undefined' && Array.isArray(orcamentos)) ? orcamentos : [];
         const mensagemTabela = (typeof mensagem !== 'undefined' && mensagem) ? mensagem : null;
         const buscaTabela = (typeof busca !== 'undefined' && busca) ? busca : '';
-        const queryExportacao = new URLSearchParams({ q: buscaTabela }).toString();
+        const camposSelTab = Array.isArray(locals.camposSelecionados) ? locals.camposSelecionados : [];
+        const opcoesCamposTab = Array.isArray(locals.opcoesCamposBusca) ? locals.opcoesCamposBusca : [];
+        const filtroParc = opcoesCamposTab.length > 0 && camposSelTab.length < opcoesCamposTab.length;
+        const spCsv = new URLSearchParams({ q: buscaTabela }); if (filtroParc) spCsv.set('campos', camposSelTab.join(','));
+        const queryExportacao = spCsv.toString();
         const formatarPreco = (typeof formatarMoeda === 'function') ? formatarMoeda : (v) => v ?? '0,00';
         const formatarData = (typeof formatarDataBR === 'function') ? formatarDataBR : (v) => v || '';
     %>
@@ -80,7 +84,8 @@
                         valor: buscaTabela,
                         placeholder: 'Pesquisar por cliente ou ID',
                         ariaLabel: 'Pesquisar orçamentos',
-                        temFiltroAtivo: Boolean(buscaTabela),
+                        campos: opcoesCamposTab,
+                        temFiltroAtivo: Boolean(buscaTabela) || filtroParc,
                         urlLimpar: '/orcamentos'
                     }
                 }

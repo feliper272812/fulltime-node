@@ -113,7 +113,7 @@
                     : [];
                 const temFiltroAtivo = Boolean(valorBusca) || Boolean(configBusca.temFiltroAtivo);
             %>
-            <form class="input-group input-group-sm ms-md-auto" action="<%= configBusca.action || '' %>" method="get" style="max-width: 440px;">
+            <form id="<%= configBusca.formId || 'formBuscaToolbar' %>" class="input-group input-group-sm ms-md-auto" action="<%= configBusca.action || '' %>" method="get" style="max-width: 440px;">
                 <% camposOcultos.forEach(([chave, valor]) => { %>
                     <% if (valor !== undefined && valor !== null && valor !== '') { %>
                         <input type="hidden" name="<%= chave %>" value="<%= valor %>">
@@ -141,5 +141,46 @@
             </form>
         <% } %>
 
+
+        <% const camposFiltroBusca = (configBusca && Array.isArray(configBusca.campos)) ? configBusca.campos : []; %>
+        <% if (camposFiltroBusca.length > 0) { %>
+            <div class="w-100 d-flex flex-wrap align-items-center gap-2 pt-1 border-top small" data-grupo-campos-busca>
+                <span class="text-body-secondary fw-semibold">🔎 Pesquisar em:</span>
+                <% camposFiltroBusca.forEach((campo, i) => { %>
+                    <div class="form-check form-check-inline mb-0 me-1">
+                        <input class="form-check-input chk-campo-busca" type="checkbox" form="<%= configBusca.formId || 'formBuscaToolbar' %>" id="chkBusca_<%= i %>" name="campos" value="<%= campo.chave %>" data-padrao="<%= campo.padrao || '' %>" <%= campo.ativo !== false ? 'checked' : '' %>>
+                        <label class="form-check-label <%= campo.qtd === 0 ? 'text-body-secondary opacity-75' : '' %>" for="chkBusca_<%= i %>"><%= campo.rotulo %><% if (typeof campo.qtd === 'number') { %> <span class="badge rounded-pill <%= campo.qtd > 0 ? 'text-bg-success' : 'text-bg-secondary' %>"><%= campo.qtd %></span><% } %></label>
+                    </div>
+                <% }) %>
+                <span class="badge text-bg-info text-dark d-none" data-dica-semantica></span>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-auto text-decoration-none small" data-btn-todos>Todos</button>
+                <span class="text-body-secondary">|</span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none small" data-btn-primeiro>Só <%= camposFiltroBusca[0].rotulo %></button>
+            </div>
+            <script>
+              (function () {
+                const grp = document.currentScript.previousElementSibling, form = document.getElementById("<%= configBusca.formId || 'formBuscaToolbar' %>"), inp = form?.querySelector('input[type="search"], input[type="text"]');
+                if (!grp || !inp) return;
+                const chks = Array.from(grp.querySelectorAll('.chk-campo-busca')), dica = grp.querySelector('[data-dica-semantica]');
+                let manual = false;
+                chks.forEach(c => c.addEventListener('change', () => { manual = true; dica?.classList.add('d-none'); if (!chks.some(x => x.checked)) c.checked = true; }));
+                grp.querySelector('[data-btn-todos]')?.addEventListener('click', () => { manual = true; dica?.classList.add('d-none'); chks.forEach(c => c.checked = true); });
+                grp.querySelector('[data-btn-primeiro]')?.addEventListener('click', () => { manual = true; dica?.classList.add('d-none'); chks.forEach((c, i) => c.checked = i === 0); });
+                function aplicar() {
+                  if (manual) return;
+                  const t = String(inp.value || '').trim();
+                  if (!t) { dica?.classList.add('d-none'); return; }
+                  let det = { p: 'texto', m: '' };
+                  if (t.includes('@')) det = { p: 'email', m: '💡 E-mail detectado' };
+                  else if (/^[d.-/s]{3,}$/.test(t) && /d{2,}/.test(t)) det = { p: 'documento', m: '💡 CPF / CNPJ detectado' };
+                  else if (/^(rua|r.|av.?|avenida|travessa|tv.|estrada|est.|alameda)/i.test(t)) det = { p: 'endereco', m: '💡 Endereço detectado' };
+                  const alvos = chks.filter(c => (c.dataset.padrao || '').split(',').includes(det.p));
+                  if (alvos.length) { chks.forEach(c => c.checked = alvos.includes(c)); if (det.m && dica) { dica.textContent = det.m; dica.classList.remove('d-none'); } else dica?.classList.add('d-none'); }
+                }
+                inp.addEventListener('input', () => { manual = false; aplicar(); });
+                if (inp.value && !new URLSearchParams(location.search).has('campos')) aplicar();
+              })();
+            </script>
+        <% } %>
     </div>
 </div>

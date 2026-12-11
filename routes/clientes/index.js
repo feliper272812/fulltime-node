@@ -31,7 +31,8 @@ const {
   exigirAutenticacao,
   obterConexao,
   idValido,
-  escaparCampoCSV
+  escaparCampoCSV,
+  filtrarComContadores
 } = require('../../private/js/shared');
 const { exigirPermissao } = require('../../middlewares/permissoesMiddleware');
 
@@ -69,32 +70,34 @@ function linhaParaCliente(row) {
   };
 }
 
-async function listarClientes(conn, busca, tipoFiltro) {
-  const condicoes = [];
-  const params = [];
-
-  if (tipoFiltro === 'PF' || tipoFiltro === 'PJ') {
-    condicoes.push('tipo = ?');
-    params.push(tipoFiltro);
-  }
-
+const COLUNAS_BUSCA_CLIENTES = [
+  { chave: 'nome_razao', rotulo: 'Nome / Razão Social', padrao: 'texto', sql: 'nome_razao LIKE ?', val: c => c.nomeRazao },
+  { chave: 'nome_fantasia', rotulo: 'Nome Fantasia', padrao: 'texto', sql: 'nome_fantasia LIKE ?', val: c => c.nomeFantasia },
+  { chave: 'documento', rotulo: 'CPF / CNPJ', padrao: 'documento', sql: 'documento LIKE ?', val: c => `${c.documento} ${formatarDocumento(c.documento)}` },
+  { chave: 'email', rotulo: 'E-mail', padrao: 'email', sql: 'email LIKE ?', val: c => c.email },
+  { chave: 'cidade', rotulo: 'Cidade', padrao: 'texto', sql: 'cidade LIKE ?', val: c => c.cidade },
+  { chave: 'rua', rotulo: 'Rua / Endereço', padrao: 'endereco', sql: 'rua LIKE ?', val: c => c.rua }
+];
+function resolverCamposBuscaClientes(raw) {
+  const todas = COLUNAS_BUSCA_CLIENTES.map(c => c.chave);
+  if (!raw) return todas;
+  const arr = (Array.isArray(raw) ? raw : String(raw).split(',')).map(s => s.trim()).filter(s => todas.includes(s));
+  return arr.length ? [...new Set(arr)] : todas;
+}
+function normSemAcento(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+async function listarClientes(conn, busca, tipoFiltro, camposAtivos = []) {
+  const cond = [], params = [];
+  if (tipoFiltro === 'PF' || tipoFiltro === 'PJ') { cond.push('tipo = ?'); params.push(tipoFiltro); }
   const termo = String(busca || '').trim();
   if (termo) {
-    const like = `%${termo}%`;
-    const docLimpo = normalizarDocumento(termo);
-    condicoes.push(`(
-      nome_razao LIKE ? OR nome_fantasia LIKE ? OR documento LIKE ? OR
-      email LIKE ? OR cidade LIKE ? OR rua LIKE ?
-    )`);
-    params.push(like, like, docLimpo ? `%${docLimpo}%` : like, like, like, like);
+    const like = '%' + termo + '%', doc = normalizarDocumento(termo);
+    cond.push('(nome_razao LIKE ? OR nome_fantasia LIKE ? OR documento LIKE ? OR email LIKE ? OR cidade LIKE ? OR rua LIKE ?)');
+    params.push(like, like, doc ? '%' + doc + '%' : like, like, like, like);
   }
-
-  const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
-  const [rows] = await conn.query(
-    `SELECT * FROM clientes ${where} ORDER BY nome_razao ASC, id DESC`,
-    params
-  );
-  return rows.map(linhaParaCliente);
+  const w = cond.length ? 'WHERE ' + cond.join(' AND ') : '';
+  const [rows] = await conn.query('SELECT * FROM clientes ' + w + ' ORDER BY nome_razao ASC, id DESC', params);
+  const res = filtrarComContadores(rows.map(linhaParaCliente), termo, camposAtivos, COLUNAS_BUSCA_CLIENTES);
+  return { clientes: res.itens, opcoesCamposBusca: res.opcoesCamposBusca, camposSelecionados: res.camposSelecionados };
 }
 
 router.get(['/clientes-pf', '/clientes-pj'], exigirAutenticacao, (req, res) => res.redirect('/clientes'));
@@ -108,11 +111,13 @@ router.get('/clientes', exigirAutenticacao, exigirPermissao('clientes', 'visuali
     const tipoFiltro = ['PF', 'PJ'].includes(String(req.query.tipo || '').toUpperCase())
       ? String(req.query.tipo).toUpperCase()
       : '';
-    const clientes = await listarClientes(conn, busca, tipoFiltro);
+    const { clientes, opcoesCamposBusca, camposSelecionados } = await listarClientes(conn, busca, tipoFiltro, req.query.campos);
     res.render('clientes/TabClientes', {
       clientes,
       busca,
       tipoFiltro,
+      camposSelecionados,
+      opcoesCamposBusca,
       mensagem: String(req.query.msg || ''),
       formatarDocumento,
       formatarDataBR
@@ -156,7 +161,7 @@ router.get('/api/clientes/buscar', exigirAutenticacao, exigirPermissao('clientes
   try {
     conn = await obterConexao();
     const termo = String(req.query.q || '').trim();
-    const clientes = await listarClientes(conn, termo, '');
+    const { clientes } = await listarClientes(conn, termo, '');
     res.json({
       clientes: clientes.slice(0, 20).map(c => ({
         id: c.id,

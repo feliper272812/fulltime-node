@@ -27,6 +27,7 @@ const {
   obterConexao,
   idValido,
   escaparCampoCSV,
+  filtrarComContadores,
   dataHoraParaMySQL: dataHoraOrcamentoParaMySQL,
   dataHoraDoMySQL: dataHoraOrcamentoDoMySQL,
   formatarDataBR: formatarDataBRProduto
@@ -46,19 +47,14 @@ function orcamentoParaView(registro) {
   };
 }
 
-async function consultarOrcamentos(conn, busca = '') {
-  const filtro = `%${busca}%`;
-  const [registros] = await conn.execute(
-    `SELECT o.id, o.cliente, o.valor_total, o.data_cadastro, o.data_alteracao,
-            COUNT(i.sequencia) AS qtd_itens
-     FROM orcamentos o
-     LEFT JOIN orcamento_itens i ON i.orcamento_id = o.id
-     WHERE ? = '' OR o.cliente LIKE ? OR CAST(o.id AS CHAR) LIKE ?
-     GROUP BY o.id, o.cliente, o.valor_total, o.data_cadastro, o.data_alteracao
-     ORDER BY o.id DESC`,
-    [busca, filtro, filtro]
-  );
-  return registros.map(orcamentoParaView);
+const COLUNAS_BUSCA_ORC = [
+  { chave: 'cliente', rotulo: 'Cliente', padrao: 'texto', val: x => x.cliente },
+  { chave: 'id', rotulo: 'Nº Orçamento', padrao: 'documento', val: x => String(x.id) }
+];
+async function consultarOrcamentos(conn, busca = '', rawCampos) {
+  const filtro = '%' + busca + '%';
+  const [registros] = await conn.execute(`SELECT o.id, o.cliente, o.valor_total, o.data_cadastro, o.data_alteracao, COUNT(i.sequencia) AS qtd_itens FROM orcamentos o LEFT JOIN orcamento_itens i ON i.orcamento_id = o.id WHERE ? = '' OR o.cliente LIKE ? OR CAST(o.id AS CHAR) LIKE ? GROUP BY o.id, o.cliente, o.valor_total, o.data_cadastro, o.data_alteracao ORDER BY o.id DESC`, [busca, filtro, filtro]);
+  return filtrarComContadores(registros.map(orcamentoParaView), busca, rawCampos, COLUNAS_BUSCA_ORC);
 }
 
 async function consultarOrcamento(conn, id) {
@@ -128,9 +124,9 @@ router.get('/orcamentos', exigirAutenticacao, exigirPermissao('orcamentos', 'vis
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const orcamentos = await consultarOrcamentos(conn, busca);
+    const { itens: orcamentos, opcoesCamposBusca, camposSelecionados } = await consultarOrcamentos(conn, busca, req.query.campos);
     res.render('orcamentos/tabOrcamentos', {
-      orcamentos,
+      orcamentos, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',
       formatarDataBR: formatarDataBRProduto,
@@ -188,7 +184,7 @@ router.get('/orcamentos/exportar.csv', exigirAutenticacao, exigirPermissao('orca
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const orcamentos = await consultarOrcamentos(conn, busca);
+    const { itens: orcamentos } = await consultarOrcamentos(conn, busca, req.query.campos);
     const cabecalho = ['ID', 'Cliente', 'Quantidade de Itens', 'Valor Total', 'Cadastro', 'Alteração'];
     const linhas = [
       cabecalho.map(escaparCampoCSV).join(';'),
@@ -355,7 +351,7 @@ router.get('/api/orcamentos', exigirAutenticacao, exigirPermissao('orcamentos', 
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const orcamentos = await consultarOrcamentos(conn, busca);
+    const { itens: orcamentos } = await consultarOrcamentos(conn, busca, req.query.campos);
     res.json(orcamentos);
   } catch (err) {
     req.log.error({ err }, 'Erro MySQL na API /api/orcamentos');

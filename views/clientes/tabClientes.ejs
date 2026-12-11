@@ -50,6 +50,8 @@
         const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null;
         const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : '';
         const tipoFiltroTabela = (typeof locals !== 'undefined' && locals.tipoFiltro) ? locals.tipoFiltro : '';
+        const camposSelTabela = (typeof locals !== 'undefined' && Array.isArray(locals.camposSelecionados)) ? locals.camposSelecionados : [];
+        const opcoesCamposTabela = (typeof locals !== 'undefined' && Array.isArray(locals.opcoesCamposBusca)) ? locals.opcoesCamposBusca : [];
         const formatarDoc = (typeof locals !== 'undefined' && typeof locals.formatarDocumento === 'function')
             ? locals.formatarDocumento
             : (v) => v || '';
@@ -108,7 +110,7 @@
                         valor: buscaTabela,
                         placeholder: 'Nome, razão, CPF/CNPJ, fantasia, e-mail ou rua',
                         ariaLabel: 'Pesquisar clientes',
-                        hiddenFields: { tipo: tipoFiltroTabela },
+                        hiddenFields: { tipo: tipoFiltroTabela }, campos: opcoesCamposTabela,
                         temFiltroAtivo: temFiltroAtivoTabela,
                         urlLimpar: '/clientes'
                     }

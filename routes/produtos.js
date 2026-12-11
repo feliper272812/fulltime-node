@@ -30,6 +30,7 @@ const {
   obterConexao,
   idValido,
   escaparCampoCSV,
+  filtrarComContadores,
   dataHoraParaMySQL: dataHoraProdutoParaMySQL,
   dataHoraDoMySQL: dataHoraProdutoDoMySQL,
   formatarDataBR: formatarDataBRProduto
@@ -80,24 +81,16 @@ function produtoParaView(registro) {
   };
 }
 
-async function consultarProdutos(conn, busca = '', incluirImagem = false) {
-  const colunas = incluirImagem ? '*' : COLUNAS_PRODUTO_SEM_IMAGEM;
-  const filtro = `%${busca}%`;
-  const [registros] = await conn.execute(
-    `SELECT ${colunas}
-     FROM produtos
-     WHERE ? = ''
-        OR nome LIKE ?
-        OR codigo LIKE ?
-        OR codigo_barras LIKE ?
-        OR sku LIKE ?
-        OR marca LIKE ?
-        OR categoria LIKE ?
-        OR CAST(estoque AS CHAR) LIKE ?
-     ORDER BY id DESC`,
-    [busca, filtro, filtro, filtro, filtro, filtro, filtro, filtro]
-  );
-  return registros.map(produtoParaView);
+const COLUNAS_BUSCA_PROD = [
+  { chave: 'nome', rotulo: 'Nome', padrao: 'texto', val: x => x.nome },
+  { chave: 'codigo', rotulo: 'Código / SKU / Barras', padrao: 'documento', val: x => x.codigo + ' ' + x.sku + ' ' + x.codigoBarras },
+  { chave: 'marca', rotulo: 'Marca', padrao: 'texto', val: x => x.marca },
+  { chave: 'categoria', rotulo: 'Categoria', padrao: 'texto', val: x => x.categoria }
+];
+async function consultarProdutos(conn, busca = '', incluirImagem = false, rawCampos) {
+  const colunas = incluirImagem ? '*' : COLUNAS_PRODUTO_SEM_IMAGEM, filtro = '%' + busca + '%';
+  const [registros] = await conn.execute(`SELECT ${colunas} FROM produtos WHERE ? = '' OR nome LIKE ? OR codigo LIKE ? OR codigo_barras LIKE ? OR sku LIKE ? OR marca LIKE ? OR categoria LIKE ? OR CAST(estoque AS CHAR) LIKE ? ORDER BY id DESC`, [busca, filtro, filtro, filtro, filtro, filtro, filtro, filtro]);
+  return filtrarComContadores(registros.map(produtoParaView), busca, rawCampos, COLUNAS_BUSCA_PROD);
 }
 
 async function contarProdutos(conn) {
@@ -135,9 +128,9 @@ router.get('/produtos', exigirAutenticacao, exigirPermissao('produtos', 'visuali
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const produtos = await consultarProdutos(conn, busca);
+    const { itens: produtos, opcoesCamposBusca, camposSelecionados } = await consultarProdutos(conn, busca, false, req.query.campos);
     res.render('produtos/tabProdutos', {
-      produtos,
+      produtos, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',
       formatarDataBR: formatarDataBRProduto,
@@ -156,7 +149,7 @@ router.get('/produtos/exportar.csv', exigirAutenticacao, exigirPermissao('produt
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const produtos = await consultarProdutos(conn, busca);
+    const { itens: produtos } = await consultarProdutos(conn, busca, false, req.query.campos);
     const cabecalho = [
       'ID', 'Nome', 'Código', 'Código de Barras', 'SKU', 'Marca', 'Categoria',
       'Unidade', 'NCM', 'CEST', 'Preço de Custo', 'Preço de Venda', 'Estoque',
@@ -324,7 +317,7 @@ router.get('/api/produtos', exigirAutenticacao, exigirPermissao('produtos', 'vis
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const produtos = await consultarProdutos(conn, busca, true);
+    const { itens: produtos } = await consultarProdutos(conn, busca, true, req.query.campos);
     res.json(produtos);
   } catch (err) {
     req.log.error({ err }, 'Erro MySQL na API /api/produtos');

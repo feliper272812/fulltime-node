@@ -1,0 +1,145 @@
+<!-- =========================================================
+  ARQUIVO: views/partials/erp-toolbar.ejs
+
+  BARRA DE FERRAMENTAS ERP GLOBAL E PARAMETRIZÁVEL
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+
+<%
+    const toolbarCfg = (typeof toolbar !== 'undefined' && toolbar && typeof toolbar === 'object') ? toolbar : {};
+    const departamentoAtual = toolbarCfg.departamento || '';
+    const fixarTopo = toolbarCfg.sticky !== false;
+
+    const usuarioToolbar = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario || locals.usuarioAtual))
+        ? (locals.usuarioLogado || locals.usuario || locals.usuarioAtual)
+        : null;
+    const perfilToolbar = usuarioToolbar?.perfil || 'admin';
+
+    const verificarAcessoToolbar = (acao) => {
+        if (!acao) return true;
+        if (typeof locals !== 'undefined' && typeof locals.temPermissao === 'function' && departamentoAtual) {
+            return locals.temPermissao(departamentoAtual, acao);
+        }
+        if (perfilToolbar === 'admin') return true;
+        if (acao === 'visualizar' || acao === 'exportar') return true;
+        return false;
+    };
+
+    const listaAcoes = Array.isArray(toolbarCfg.acoes) ? toolbarCfg.acoes : [];
+    const totalRegistros = (toolbarCfg.total !== undefined && toolbarCfg.total !== null) ? toolbarCfg.total : null;
+    const grupoFiltros = (toolbarCfg.filtros && Array.isArray(toolbarCfg.filtros.opcoes)) ? toolbarCfg.filtros : null;
+    const configBusca = (toolbarCfg.busca && typeof toolbarCfg.busca === 'object') ? toolbarCfg.busca : null;
+%>
+
+<div class="<%= fixarTopo ? 'sticky-top ' : '' %>bg-body pt-2 pb-2 mb-3 border-bottom shadow-sm">
+    <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
+
+        <% /* 1. BOTÕES DE AÇÃO PRINCIPAIS */ %>
+        <% listaAcoes.forEach((acao) => { %>
+            <%
+                if (!acao || acao.visivel === false) return;
+                if (acao.permissao && !verificarAcessoToolbar(acao.permissao)) return;
+
+                const tipoElemento = acao.tipo || (acao.href ? 'link' : 'button');
+                const classeBtn = acao.classe || 'btn-outline-secondary';
+                const textoBtn = acao.texto || '';
+                const iconeBtn = acao.icone ? `${acao.icone} ` : '';
+                const tituloBtn = acao.title || textoBtn;
+                const atributosExtras = acao.attrs || '';
+            %>
+
+            <% if (tipoElemento === 'link') { %>
+                <a
+                    <% if (acao.id) { %>id="<%= acao.id %>"<% } %>
+                    class="btn btn-sm <%= classeBtn %>"
+                    href="<%= acao.href || '#' %>"
+                    title="<%= tituloBtn %>"
+                    <% if (acao.onclick) { %>onclick="<%= acao.onclick %>"<% } %>
+                    <%- atributosExtras %>
+                ><%- iconeBtn %><%= textoBtn %></a>
+            <% } else { %>
+                <button
+                    <% if (acao.id) { %>id="<%= acao.id %>"<% } %>
+                    type="<%= tipoElemento === 'submit' ? 'submit' : 'button' %>"
+                    class="btn btn-sm <%= classeBtn %>"
+                    title="<%= tituloBtn %>"
+                    <% if (acao.form) { %>form="<%= acao.form %>"<% } %>
+                    <% if (acao.onclick) { %>onclick="<%= acao.onclick %>"<% } %>
+                    <% if (acao.disabled) { %>disabled<% } %>
+                    <%- atributosExtras %>
+                ><%- iconeBtn %><%= textoBtn %></button>
+            <% } %>
+        <% }) %>
+
+        <% /* 2. BADGE CONTADOR DE REGISTROS (OPCIONAL) */ %>
+        <% if (totalRegistros !== null) { %>
+            <span class="badge text-bg-secondary py-2 px-2">
+                <%= toolbarCfg.labelTotal || 'Total' %>: <strong><%= totalRegistros %></strong>
+            </span>
+        <% } %>
+
+        <% /* 3. GRUPO DE FILTROS RÁPIDOS (EX: TODOS / PF / PJ) */ %>
+        <% if (grupoFiltros && grupoFiltros.opcoes.length > 0) { %>
+            <div class="btn-group btn-group-sm" role="group" aria-label="<%= grupoFiltros.ariaLabel || 'Filtros rápidos' %>">
+                <% grupoFiltros.opcoes.forEach((opt) => { %>
+                    <a
+                        class="btn <%= opt.ativo ? (opt.classeAtiva || 'btn-success') : (opt.classeInativa || 'btn-outline-success') %>"
+                        href="<%= opt.href %>"
+                    ><%= opt.texto %></a>
+                <% }) %>
+            </div>
+        <% } %>
+
+        <% /* 4. BARRA DE PESQUISA RÁPIDA (OPCIONAL) */ %>
+        <% if (configBusca) { %>
+            <%
+                const paramNameBusca = configBusca.name || 'q';
+                const valorBusca = configBusca.valor || '';
+                const camposOcultos = (configBusca.hiddenFields && typeof configBusca.hiddenFields === 'object')
+                    ? Object.entries(configBusca.hiddenFields)
+                    : [];
+                const temFiltroAtivo = Boolean(valorBusca) || Boolean(configBusca.temFiltroAtivo);
+            %>
+            <form class="input-group input-group-sm ms-md-auto" action="<%= configBusca.action || '' %>" method="get" style="max-width: 440px;">
+                <% camposOcultos.forEach(([chave, valor]) => { %>
+                    <% if (valor !== undefined && valor !== null && valor !== '') { %>
+                        <input type="hidden" name="<%= chave %>" value="<%= valor %>">
+                    <% } %>
+                <% }) %>
+
+                <input
+                    name="<%= paramNameBusca %>"
+                    type="search"
+                    class="form-control"
+                    placeholder="<%= configBusca.placeholder || 'Pesquisar...' %>"
+                    value="<%= valorBusca %>"
+                    aria-label="<%= configBusca.ariaLabel || 'Pesquisar' %>"
+                >
+
+                <% if (temFiltroAtivo && configBusca.urlLimpar) { %>
+                    <a
+                        class="btn btn-outline-secondary"
+                        href="<%= configBusca.urlLimpar %>"
+                        title="Limpar pesquisa e filtros"
+                    >✖</a>
+                <% } %>
+
+                <button class="btn btn-outline-success" type="submit" title="Buscar">🔍</button>
+            </form>
+        <% } %>
+
+    </div>
+</div>

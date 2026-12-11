@@ -31,6 +31,7 @@ const {
   obterConexao,
   idValido,
   escaparCampoCSV,
+  filtrarComContadores,
   formatarDataBR,
   dataHoraParaMySQL: dataHoraOrdemServicoParaMySQL
 } = require('../private/js/shared');
@@ -61,24 +62,16 @@ function ordemServicoParaView(registro) {
   };
 }
 
-async function consultarOrdensServico(conn, busca = '') {
-  const filtro = `%${busca}%`;
-  const [registros] = await conn.execute(
-    `SELECT id, data_abertura, status, prioridade, cliente_nome, cliente_telefone,
-            equipamento, marca, modelo, numero_serie, acessorios, relato_problema,
-            servico_executado, mao_de_obra, pecas, desconto, valor_total, observacoes
-     FROM ordens_servico
-     WHERE ? = ''
-        OR LPAD(CAST(id AS CHAR), 6, '0') LIKE ?
-        OR cliente_nome LIKE ?
-        OR equipamento LIKE ?
-        OR marca LIKE ?
-        OR modelo LIKE ?
-        OR status LIKE ?
-     ORDER BY id DESC`,
-    [busca, filtro, filtro, filtro, filtro, filtro, filtro]
-  );
-  return registros.map(ordemServicoParaView);
+const COLUNAS_BUSCA_OS = [
+  { chave: 'cliente', rotulo: 'Cliente', padrao: 'texto', val: x => x.cliente },
+  { chave: 'id', rotulo: 'Nº OS', padrao: 'documento', val: x => String(x.id).padStart(6, '0') + ' ' + x.id },
+  { chave: 'equipamento', rotulo: 'Equipamento / Marca / Modelo', padrao: 'texto', val: x => x.equipamento + ' ' + x.marca + ' ' + x.modelo },
+  { chave: 'status', rotulo: 'Status', padrao: 'texto', val: x => x.status }
+];
+async function consultarOrdensServico(conn, busca = '', rawCampos) {
+  const filtro = '%' + busca + '%';
+  const [registros] = await conn.execute(`SELECT id, data_abertura, status, prioridade, cliente_nome, cliente_telefone, equipamento, marca, modelo, numero_serie, acessorios, relato_problema, servico_executado, mao_de_obra, pecas, desconto, valor_total, observacoes FROM ordens_servico WHERE ? = '' OR LPAD(CAST(id AS CHAR), 6, '0') LIKE ? OR cliente_nome LIKE ? OR equipamento LIKE ? OR marca LIKE ? OR modelo LIKE ? OR status LIKE ? ORDER BY id DESC`, [busca, filtro, filtro, filtro, filtro, filtro, filtro]);
+  return filtrarComContadores(registros.map(ordemServicoParaView), busca, rawCampos, COLUNAS_BUSCA_OS);
 }
 
 async function consultarOrdemServico(conn, id) {
@@ -127,9 +120,9 @@ router.get('/', exigirAutenticacao, exigirPermissao('ordens_servico', 'visualiza
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const ordens = await consultarOrdensServico(conn, busca);
+    const { itens: ordens, opcoesCamposBusca, camposSelecionados } = await consultarOrdensServico(conn, busca, req.query.campos);
     res.render('ordens-servico/tabOrdensServico', {
-      ordens,
+      ordens, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',
       formatarDataBR,
@@ -148,7 +141,7 @@ router.get('/exportar.csv', exigirAutenticacao, exigirPermissao('ordens_servico'
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const ordens = await consultarOrdensServico(conn, busca);
+    const { itens: ordens } = await consultarOrdensServico(conn, busca, req.query.campos);
     const cabecalho = [
       'Número da OS', 'Data de Abertura', 'Status', 'Prioridade', 'Cliente',
       'Telefone', 'Equipamento', 'Marca', 'Modelo', 'Número de Série',
