@@ -210,3 +210,9 @@ readme.md
 readme.md Outra vez
 
 readme.md versão 2
+
+docs: atualiza README.md com arquitetura multiplataforma, CLI e modelo ER
+
+chore: remove arquivos temporarios da raiz
+
+feat(permissoes): adiciona controle administrativo para Creditos (Apoiadores)
