@@ -5,9 +5,9 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "C:/Projetos/fulltime-node",
-        "C:/Projetos/fulltime-ERP",
-        "C:/Projetos/fulltime-apps"
+        "${workspaceFolder}/../fulltime-node",
+        "${workspaceFolder}/../fulltime-ERP",
+        "${workspaceFolder}/../fulltime-apps"
       ]
     },
     "git": {

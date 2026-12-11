@@ -1,14 +1,32 @@
-﻿# Instruções do Projeto fulltime-node (Agent Experience - AX)
+# Instruções do Projeto FullTime Technology (Agent Experience - AX)
 
-- Stack: Node.js (CommonJS), Express, EJS, HTML5, CSS3, ES6 e MySQL (`fulltime_db`).
+- Stack: Node.js (CommonJS), Express, EJS, HTML5, CSS3, Bootstrap 5.3, ES6 e MySQL (`fulltime_db`).
 - Servidor local rodando atrás do NGINX em http://127.0.0.1:8080.
 - Mapa de módulos e rotas disponível em `public/llms.txt` (`/llms.txt`).
+
+## Regras Obrigatórias de Código e Portabilidade
+- **Premissa máxima:** Nunca truncar código-fonte ou saídas. Entregar sempre arquivos completos e prontos para uso.
+- **Cabeçalho obrigatório:** Todo arquivo-fonte deve conter o bloco de documentação com caminho do arquivo, título/descrição, tecnologias utilizadas, opções de tema (Light, Dark, Auto) e autoria (`Felipe Rodrigues - FullTime Technology`).
+- **Portabilidade:** O ambiente roda sem privilégios de administrador em Windows (`C:\Projetos`), Pen Drive (`D:\dev\...`), Linux (Debian/MATE) e Android (Termux). Nunca usar caminhos absolutos fixos no código.
+- **Idioma:** Responder sempre em Português (Brasil).
 
 ## Consulta ao Schema do Banco MySQL (AX API)
 Sempre que precisar verificar tabelas, colunas ou tipos do banco `fulltime_db` antes de escrever queries SQL ou rotas, consulte o endpoint AX local (não exponha o `.env`):
 
 ```powershell
-$token = (Select-String -Path ".env" -Pattern "^AX_AGENT_TOKEN=(.+)").Matches.Groups[1].Value.Trim()
-Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/ax/schema" -Headers @{ "X-Agent-Token" = $token } | ConvertTo-Json -Depth 4
+\$token = (Select-String -Path ".env" -Pattern "^AX_AGENT_TOKEN=(.+)").Matches.Groups[1].Value.Trim()
+Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/ax/schema" -Headers @{ "X-Agent-Token" = \$token } | ConvertTo-Json -Depth 4
 ```
 
+## Skills Disponíveis (Ler sob demanda antes de executar tarefas específicas)
+Para economizar tokens (especialmente em APIs com limite de TPM como o Groq), leia o arquivo `SKILL.md` correspondente apenas quando a tarefa exigir:
+1. **Permissões e perfis (Admin/Operador):** `.github/skills/auditar-permissoes-fulltime/SKILL.md`
+2. **Criar novo módulo CRUD completo:** `.github/skills/criar-modulo-crud/SKILL.md`
+3. **Atualizar documentação:** `.github/skills/manter-readme-fulltime/SKILL.md`
+4. **Cabeçalhos, UX/UI e variáveis EJS:** `.github/skills/padrao-cabecalho-ejs/SKILL.md`
+5. **Release entre repositórios:** `.github/skills/release-multi-repo-fulltime/SKILL.md`
+6. **Commits e sincronização Git:** `.github/skills/sincronizar-git-fulltime/SKILL.md`
+7. **Sincronizar núcleo compartilhado:** `.github/skills/sincronizar-nucleo-fulltime/SKILL.md`
+
+## Atualizacao Incremental do Manual de Skills e MCPs
+- Sempre que criar, alterar ou remover qualquer arquivo em `.github/skills/` ou `.vscode/mcp.json`, execute `node scripts/atualizar-manual-ia.js` para manter `ReadMe/MANUAL-SKILLS-MCPS.md` sincronizado.

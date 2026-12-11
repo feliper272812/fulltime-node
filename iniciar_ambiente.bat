@@ -66,6 +66,12 @@ set "NGINX_EXE=%NGINX_DIR%\nginx.exe"
 set "MYSQLADMIN=%MYSQL_DIR%\bin\mysqladmin.exe"
 set "MYSQL_EXE=%MYSQL_DIR%\bin\mysql.exe"
 set "ENV_FILE=%PROJECT_DIR%\.env"
+set "GIT_PORTABLE_DIR=%DEV_DIR%\git\cmd"
+if exist "%GIT_PORTABLE_DIR%\git.exe" (
+    set "PATH=%NODE_DIR%;%GIT_PORTABLE_DIR%;%MYSQL_DIR%\bin;%PATH%"
+) else (
+    set "PATH=%NODE_DIR%;%MYSQL_DIR%\bin;%PATH%"
+)
 
 rem Gera o caractere ESC (ASCII 27) de forma nativa e define as cores ANSI
 set "ESC="

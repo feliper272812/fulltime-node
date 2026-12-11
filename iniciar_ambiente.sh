@@ -64,6 +64,10 @@ else
     PROJECT_DIR="$DEV_DIR/fulltime-node"
 fi
 
+if [ -d "$DEV_DIR/nodejs/bin" ]; then
+    export PATH="$DEV_DIR/nodejs/bin:$PATH"
+fi
+
 IS_ANDROID=0
 if [ -n "${PREFIX:-}" ] && [[ "$PREFIX" == *"com.termux"* ]]; then
     IS_ANDROID=1

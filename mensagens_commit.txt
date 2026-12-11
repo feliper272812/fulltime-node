@@ -220,3 +220,7 @@ feat(permissoes): adiciona controle administrativo para Creditos (Apoiadores)
 docs: atualiza historico de commits
 
 feat(ax): adiciona skills multi-projeto, mcp.json e permissoes de creditos
+
+docs: atualiza historico de commits
+
+feat(ia): configura MCPs portaveis, regras multiplataforma e manual incremental de skills
