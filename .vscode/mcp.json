@@ -1,55 +1,21 @@
 {
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "mysql-password",
-      "description": "Senha do MySQL local (deixe vazio e aperte Enter se root não tiver senha)",
-      "password": true
-    },
-    {
-      "type": "promptString",
-      "id": "github-token",
-      "description": "Personal Access Token (PAT) do GitHub",
-      "password": true
-    }
-  ],
   "servers": {
-    "fulltime-filesystem": {
-      "type": "stdio",
-      "command": "C:\\Projetos\\nodejs\\npx.cmd",
+    "filesystem": {
+      "command": "npx",
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "C:\\Projetos\\fulltime-ERP",
-        "C:\\Projetos\\fulltime-node",
-        "C:\\Projetos\\fulltime-apps"
+        "C:/Projetos/fulltime-node",
+        "C:/Projetos/fulltime-ERP",
+        "C:/Projetos/fulltime-apps"
       ]
     },
-    "fulltime-mysql": {
-      "type": "stdio",
-      "command": "C:\\Projetos\\nodejs\\npx.cmd",
+    "git": {
+      "command": "npx",
       "args": [
         "-y",
-        "@benborla29/mcp-server-mysql"
-      ],
-      "env": {
-        "MYSQL_HOST": "127.0.0.1",
-        "MYSQL_PORT": "3306",
-        "MYSQL_USER": "root",
-        "MYSQL_PASS": "${input:mysql-password}",
-        "MYSQL_DB": "fulltime_db"
-      }
-    },
-    "fulltime-github": {
-      "type": "stdio",
-      "command": "C:\\Projetos\\nodejs\\npx.cmd",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-github"
-      ],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github-token}"
-      }
+        "@modelcontextprotocol/server-git"
+      ]
     }
   }
 }
