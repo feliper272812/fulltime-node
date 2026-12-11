@@ -234,3 +234,5 @@ feat(ax): adiciona trigger e skill de controle de pendencias
 feat: permissões de Créditos (Apoiadores) e ajustes gerais
 
 chore: remove backup temporario server.js.bak
+
+docs: atualiza historico de commits
