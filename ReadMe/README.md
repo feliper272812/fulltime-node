@@ -30,8 +30,7 @@ Utilize os scripts de provisionamento incluídos na raiz do repositório:
 
 ### 1️⃣ Baixar ou clonar o repositório
 ~~~bash
-git clone https://github.com
-cd fulltime-node
+git clone https://github.com/feliper272812/fulltime-node.git
 ~~~
 *(Caso não tenha Git instalado, baixe o pacote via **`<> Code → Download ZIP`** no GitHub ou utilize o **GitHub.dev** / **GitHub Codespaces** diretamente no navegador).*
 

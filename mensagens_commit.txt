@@ -204,3 +204,9 @@ refactor(creditos): padroniza logotipos em public/images/Logotipos e sincroniza 
 style(creditos): amplia tamanho dos logotipos em 30% na tela de apresentação
 
 style(creditos): amplia tamanho dos logotipos em mais 30% na tela de apresentação
+
+readme.md
+
+readme.md Outra vez
+
+readme.md versão 2

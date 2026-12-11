@@ -30,8 +30,7 @@ Utilize os scripts de provisionamento incluídos na raiz do repositório:
 
 ### 1️⃣ Baixar ou clonar o repositório
 ~~~bash
-git clone https://github.com
-cd fulltime-node
+git clone https://github.com/feliper272812/fulltime-node.git
 ~~~
 *(Caso não tenha Git instalado, baixe o pacote via **`<> Code → Download ZIP`** no GitHub ou utilize o **GitHub.dev** / **GitHub Codespaces** diretamente no navegador).*
 
@@ -425,7 +424,6 @@ erDiagram
 
 ## 🤖 Agent Experience (AX), Skills & MCP
 
----
 O repositório inclui suporte nativo para agentes de IA e automação no VS Code:
 
 - **Manifesto `public/llms.txt`:** descreve a arquitetura, rotas públicas e endpoints de dados do sistema para modelos de linguagem.
@@ -477,9 +475,9 @@ Scripts de migração de dados legados (JSON → MySQL):
 
 ## 📚 Documentação Complementar
 
-- [Manual de Configuração de Hosts Remotos](./MANUAL-HOSTS-REMOTOS.md)
-- [Guia Node.js no Android (Termux)](./guia-nodejs-android-termux.md)
-- [Configuração de DNS](./DNS.md)
+- [Manual de Configuração de Hosts Remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md)
+- [Guia Node.js no Android (Termux)](./ReadMe/guia-nodejs-android-termux.md)
+- [Configuração de DNS](./ReadMe/DNS.md)
 
 ---
 
