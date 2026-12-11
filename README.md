@@ -476,9 +476,9 @@ Scripts de migração de dados legados (JSON → MySQL):
 
 ## 📚 Documentação Complementar
 
-- [Manual de Configuração de Hosts Remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md)
-- [Guia Node.js no Android (Termux)](./ReadMe/guia-nodejs-android-termux.md)
-- [Configuração de DNS](./ReadMe/DNS.md)
+- [Manual de Configuração de Hosts Remotos](./MANUAL-HOSTS-REMOTOS.md)
+- [Guia Node.js no Android (Termux)](./guia-nodejs-android-termux.md)
+- [Configuração de DNS](./DNS.md)
 
 ---
 
