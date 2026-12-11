@@ -9,7 +9,7 @@
 # 📘 Manual de Uso: Agent Skills e Servidores MCP (`fulltime-node`)
 
 > **Atualização Incremental Automática:** Este manual é gerado dinamicamente a partir das pastas `.github/skills/*/SKILL.md` e `.vscode/mcp.json`.  
-> **Última sincronização:** 11/12/2026, 16:02:20 | **Skills ativas:** 7 | **MCPs ativos:** 2
+> **Última sincronização:** 11/12/2026, 16:26:11 | **Skills ativas:** 8 | **MCPs ativos:** 2
 
 ---
 
@@ -34,6 +34,7 @@
 | **release-multi-repo-fulltime** | `.github/skills/release-multi-repo-fulltime/SKILL.md` | Executa commit, atualizacao de mensagens_commit.txt e push sincronizado nos tres repositorios FullTime. | `Leia @.github/skills/release-multi-repo-fulltime/SKILL.md e aplique no arquivo @<caminho-do-arquivo> seguindo todas as regras do .clinerules, sem truncar o código.` |
 | **sincronizar-git-fulltime** | `.github/skills/sincronizar-git-fulltime/SKILL.md` | Sincroniza módulos compartilhados entre fulltime-apps, fulltime-ERP e fulltime-node, atualiza mensagens_commit.txt em UTF-8 e envia alterações ao GitHub. | `Leia @.github/skills/sincronizar-git-fulltime/SKILL.md e aplique no arquivo @<caminho-do-arquivo> seguindo todas as regras do .clinerules, sem truncar o código.` |
 | **sincronizar-nucleo-fulltime** | `.github/skills/sincronizar-nucleo-fulltime/SKILL.md` | Propaga alteracoes do nucleo compartilhado entre fulltime-node, fulltime-ERP e fulltime-apps sem sobrescrever menus ou rotas especificas. | `Leia @.github/skills/sincronizar-nucleo-fulltime/SKILL.md e aplique no arquivo @<caminho-do-arquivo> seguindo todas as regras do .clinerules, sem truncar o código.` |
+| **smart-search-fulltime** | `.github/skills/smart-search-fulltime/SKILL.md` | Implementa e mantém a busca inteligente autoparametrizável por módulo (Front-end ES6 + Back-end Node.js/MySQL orientado por metadados declarativos) nos projetos FullTime. | `Leia @.github/skills/smart-search-fulltime/SKILL.md e aplique no arquivo @<caminho-do-arquivo> seguindo todas as regras do .clinerules, sem truncar o código.` |
 
 ---
 

@@ -348,6 +348,7 @@ async function iniciarServidor() {
 
   /* ////////////////////////////////////////////////////// */
   app.use('/api/ax', axRoutes);
+app.use("/api/search", require("./routes/smartSearchRoutes"));
   /* ////////////////////////////////////////////////////// */
 
   app.use('/pdv', pdvRoutes);
