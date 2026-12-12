@@ -274,3 +274,5 @@ feat(temas): cadastra catalogo dos 26 temas Bootswatch 5.3 no MySQL (30 temas no
 fix(temas): garante ordem 1 e 2 para Tema FullTime Light e Dark
 
 docs(readme): atualiza descricao para suporte nativo a 30 temas diferentes
+
+chore(mcp): configura cache portavel .npm-cache e corrige pacote npm mcp-fetch-server
