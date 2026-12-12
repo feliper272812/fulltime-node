@@ -33,3 +33,4 @@
     <!-- BOOTSTRAP 5.3.3 CSS LOCAL -->
     <link id="bootstrap-css-local" href="/css/bootstrap.min.css" rel="stylesheet" onerror="carregarFallbackCss(this)">
     <link href="/css/sistema.css" rel="stylesheet">
+    <style id="temas-dinamicos"><%- (typeof locals !== 'undefined' && locals.temasSistema && locals.temasSistema.css) ? locals.temasSistema.css : '' %></style>

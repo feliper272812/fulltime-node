@@ -1,11 +1,11 @@
 body {
     min-height: 100vh;
     padding: 72px 0 56px;
-    background: #f5f7fb;
+    background: var(--bs-body-bg);
 }
 
 [data-bs-theme="dark"] body {
-    background: #121414;
+    background: var(--bs-body-bg);
 }
 
 .markdown-editor-page {

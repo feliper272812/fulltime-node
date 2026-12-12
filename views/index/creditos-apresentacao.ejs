@@ -68,7 +68,7 @@
                     <div class="creditos-grid-auto">
                         <% lista.forEach(item => { %>
                             <div class="credito-item-limpo">
-                                <h2 class="h6 fw-bold text-success text-center mb-2"><%= item.nome %></h2>
+                                <h2 class="h6 fw-bold text-center mb-2"><%= item.nome %></h2>
                                 <div class="credito-logo-limpo">
                                     <% if (item.logotipo) { %>
                                         <img src="<%= item.logotipo %>" alt="Logotipo <%= item.nome %>" onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">

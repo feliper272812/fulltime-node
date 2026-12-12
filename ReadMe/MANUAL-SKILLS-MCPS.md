@@ -9,7 +9,7 @@
 # 📘 Manual de Uso: Agent Skills e Servidores MCP (`fulltime-node`)
 
 > **Atualização Incremental Automática:** Este manual é gerado dinamicamente a partir das pastas `.github/skills/*/SKILL.md` e `.vscode/mcp.json`.  
-> **Última sincronização:** 12/12/2026, 11:43:27 | **Skills ativas:** 11 | **MCPs ativos:** 4
+> **Última sincronização:** 12/12/2026, 13:05:14 | **Skills ativas:** 11 | **MCPs ativos:** 4
 
 ---
 

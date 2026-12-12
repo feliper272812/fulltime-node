@@ -1,80 +1,56 @@
-/*!
- * Color mode toggler for Bootstrap's docs (https://getbootstrap.com/)
- * Copyright 2011-2025 The Bootstrap Authors
- * Licensed under the Creative Commons Attribution 3.0 Unported License.
- */
-
+/* =========================================================
+   ARQUIVO: public/js/color-modes.js
+   Controlador de Temas Dinâmicos Bootstrap 5.3 (MySQL + LocalStorage)
+   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+   ========================================================= */
 (() => {
-  'use strict'
+  'use strict';
 
-  const getStoredTheme = () => localStorage.getItem('theme')
-  const setStoredTheme = theme => localStorage.setItem('theme', theme)
+  const mediaQueryTema = window.matchMedia('(prefers-color-scheme: dark)');
 
-  const getPreferredTheme = () => {
-    const storedTheme = getStoredTheme()
-    if (storedTheme) {
-      return storedTheme
+  const normalizarSlugTema = (valor) => {
+    const raw = String(valor || '').trim();
+    if (!raw || raw === 'auto') return 'auto';
+    if (raw === 'light') return 'fulltime-light';
+    if (raw === 'dark') return 'fulltime-dark';
+    return raw;
+  };
+
+  const resolverTemaEfetivo = (temaEscolhido) => {
+    const slug = normalizarSlugTema(temaEscolhido);
+    if (slug === 'auto') {
+      return mediaQueryTema.matches ? 'fulltime-dark' : 'fulltime-light';
     }
+    return slug;
+  };
 
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  }
+  const aplicarTemaAtivo = (temaEscolhido) => {
+    const slugEscolhido = normalizarSlugTema(temaEscolhido);
+    const temaEfetivo = resolverTemaEfetivo(slugEscolhido);
+    document.documentElement.setAttribute('data-bs-theme', temaEfetivo);
 
-  const setTheme = theme => {
-    if (theme === 'auto') {
-      document.documentElement.setAttribute('data-bs-theme', (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
-    } else {
-      document.documentElement.setAttribute('data-bs-theme', theme)
+    document.querySelectorAll('[data-theme-value]').forEach((btn) => {
+      const ativo = btn.getAttribute('data-theme-value') === slugEscolhido;
+      btn.classList.toggle('active', ativo);
+      btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+  };
+
+  window.definirTemaSistema = (tema) => {
+    const slug = normalizarSlugTema(tema);
+    localStorage.setItem('theme', slug);
+    aplicarTemaAtivo(slug);
+  };
+
+  aplicarTemaAtivo(localStorage.getItem('theme') || 'auto');
+
+  mediaQueryTema.addEventListener('change', () => {
+    if (normalizarSlugTema(localStorage.getItem('theme')) === 'auto') {
+      aplicarTemaAtivo('auto');
     }
-  }
-
-  setTheme(getPreferredTheme())
-
-  const showActiveTheme = (theme, focus = false) => {
-    const themeSwitcher = document.querySelector('#bd-theme')
-
-    if (!themeSwitcher) {
-      return
-    }
-
-    const themeSwitcherText = document.querySelector('#bd-theme-text')
-    const activeThemeIcon = document.querySelector('.theme-icon-active use')
-    const btnToActive = document.querySelector(`[data-bs-theme-value="${theme}"]`)
-    const svgOfActiveBtn = btnToActive.querySelector('svg use').getAttribute('href')
-
-    document.querySelectorAll('[data-bs-theme-value]').forEach(element => {
-      element.classList.remove('active')
-      element.setAttribute('aria-pressed', 'false')
-    })
-
-    btnToActive.classList.add('active')
-    btnToActive.setAttribute('aria-pressed', 'true')
-    activeThemeIcon.setAttribute('href', svgOfActiveBtn)
-    const themeSwitcherLabel = `${themeSwitcherText.textContent} (${btnToActive.dataset.bsThemeValue})`
-    themeSwitcher.setAttribute('aria-label', themeSwitcherLabel)
-
-    if (focus) {
-      themeSwitcher.focus()
-    }
-  }
-
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const storedTheme = getStoredTheme()
-    if (storedTheme !== 'light' && storedTheme !== 'dark') {
-      setTheme(getPreferredTheme())
-    }
-  })
+  });
 
   window.addEventListener('DOMContentLoaded', () => {
-    showActiveTheme(getPreferredTheme())
-
-    document.querySelectorAll('[data-bs-theme-value]')
-      .forEach(toggle => {
-        toggle.addEventListener('click', () => {
-          const theme = toggle.getAttribute('data-bs-theme-value')
-          setStoredTheme(theme)
-          setTheme(theme)
-          showActiveTheme(theme, true)
-        })
-      })
-  })
-})()
+    aplicarTemaAtivo(localStorage.getItem('theme') || 'auto');
+  });
+})();

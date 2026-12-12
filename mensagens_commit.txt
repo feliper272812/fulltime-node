@@ -254,3 +254,5 @@ feat(empresa): adiciona configuracao white-label de logotipos com modal upload/h
 refactor(empresa): exibe seletor de logotipos como painel na coluna direita
 
 docs(readme): documenta campos white-label de logotipo da empresa
+
+feat(temas): implementa temas dinamicos Bootstrap 5.3 via MySQL (FullTime Light/Dark) e remove cores hard-coded

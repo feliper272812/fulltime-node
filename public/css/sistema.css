@@ -1,17 +1,15 @@
 /* =========================================================
    ARQUIVO: public/css/sistema.css
-   Estilos visuais compartilhados de Cadastros e Tabelas
-   Autor: Felipe Rodrigues - FullTime Technology
-========================================================= */
+   Estilos estruturais compartilhados (100% Bootstrap 5.3 Vars)
+   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+   ========================================================= */
 
 body {
     min-height: 100%;
     padding: 72px 0 56px;
-    background: #f5f7fb;
-}
-
-[data-bs-theme="dark"] body {
-    background: #121414;
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .card-custom {
@@ -20,7 +18,7 @@ body {
 }
 
 .titulo-secao {
-    color: var(--bs-success);
+    color: var(--bs-heading-color);
     font-weight: 700;
     margin-bottom: 20px;
 }
@@ -42,6 +40,7 @@ body {
 .table-scroll .action-cell {
     padding-right: 1.25rem !important;
 }
+
 .btn-xs { padding: 1px 5px; font-size: .72rem; border-radius: 3px; font-weight: 600; }
 
 .coin-container {

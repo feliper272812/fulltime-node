@@ -105,7 +105,7 @@
                 <% } %>
 
                 <div id="cabecalho-impressao-timbrado" class="text-center">
-                    <h2 class="fw-bold text-success mb-1 text-uppercase"><%= empresaForm.nomeFantasia || 'FullTime Technology' %></h2>
+                    <h2 class="fw-bold mb-1 text-uppercase"><%= empresaForm.nomeFantasia || 'FullTime Technology' %></h2>
                     <p class="text-muted small mb-0"><%= empresaForm.razaoSocial || '' %><% if (empresaForm.cnpj) { %> &bull; CNPJ: <%= empresaForm.cnpj %><% } %></p>
                     <p class="text-muted small mb-2"><%= [empresaForm.cidade, empresaForm.uf].filter(Boolean).join('/') %><% if (empresaForm.telefone) { %> &bull; Tel: <%= empresaForm.telefone %><% } %><% if (empresaForm.email) { %> &bull; <%= empresaForm.email %><% } %></p>
                     <h4 class="fw-semibold border-top border-bottom py-1 text-uppercase text-secondary">Relatório Comercial de Orçamento</h4>

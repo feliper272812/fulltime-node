@@ -50,6 +50,7 @@ const {
 
 const { dbConfig, DB_NAME, exigirAutenticacao, pool } = require('./private/js/shared');
 const { obterEmpresaAtiva } = require('./private/js/empresa-config');
+const { obterTemasAtivos } = require('./private/js/temas-config');
 const { carregarPermissoes } = require('./middlewares/permissoesMiddleware');
 const { registerNewsRoutes } = require('./routes/news');
 const { registerMarkdownEditorRoutes } = require('./routes/markdown-editor');
@@ -323,6 +324,7 @@ async function iniciarServidor() {
     try {
       res.locals.usuarioLogado = req.session.usuario || null;
       res.locals.empresa = await obterEmpresaAtiva(pool);
+      res.locals.temasSistema = await obterTemasAtivos(pool);
       next();
     } catch (err) {
       next(err);

@@ -23,8 +23,8 @@ Tema:
     <%- include('../partials/head', { pageTitle: 'Sistema | FullTime Technology' }) %>
     <style>
         html, body { min-height: 100%; }
-        body { min-height: 100vh; padding: 56px 0 42px; overflow-x: hidden; background: #f5f7fb; }
-        [data-bs-theme="dark"] body { background: #121212; }
+        body { min-height: 100vh; padding: 56px 0 42px; overflow-x: hidden; background-color: var(--bs-body-bg); }
+        
         .system-stage { min-height: calc(100vh - 98px); display: flex; align-items: center; justify-content: center; }
         .coin-container { display: flex; justify-content: center; align-items: center; perspective: 1200px; }
         .coin { width: min(80vw, 430px); aspect-ratio: 1; transform-style: preserve-3d; animation: girarMoeda 12s linear infinite; filter: drop-shadow(0 10px 15px rgba(0,0,0,.25)); }

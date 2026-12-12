@@ -1,20 +1,22 @@
-      <!-- Seletor de Tema -->
+      <!-- Seletor de Tema Dinâmico (Bootstrap 5.3 + MySQL) -->
+      <% const listaTemasNav = (typeof locals !== 'undefined' && locals.temasSistema && Array.isArray(locals.temasSistema.lista)) ? locals.temasSistema.lista : [
+           { slug: 'fulltime-light', nome: 'Tema FullTime Light', icone: '☀️', modoBase: 'light' },
+           { slug: 'fulltime-dark', nome: 'Tema FullTime Dark', icone: '🌙', modoBase: 'dark' }
+         ]; %>
       <ul class="navbar-nav ms-md-auto mb-2 mb-md-0">
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle text-light" href="#" id="themeDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             🎨 Tema
           </a>
           <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="themeDropdown">
-            <li>
-              <button type="button" class="dropdown-item" data-theme-value="light" onclick="definirTemaSistema('light')">
-                ☀️ Modo Claro
-              </button>
-            </li>
-            <li>
-              <button type="button" class="dropdown-item" data-theme-value="dark" onclick="definirTemaSistema('dark')">
-                🌙 Modo Escuro
-              </button>
-            </li>
+            <% listaTemasNav.forEach(t => { %>
+              <li>
+                <button type="button" class="dropdown-item" data-theme-value="<%= t.slug %>" data-theme-base="<%= t.modoBase %>" onclick="definirTemaSistema('<%= t.slug %>')">
+                  <%= t.icone %> <%= t.nome %>
+                </button>
+              </li>
+            <% }); %>
+            <li><hr class="dropdown-divider"></li>
             <li>
               <button type="button" class="dropdown-item" data-theme-value="auto" onclick="definirTemaSistema('auto')">
                 💻 Automático
@@ -23,35 +25,3 @@
           </ul>
         </li>
       </ul>
-
-      <script>
-        (function () {
-          const mediaQueryTema = window.matchMedia('(prefers-color-scheme: dark)');
-
-          const aplicarTemaAtivo = (temaEscolhido) => {
-            const temaEfetivo = temaEscolhido === 'auto'
-              ? (mediaQueryTema.matches ? 'dark' : 'light')
-              : temaEscolhido;
-
-            document.documentElement.setAttribute('data-bs-theme', temaEfetivo);
-
-            document.querySelectorAll('[data-theme-value]').forEach((btn) => {
-              btn.classList.toggle('active', btn.getAttribute('data-theme-value') === temaEscolhido);
-            });
-          };
-
-          window.definirTemaSistema = (tema) => {
-            localStorage.setItem('theme', tema);
-            aplicarTemaAtivo(tema);
-          };
-
-          mediaQueryTema.addEventListener('change', () => {
-            const temaSalvo = localStorage.getItem('theme') || 'auto';
-            if (temaSalvo === 'auto') {
-              aplicarTemaAtivo('auto');
-            }
-          });
-
-          aplicarTemaAtivo(localStorage.getItem('theme') || 'auto');
-        })();
-      </script>
