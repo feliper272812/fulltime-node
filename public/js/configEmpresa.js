@@ -164,5 +164,5 @@ document.addEventListener('DOMContentLoaded', () => {
         if (v === '--bs-tertiary-bg' && prevFoo) prevFoo.style.backgroundColor = c;
       });
     });
-  }});
+    }
 });
