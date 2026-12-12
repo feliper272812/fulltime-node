@@ -22,11 +22,15 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/ax/schema" -Headers @{ "X-Agen
 Para economizar tokens (especialmente em APIs com limite de TPM como o Groq), leia o arquivo `SKILL.md` correspondente apenas quando a tarefa exigir:
 1. **Permissões e perfis (Admin/Operador):** `.github/skills/auditar-permissoes-fulltime/SKILL.md`
 2. **Criar novo módulo CRUD completo:** `.github/skills/criar-modulo-crud/SKILL.md`
-3. **Atualizar documentação:** `.github/skills/manter-readme-fulltime/SKILL.md`
-4. **Cabeçalhos, UX/UI e variáveis EJS:** `.github/skills/padrao-cabecalho-ejs/SKILL.md`
-5. **Release entre repositórios:** `.github/skills/release-multi-repo-fulltime/SKILL.md`
-6. **Commits e sincronização Git:** `.github/skills/sincronizar-git-fulltime/SKILL.md`
-7. **Sincronizar núcleo compartilhado:** `.github/skills/sincronizar-nucleo-fulltime/SKILL.md`
+3. **Gerenciar pendências:** `.github/skills/gerenciar-pendencias-fulltime/SKILL.md`
+4. **Atualizar documentação:** `.github/skills/manter-readme-fulltime/SKILL.md`
+5. **Cabeçalhos, UX/UI e variáveis EJS:** `.github/skills/padrao-cabecalho-ejs/SKILL.md`
+6. **Release entre repositórios:** `.github/skills/release-multi-repo-fulltime/SKILL.md`
+7. **Commits e sincronização Git:** `.github/skills/sincronizar-git-fulltime/SKILL.md`
+8. **Sincronizar núcleo compartilhado:** `.github/skills/sincronizar-nucleo-fulltime/SKILL.md`
+9. **Pesquisa inteligente (Smart Search):** `.github/skills/smart-search-fulltime/SKILL.md`
+10. **Backup temporário seguro:** `.github/skills/backup-seguro-fulltime/SKILL.md`
+11. **Distribuição PC ↔ Pendrive USB:** `.github/skills/distribuir-usb-fulltime/SKILL.md`
 
 ## Atualizacao Incremental do Manual de Skills e MCPs
 - Sempre que criar, alterar ou remover qualquer arquivo em `.github/skills/` ou `.vscode/mcp.json`, execute `node scripts/atualizar-manual-ia.js` para manter `ReadMe/MANUAL-SKILLS-MCPS.md` sincronizado.

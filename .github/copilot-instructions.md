@@ -1,4 +1,4 @@
-﻿# Instruções do Projeto fulltime-node (Agent Experience - AX)
+# Instruções do Projeto fulltime-node (Agent Experience - AX)
 
 - Stack: Node.js (CommonJS), Express, EJS, HTML5, CSS3, ES6 e MySQL (`fulltime_db`).
 - Servidor local rodando atrás do NGINX em http://127.0.0.1:8080.

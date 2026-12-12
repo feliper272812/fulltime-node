@@ -5,7 +5,7 @@
     "git.autofetch":  true,
     "git.confirmSync":  false,
     "terminal.integrated.env.windows":  {
-                                            "PATH":  "D:\\dev\\nodejs;${env:PATH}"
+                                            "PATH":  "C:\\Projetos\\nodejs;D:\\dev\\nodejs;${env:PATH}"
                                         },
     "files.associations":  {
                                "*.ejs":  "html"
