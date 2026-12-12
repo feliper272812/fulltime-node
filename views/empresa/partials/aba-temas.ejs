@@ -66,7 +66,7 @@
     <div class="card shadow-sm border-0 card-custom">
       <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
         <span>Temas Cadastrados (<%= listaTemasCfg.length %>)</span>
-        <span class="badge text-bg-secondary">4 Padrões Protegidos</span>
+        <span class="badge text-bg-secondary">Clique na linha para pré-visualizar</span>
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -80,7 +80,7 @@
             </thead>
             <tbody>
               <% listaTemasCfg.forEach(t => { %>
-                <tr class="<%= (temaForm && temaForm.id === t.id) ? 'table-success' : '' %>">
+                <tr data-preview-slug="<%= t.slug %>" style="cursor:pointer;" title="Clique para pré-visualizar este tema na tela" class="<%= (temaForm && temaForm.id === t.id) ? 'table-success' : '' %>">
                   <td class="ps-3">
                     <div class="fw-semibold"><%= t.icone %> <%= t.nome %></div>
                     <div class="text-muted small"><code><%= t.slug %></code> <% if (t.padraoSistema) { %><span class="badge text-bg-info">Padrão</span><% } %></div>
