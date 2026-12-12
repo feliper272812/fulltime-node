@@ -104,7 +104,7 @@ async function garantirTabelaTemas(conexao) {
       `INSERT INTO temas_sistema (slug, nome, icone, modo_base, variaveis_json, ordem, padrao_sistema, ativo)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
-         variaveis_json = IF(padrao_sistema = 1, VALUES(variaveis_json), variaveis_json)`,
+         ordem = VALUES(ordem), variaveis_json = IF(padrao_sistema = 1, VALUES(variaveis_json), variaveis_json)`,
       [t.slug, t.nome, t.icone, t.modoBase, JSON.stringify(t.variaveis), t.ordem, t.padraoSistema, t.ativo]
     );
   }
