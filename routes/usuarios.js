@@ -232,6 +232,12 @@ router.get('/novo', exigirPermissao('usuarios', 'criar'), (req, res) => {
   });
 });
 
+router.get('/perfil', async (req, res) => {
+  const idSessao = idValido(req.session?.usuario?.id);
+  if (!idSessao) return res.redirect('/');
+  return res.redirect(`/usuarios/${idSessao}/editar`);
+});
+
 router.get('/:id/editar', exigirPermissao('usuarios', 'visualizar'), async (req, res) => {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).send('ID de usuário inválido.');
