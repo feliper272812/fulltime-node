@@ -6,7 +6,7 @@ Uma aplicação web full‑stack portável, multiplataforma e não bloqueante pr
 - **Node.js / Express 5 (EJS)** em cluster dinâmico multi-instância (`1` a `64` instâncias)
 - **MySQL 8.0+ / MariaDB** como banco de dados relacional e armazenamento compartilhado de sessões
 - **Agent Experience (AX)** com documentação semântica (`public/llms.txt`) e API autenticada (`routes/axRoutes.js`)
-- Front‑end responsivo em **HTML5**, **CSS3 (Bootstrap 5.3)** e **JavaScript ES6** com suporte nativo a temas **Light / Dark / Auto**
+- Front‑end responsivo em **HTML5**, **CSS3 (Bootstrap 5.3)** e **JavaScript ES6** com suporte nativo a **30 temas diferentes**
 
 ---
 

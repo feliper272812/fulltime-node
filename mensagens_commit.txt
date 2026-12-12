@@ -272,3 +272,5 @@ refactor(temas): adota semantica Bootstrap 5.3 (bg-primary) mantendo FullTime Li
 feat(temas): cadastra catalogo dos 26 temas Bootswatch 5.3 no MySQL (30 temas no total)
 
 fix(temas): garante ordem 1 e 2 para Tema FullTime Light e Dark
+
+docs(readme): atualiza descricao para suporte nativo a 30 temas diferentes
