@@ -240,3 +240,5 @@ docs: atualiza historico de commits
 docs: atualiza historico de commits
 
 fix(search): corrige filtros dinamicos em fornecedores, regex semantica e busca de CNPJ
+
+refactor(empresa): padroniza select de UF com lista centralizada ESTADOS de shared.js

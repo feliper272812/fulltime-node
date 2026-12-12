@@ -197,9 +197,14 @@
                       </div>
                       <div class="col-md-3 mb-3">
                         <label class="form-label fw-semibold" for="uf">UF</label>
-                        <input type="text" id="uf" name="uf" class="form-control text-uppercase"
-                               maxlength="2" value="<%= empEdicao.uf || '' %>"
-                               placeholder="RS">
+                        <% const listaEstadosEmp = (typeof locals !== 'undefined' && Array.isArray(locals.estados)) ? locals.estados : []; %>
+                        <% const ufAtualEmp = String(empEdicao.uf || '').trim().toUpperCase(); %>
+                        <select id="uf" name="uf" class="form-select">
+                          <option value="">UF...</option>
+                          <% listaEstadosEmp.forEach(estado => { %>
+                            <option value="<%= estado %>" <%= ufAtualEmp === estado ? 'selected' : '' %>><%= estado %></option>
+                          <% }); %>
+                        </select>
                       </div>
                     </div>
 
