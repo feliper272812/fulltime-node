@@ -208,6 +208,25 @@
                       </div>
                     </div>
 
+                    <div class="row g-2 mb-3">
+                      <div class="col-md-6">
+                        <div class="border rounded p-2 bg-body-tertiary text-center h-100 d-flex flex-column justify-content-between">
+                          <div class="small fw-semibold mb-1">Logotipo do Sistema / Marca</div>
+                          <div class="my-1"><img id="previewLogotipoSistema" src="<%= empEdicao.logotipoSistema || '/images/Logotipos/logob-1-transparente.png' %>" alt="Logotipo Sistema" style="max-height:54px; max-width:100%; object-fit:contain;"></div>
+                          <input type="hidden" id="logotipoSistema" name="logotipoSistema" value="<%= empEdicao.logotipoSistema || '/images/Logotipos/logob-1-transparente.png' %>">
+                          <button type="button" class="btn btn-sm btn-outline-success mt-1" data-bs-toggle="modal" data-bs-target="#modalImagemEmpresa" data-alvo="logotipoSistema">🖼️ Alterar Logo</button>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="border rounded p-2 bg-body-tertiary text-center h-100 d-flex flex-column justify-content-between">
+                          <div class="small fw-semibold mb-1">Imagem / Animação Tela Inicial</div>
+                          <div class="my-1"><img id="previewLogotipoTerra" src="<%= empEdicao.logotipoTerra || '/images/Logotipos/Terra-Girando2-sem-fundo.gif' %>" alt="Imagem Inicial" style="max-height:54px; max-width:100%; object-fit:contain;"></div>
+                          <input type="hidden" id="logotipoTerra" name="logotipoTerra" value="<%= empEdicao.logotipoTerra || '/images/Logotipos/Terra-Girando2-sem-fundo.gif' %>">
+                          <button type="button" class="btn btn-sm btn-outline-success mt-1" data-bs-toggle="modal" data-bs-target="#modalImagemEmpresa" data-alvo="logotipoTerra">🌐 Alterar Tela Inicial</button>
+                        </div>
+                      </div>
+                    </div>
+
                     <div class="form-check mb-3">
                       <input class="form-check-input" type="checkbox" id="ativaCheck" name="ativa" value="1" checked>
                       <label class="form-check-label small" for="ativaCheck">
@@ -285,6 +304,59 @@
       </div>
     </div>
   </main>
+
+  <div class="modal fade" id="modalImagemEmpresa" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title">Selecionar Imagem do Logotipo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <% const listaLogosHost = (typeof locals !== 'undefined' && Array.isArray(locals.logotiposDisponiveis)) ? locals.logotiposDisponiveis : []; %>
+          <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabLogoUpload" type="button">📤 Upload do PC</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLogoHost" type="button">🖥️ Galeria do Servidor (<%= listaLogosHost.length %>)</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLogoUrl" type="button">🔗 URL Externa</button></li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabLogoUpload">
+              <label class="form-label small fw-semibold" for="inputUploadLogoEmpresa">Enviar imagem (PNG, JPG, WEBP ou GIF até 5 MB)</label>
+              <input type="file" id="inputUploadLogoEmpresa" class="form-control form-control-sm" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div id="statusUploadLogoEmpresa" class="small mt-2"></div>
+            </div>
+            <div class="tab-pane fade" id="tabLogoHost">
+              <div class="row g-2" style="max-height:260px; overflow-y:auto;">
+                <% listaLogosHost.forEach(item => { %>
+                  <div class="col-4 col-sm-3">
+                    <button type="button" class="btn btn-outline-secondary w-100 p-2 text-center btn-escolher-logo-host" data-url="<%= item.url %>">
+                      <img src="<%= item.url %>" alt="<%= item.nome %>" style="height:44px; max-width:100%; object-fit:contain;" class="d-block mx-auto mb-1">
+                      <span class="d-block text-truncate small" style="font-size:0.7rem;"><%= item.nome %></span>
+                    </button>
+                  </div>
+                <% }); %>
+              </div>
+            </div>
+            <div class="tab-pane fade" id="tabLogoUrl">
+              <label class="form-label small fw-semibold" for="inputUrlLogoEmpresa">URL da imagem (http://, https:// ou /images/...)</label>
+              <div class="input-group input-group-sm">
+                <input type="text" id="inputUrlLogoEmpresa" class="form-control" placeholder="https://exemplo.com">
+                <button type="button" id="btnAplicarUrlLogoEmpresa" class="btn btn-success">Aplicar URL</button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 p-2 border rounded bg-body-tertiary text-center">
+            <div class="small text-body-secondary mb-1">Pré-visualização selecionada:</div>
+            <img id="previewModalLogoEmpresa" src="" alt="Prévia" style="max-height:80px; max-width:100%; object-fit:contain;">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
+          <button type="button" id="btnConfirmarLogoEmpresa" class="btn btn-success btn-sm fw-semibold" data-bs-dismiss="modal">✔ Confirmar Imagem</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <%- include('../partials/footer') %>
   <%- include('../partials/scripts') %>

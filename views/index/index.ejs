@@ -86,7 +86,7 @@ Tema:
     <%- include('../partials/nav-sistema') %>
 
     <div class="d-flex justify-content-center align-items-center terra-wrapper">
-        <img src="/images/Logotipos/Terra-Girando2-sem-fundo.gif"
+        <img src="<%= (typeof locals !== 'undefined' && locals.empresa && locals.empresa.logotipoTerra) ? locals.empresa.logotipoTerra : '/images/Logotipos/Terra-Girando2-sem-fundo.gif' %>"
              alt="Terra girando"
              class="img-fluid">
     </div>

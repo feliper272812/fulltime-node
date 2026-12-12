@@ -18,6 +18,13 @@ function limparCacheEmpresa() {
   cacheExpiraEm = 0;
 }
 
+function sanitizarCaminhoLogotipo(valor, padrao) {
+  const txt = String(valor || '').trim();
+  if (!txt) return padrao;
+  if (/^(\/images\/|https?:\/\/)/i.test(txt)) return txt.slice(0, 255);
+  return padrao;
+}
+
 function normalizarLinhaEmpresa(row) {
   if (!row) {
     return {
@@ -34,6 +41,8 @@ function normalizarLinhaEmpresa(row) {
     email: String(row.email || '').trim(),
     cidade: String(row.cidade || '').trim(),
     uf: String(row.uf || '').trim().toUpperCase().slice(0, 2),
+    logotipoSistema: sanitizarCaminhoLogotipo(row.logotipo_sistema || row.logotipoSistema, EMPRESA_FULLTIME_PADRAO.logotipoSistema),
+    logotipoTerra: sanitizarCaminhoLogotipo(row.logotipo_terra || row.logotipoTerra, EMPRESA_FULLTIME_PADRAO.logotipoTerra),
     ativa: Boolean(Number(row.ativa))
   };
 }
@@ -48,6 +57,8 @@ function obterFallbackEnv() {
     email: process.env.EMPRESA_EMAIL || EMPRESA_FULLTIME_PADRAO.email,
     cidade: process.env.EMPRESA_CIDADE || EMPRESA_FULLTIME_PADRAO.cidade,
     uf: process.env.EMPRESA_UF || EMPRESA_FULLTIME_PADRAO.uf,
+    logotipoSistema: sanitizarCaminhoLogotipo(process.env.EMPRESA_LOGOTIPO_SISTEMA, EMPRESA_FULLTIME_PADRAO.logotipoSistema),
+    logotipoTerra: sanitizarCaminhoLogotipo(process.env.EMPRESA_LOGOTIPO_TERRA, EMPRESA_FULLTIME_PADRAO.logotipoTerra),
     ativa: true
   };
 }
@@ -61,7 +72,9 @@ function sincronizarEnvEmpresa(empresa, envFilePath = DEFAULT_ENV_PATH) {
     EMPRESA_TELEFONE: dados.telefone,
     EMPRESA_EMAIL: dados.email,
     EMPRESA_CIDADE: dados.cidade,
-    EMPRESA_UF: dados.uf
+    EMPRESA_UF: dados.uf,
+    EMPRESA_LOGOTIPO_SISTEMA: dados.logotipoSistema,
+    EMPRESA_LOGOTIPO_TERRA: dados.logotipoTerra
   };
 
   Object.assign(process.env, mapaChaves);
@@ -166,6 +179,8 @@ async function salvarEmpresa(conexao, dadosEntrada, envFilePath = DEFAULT_ENV_PA
   const email = String(dadosEntrada.email || '').trim();
   const cidade = String(dadosEntrada.cidade || '').trim();
   const uf = String(dadosEntrada.uf || '').trim().toUpperCase().slice(0, 2);
+  const logotipoSistema = sanitizarCaminhoLogotipo(dadosEntrada.logotipoSistema, EMPRESA_FULLTIME_PADRAO.logotipoSistema);
+  const logotipoTerra = sanitizarCaminhoLogotipo(dadosEntrada.logotipoTerra, EMPRESA_FULLTIME_PADRAO.logotipoTerra);
   const definirAtiva = dadosEntrada.ativa !== false;
 
   if (!razaoSocial || !nomeFantasia || !cnpj) {
@@ -177,15 +192,16 @@ async function salvarEmpresa(conexao, dadosEntrada, envFilePath = DEFAULT_ENV_PA
   if (empresaId && Number.isInteger(empresaId) && empresaId > 0) {
     await conexao.query(
       `UPDATE empresas
-          SET razao_social = ?, nome_fantasia = ?, cnpj = ?, telefone = ?, email = ?, cidade = ?, uf = ?
+          SET razao_social = ?, nome_fantasia = ?, cnpj = ?, telefone = ?, email = ?, cidade = ?, uf = ?,
+              logotipo_sistema = ?, logotipo_terra = ?
         WHERE id = ?`,
-      [razaoSocial, nomeFantasia, cnpj, telefone, email, cidade, uf, empresaId]
+      [razaoSocial, nomeFantasia, cnpj, telefone, email, cidade, uf, logotipoSistema, logotipoTerra, empresaId]
     );
   } else {
     const [resultado] = await conexao.query(
-      `INSERT INTO empresas (razao_social, nome_fantasia, cnpj, telefone, email, cidade, uf, ativa)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 0)`,
-      [razaoSocial, nomeFantasia, cnpj, telefone, email, cidade, uf]
+      `INSERT INTO empresas (razao_social, nome_fantasia, cnpj, telefone, email, cidade, uf, logotipo_sistema, logotipo_terra, ativa)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+      [razaoSocial, nomeFantasia, cnpj, telefone, email, cidade, uf, logotipoSistema, logotipoTerra]
     );
     empresaId = Number(resultado.insertId);
   }

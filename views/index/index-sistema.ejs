@@ -1,4 +1,4 @@
-﻿<!-- =========================================================
+<!-- =========================================================
   ARQUIVO: views/index/index-sistema.ejs
 
   TELA PRINCIPAL DO MÓDULO SISTEMA
@@ -41,7 +41,7 @@ Tema:
             <h1 id="tituloSistema" class="visually-hidden">FullTime Technology</h1>
             <div class="coin-container">
                 <div class="coin">
-                    <img src="/images/Logotipos/logob-1-transparente.png" alt="Logo FullTime Technology">
+                    <img src="<%= (typeof locals !== 'undefined' && locals.empresa && locals.empresa.logotipoSistema) ? locals.empresa.logotipoSistema : '/images/Logotipos/logob-1-transparente.png' %>" alt="Logo FullTime Technology">
                 </div>
             </div>
             <p class="lead text-success-emphasis fw-semibold mt-3 mb-0">

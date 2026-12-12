@@ -1,23 +1,11 @@
 /* =========================================================
    ARQUIVO: routes/empresa.js
-
-   GESTÃO DE DADOS DA EMPRESA (WHITE-LABEL: MYSQL + .ENV)
-
-   Tecnologias:
-- Node.js
-- Express.js
-- MySQL2
-- EJS (Embedded JavaScript)
-
-   Tema:
-- Light
-- Dark
-- Auto
-
-   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
-========================================================= */
+   Gestão de Empresas (White-Label MySQL + .env + Logotipos)
+   ========================================================= */
 
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const router = express.Router();
 
 const {
@@ -39,7 +27,22 @@ const {
   ativarEmpresaPorId
 } = require('../private/js/empresa-config');
 
+const { EMPRESA_FULLTIME_PADRAO } = require('../private/js/empresa-schema');
 const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
+
+const PASTA_LOGOTIPOS = path.resolve(__dirname, '..', 'public', 'images', 'Logotipos');
+
+function listarLogotiposHost() {
+  try {
+    if (!fs.existsSync(PASTA_LOGOTIPOS)) return [];
+    return fs.readdirSync(PASTA_LOGOTIPOS)
+      .filter((nome) => /\.(png|jpe?g|webp|gif|svg)$/i.test(nome))
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+      .map((nome) => ({ nome, url: `/images/Logotipos/${nome}` }));
+  } catch (_) {
+    return [];
+  }
+}
 
 router.use(exigirAutenticacao);
 
@@ -64,6 +67,8 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
         email: '',
         cidade: '',
         uf: '',
+        logotipoSistema: EMPRESA_FULLTIME_PADRAO.logotipoSistema,
+        logotipoTerra: EMPRESA_FULLTIME_PADRAO.logotipoTerra,
         ativa: true
       };
     } else if (Number.isInteger(idQuery) && idQuery > 0) {
@@ -78,6 +83,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
       empresaAtiva,
       empresaEdicao,
       estados: ESTADOS,
+      logotiposDisponiveis: listarLogotiposHost(),
       modoNovo,
       sucesso: req.query.sucesso || '',
       erro: req.query.erro || ''
@@ -89,6 +95,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
       empresaAtiva: res.locals.empresa,
       empresaEdicao: res.locals.empresa,
       estados: ESTADOS,
+      logotiposDisponiveis: listarLogotiposHost(),
       modoNovo: false,
       sucesso: '',
       erro: `Erro ao carregar dados da empresa: ${err.message}`
@@ -97,6 +104,28 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
     if (conexao) {
       try { await conexao.end(); } catch (_) {}
     }
+  }
+});
+
+router.post('/upload-logotipo', exigirPermissao('empresa', 'editar'), (req, res) => {
+  try {
+    const { dataUrl, nomeArquivo } = req.body || {};
+    const match = String(dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i);
+    if (!match) {
+      return res.status(400).json({ sucesso: false, mensagem: 'Formato de imagem inválido (use PNG, JPG, WEBP ou GIF).' });
+    }
+    const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length > 5 * 1024 * 1024) {
+      return res.status(400).json({ sucesso: false, mensagem: 'Imagem excede o limite de 5 MB.' });
+    }
+    if (!fs.existsSync(PASTA_LOGOTIPOS)) fs.mkdirSync(PASTA_LOGOTIPOS, { recursive: true });
+    const baseLimpa = String(nomeArquivo || 'logo-empresa').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 40) || 'logo-empresa';
+    const nomeFinal = `${baseLimpa}-${Date.now()}.${ext}`;
+    fs.writeFileSync(path.join(PASTA_LOGOTIPOS, nomeFinal), buffer);
+    return res.json({ sucesso: true, url: `/images/Logotipos/${nomeFinal}`, nome: nomeFinal });
+  } catch (err) {
+    return res.status(500).json({ sucesso: false, mensagem: err.message || 'Erro ao salvar imagem no servidor.' });
   }
 });
 
@@ -112,6 +141,8 @@ router.post('/', (req, res, next) => {
   const email = String(req.body.email || '').trim();
   const cidade = String(req.body.cidade || '').trim();
   const uf = String(req.body.uf || '').trim().toUpperCase().slice(0, 2);
+  const logotipoSistema = String(req.body.logotipoSistema || '').trim();
+  const logotipoTerra = String(req.body.logotipoTerra || '').trim();
   const ativarAgora = req.body.ativa !== '0';
 
   let conexao;
@@ -137,6 +168,8 @@ router.post('/', (req, res, next) => {
       email,
       cidade,
       uf,
+      logotipoSistema,
+      logotipoTerra,
       ativa: ativarAgora
     });
 

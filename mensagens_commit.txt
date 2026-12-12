@@ -248,3 +248,5 @@ fix(usuarios): adiciona rota /usuarios/perfil e vincula item Perfil no dropdown
 feat(ai): adiciona skills de backup/usb, gatilho pos-alteracao e MCPs memory/fetch
 
 docs(readme): documenta gatilho pos-alteracao-ia.js e servidores MCP
+
+feat(empresa): adiciona configuracao white-label de logotipos com modal upload/host/url
