@@ -185,7 +185,7 @@ flowchart TD
     ├── private/js/                      # shared.js, password-utils.js, session-secret.js, empresa-config.js, vitrine-config.js e *-schema.js / *-utils.js
     ├── public/                          # 503.html, llms.txt, css/, js/ e images/ (fulltime-icones, Logotipos, Materias, News, Produtos, Usuarios)
     ├── views/                           # Templates EJS (partials, index, institucional, simbolos, retaguarda, empresa e módulos)
-    ├── scripts/                         # gerar-env.js, selecionar-empresa.js, extrair-commits.js, sincronizar-modulos.ps1 e migrações
+    ├── scripts/                         # gerar-env.js, selecionar-empresa.js, extrair-commits.js, pos-alteracao-ia.js, sincronizar-modulos.ps1 e migrações
     ├── data/                            # Arquivos JSON legados e backups de migração
     ├── test/                            # Suíte de testes automatizados (node --test) e testar-ax.ps1
     ├── logs/                            # Logs estruturados (Pino) e PIDs em logs/runtime/

@@ -20,6 +20,9 @@ const status = rodar('git', ['status', '--porcelain']).split(/\r?\n/).filter(Boo
 const alterados = status.map((l) => l.slice(3).trim().replace(/^"|"$/g, ''));
 
 let alterouIA = false;
+let alterouEstrutura = false;
+let alterouReadme = false;
+
 for (const rel of alterados) {
   const abs = path.join(raiz, rel);
   if (rel.endsWith('.js') && fs.existsSync(abs)) {
@@ -28,12 +31,23 @@ for (const rel of alterados) {
   }
   if (rel.startsWith('.github/skills') || rel.startsWith('.vscode/mcp.json') || rel === '.clinerules') {
     alterouIA = true;
+    alterouEstrutura = true;
+  }
+  if (rel.startsWith('routes/') || rel.startsWith('scripts/') || rel.startsWith('private/js/')) {
+    alterouEstrutura = true;
+  }
+  if (rel.toLowerCase().endsWith('readme.md')) {
+    alterouReadme = true;
   }
 }
 
 const scriptManual = path.join(__dirname, 'atualizar-manual-ia.js');
 if (alterouIA && fs.existsSync(scriptManual)) {
   execFileSync(nodeBin, [scriptManual], { cwd: raiz, stdio: 'inherit' });
+}
+
+if (alterouEstrutura && !alterouReadme) {
+  console.log('[LEMBRETE] Houve alteracoes estruturais/IA. Deseja atualizar os README.md no host (C:\\Projetos), no pendrive (D:\\dev) e no GitHub?');
 }
 
 const scriptCommits = path.join(__dirname, 'extrair-commits.js');
