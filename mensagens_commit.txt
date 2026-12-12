@@ -236,3 +236,7 @@ feat: permissões de Créditos (Apoiadores) e ajustes gerais
 chore: remove backup temporario server.js.bak
 
 docs: atualiza historico de commits
+
+docs: atualiza historico de commits
+
+fix(search): corrige filtros dinamicos em fornecedores, regex semantica e busca de CNPJ

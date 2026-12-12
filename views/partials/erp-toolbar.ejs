@@ -172,7 +172,7 @@
                   if (!t) { dica?.classList.add('d-none'); return; }
                   let det = { p: 'texto', m: '' };
                   if (t.includes('@')) det = { p: 'email', m: '💡 E-mail detectado' };
-                  else if (/^[d.-/s]{3,}$/.test(t) && /d{2,}/.test(t)) det = { p: 'documento', m: '💡 CPF / CNPJ detectado' };
+                  else if (/^[\d.\-\/\s]{3,}$/.test(t) && /\d{2,}/.test(t)) det = { p: 'documento', m: '💡 CPF / CNPJ detectado' };
                   else if (/^(rua|r.|av.?|avenida|travessa|tv.|estrada|est.|alameda)/i.test(t)) det = { p: 'endereco', m: '💡 Endereço detectado' };
                   const alvos = chks.filter(c => (c.dataset.padrao || '').split(',').includes(det.p));
                   if (alvos.length) { chks.forEach(c => c.checked = alvos.includes(c)); if (det.m && dica) { dica.textContent = det.m; dica.classList.remove('d-none'); } else dica?.classList.add('d-none'); }

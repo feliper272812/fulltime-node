@@ -130,12 +130,18 @@ router.get('/', exigirAutenticacao, exigirPermissao('fornecedores', 'visualizar'
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const { itens: fornecedores } = await consultarFornecedores(conn, busca, req.query.campos);
+    const {
+      itens: fornecedores,
+      camposSelecionados,
+      opcoesCamposBusca
+    } = await consultarFornecedores(conn, busca, req.query.campos);
     const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
     res.render('fornecedores/tabFornecedores', {
       fornecedores,
       busca,
       mensagem,
+      camposSelecionados,
+      opcoesCamposBusca,
       formatarDataBR: formatarDataBRFornecedor
     });
   } catch (err) {

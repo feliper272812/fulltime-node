@@ -208,14 +208,19 @@ function resolverCamposBusca(raw, defs) {
   const arr = (Array.isArray(raw) ? raw : String(raw).split(',')).map(s => s.trim()).filter(s => todas.includes(s));
   return arr.length ? [...new Set(arr)] : todas;
 }
+function normalizarDocBusca(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function filtrarComContadores(registros, busca, rawCampos, defs) {
   const sel = resolverCamposBusca(rawCampos, defs);
   const termo = normalizarBusca(busca).trim();
+  const termoDoc = normalizarDocBusca(busca);
   const contadores = {};
   const filtrados = !termo ? registros : registros.filter(reg => {
     let bateu = false;
     for (const d of defs) {
-      const ok = normalizarBusca(d.val(reg)).includes(termo);
+      const valBruto = d.val(reg);
+      const ok = d.padrao === 'documento' && termoDoc.length >= 2
+        ? normalizarDocBusca(valBruto).includes(termoDoc)
+        : normalizarBusca(valBruto).includes(termo);
       if (ok) contadores[d.chave] = (contadores[d.chave] || 0) + 1;
       if (ok && sel.includes(d.chave)) bateu = true;
     }

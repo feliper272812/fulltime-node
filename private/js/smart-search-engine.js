@@ -180,18 +180,21 @@ async function executarBuscaInteligente(pool, modulo, termoBruto) {
     }
     modo = "email_usuario";
   } else {
-    const apenasDigitos = termo.replace(/[.\-\/]/g, "");
-    const ehNumerico = /^\d+$/.test(apenasDigitos);
+    const docLimpo = termo.toUpperCase().replace(/[.\-\/]/g, "");
+    const ehNumerico = /^\d+$/.test(docLimpo);
+    const ehDocAlfanumerico = /^[A-Z0-9]{12}\d{2}$/.test(docLimpo);
 
-    if (ehNumerico && cfg.camposExatos.length > 0) {
-      modo = "exato_numerico";
+    if ((ehNumerico || ehDocAlfanumerico) && cfg.camposExatos.length > 0) {
+      modo = ehDocAlfanumerico ? "documento_alfanumerico" : "exato_numerico";
       for (const campo of cfg.camposExatos) {
         if (campo === "id") {
-          condicoes.push("id = ?");
-          params.push(Number(apenasDigitos));
+          if (ehNumerico) {
+            condicoes.push("id = ?");
+            params.push(Number(docLimpo));
+          }
         } else {
           condicoes.push(`${campo} = ?`);
-          params.push(apenasDigitos);
+          params.push(docLimpo);
         }
       }
     }
