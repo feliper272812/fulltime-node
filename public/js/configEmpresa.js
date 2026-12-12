@@ -24,6 +24,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  document.querySelectorAll('tr[data-preview-slug]').forEach((linha) => {
+    linha.addEventListener('click', (ev) => {
+      if (ev.target.closest('a, button, form')) return;
+      const slug = linha.getAttribute('data-preview-slug');
+      if (!slug) return;
+      document.documentElement.setAttribute('data-bs-theme', slug);
+      document.querySelectorAll('tr[data-preview-slug]').forEach((tr) => tr.classList.remove('table-active'));
+      linha.classList.add('table-active');
+    });
+  });
+
   const painelEl = document.getElementById('painelImagemEmpresa');
   if (!painelEl) return;
 
@@ -153,16 +164,5 @@ document.addEventListener('DOMContentLoaded', () => {
         if (v === '--bs-tertiary-bg' && prevFoo) prevFoo.style.backgroundColor = c;
       });
     });
-  }
-
-  document.querySelectorAll('tr[data-preview-slug]').forEach((linha) => {
-    linha.addEventListener('click', (ev) => {
-      if (ev.target.closest('a, button, form')) return;
-      const slug = linha.getAttribute('data-preview-slug');
-      if (!slug) return;
-      document.documentElement.setAttribute('data-bs-theme', slug);
-      document.querySelectorAll('tr[data-preview-slug]').forEach((tr) => tr.classList.remove('table-active'));
-      linha.classList.add('table-active');
-    });
-  });
+  }});
 });

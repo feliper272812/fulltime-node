@@ -262,3 +262,5 @@ fix(temas): inclui tokens RGB e sutis completos do Bootstrap 5.3 na tabela temas
 feat(temas): adiciona aba de gerenciamento de temas e 4 temas padrao protegidos em /empresa
 
 feat(temas): permite pre-visualizacao temporaria na tela ao clicar na linha do tema
+
+fix(temas): inicializa listener de pre-visualizacao antes do retorno antecipado da aba empresa
