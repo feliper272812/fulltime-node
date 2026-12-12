@@ -266,3 +266,5 @@ feat(temas): permite pre-visualizacao temporaria na tela ao clicar na linha do t
 fix(temas): inicializa listener de pre-visualizacao antes do retorno antecipado da aba empresa
 
 fix(temas): remove fechamento duplicado em configEmpresa.js
+
+refactor(temas): adota semantica Bootstrap 5.3 (bg-primary) mantendo FullTime Light/Dark verdes

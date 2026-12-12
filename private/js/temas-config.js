@@ -36,7 +36,7 @@ function montarVariaveisBootstrap(cores = {}, modoBase = 'light') {
   const borderColor = sanitizarHex(cores.borderColor, ehDark ? '#495057' : '#dee2e6');
   const linkColor = sanitizarHex(cores.linkColor, ehDark ? '#75b798' : '#198754');
 
-  const base = gerarTokens(bodyBg, bodyColor, ehDark ? '#ffffff' : '#000000', headingColor, secondaryBg, tertiaryBg, borderColor, linkColor, headingColor);
+  const base = gerarTokens(bodyBg, bodyColor, ehDark ? '#ffffff' : '#000000', headingColor, secondaryBg, tertiaryBg, borderColor, primary, ehDark ? headingColor : primary, ehDark ? '#031633' : '#cfe2ff', linkColor, headingColor);
   base['--bs-primary'] = primary;
   base['--bs-primary-rgb'] = hexParaRgb(primary);
   base['--bs-success'] = success;

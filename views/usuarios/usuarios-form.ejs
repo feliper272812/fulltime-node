@@ -79,7 +79,7 @@
     %>
     <main class="container-fluid py-2">
         <div class="card card-custom border-0 shadow-sm">
-            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h3 class="mb-0 fs-4"><%= ehEdicao ? 'Editar Usuário' : 'Cadastro de Usuários' %></h3>
                 <% if (!podeSalvarUsuario) { %>
                     <span class="badge text-bg-warning text-dark">Modo Somente Leitura</span>
@@ -205,8 +205,8 @@
                             </div>
 
                             <div class="col-lg-4">
-                                <div class="card shadow-sm border-success h-100 d-flex flex-column justify-content-between">
-                                    <div class="card-header bg-success text-white text-center"><strong>Imagem do Usuário</strong></div>
+                                <div class="card shadow-sm border-primary h-100 d-flex flex-column justify-content-between">
+                                    <div class="card-header bg-primary text-white text-center"><strong>Imagem do Usuário</strong></div>
                                     <div class="card-body text-center d-flex flex-column justify-content-center">
                                         <div class="avatar-display" id="avatarDisplayContainer">
                                             <div class="avatar-circle" id="placeholderCircle"><span id="avatarInitials">?</span></div>
@@ -236,7 +236,7 @@
     </main>
     <div class="modal fade" id="modalCamera" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-            <div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold">Capturar Foto do Usuário</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+            <div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold">Capturar Foto do Usuário</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
             <div class="modal-body text-center"><video id="camera-stream" autoplay playsinline></video><canvas id="snapshot-canvas" class="d-none"></canvas></div>
             <div class="modal-footer"><button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-sm btn-success" id="btnCapturarFoto">Tirar Foto</button></div>
         </div></div>

@@ -55,7 +55,7 @@
 
     <main class="container-fluid py-2">
         <div class="card card-custom border-0 shadow-sm">
-            <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h3 class="mb-0 fs-4">Tabela de Produtos</h3>
                 <% if (!podeEditarProduto && !podeCriarProduto) { %>
                     <span class="badge text-bg-warning text-dark">Perfil de Consulta</span>
@@ -166,7 +166,7 @@
                                         <td class="text-nowrap"><%= produto.ncm || '—' %></td>
                                         <td class="text-nowrap"><%= produto.cest || '—' %></td>
                                         <td class="text-nowrap"><%= formatarPreco(produto.precoCusto) %></td>
-                                        <td class="text-nowrap fw-semibold text-success-emphasis"><%= formatarPreco(produto.precoVenda) %></td>
+                                        <td class="text-nowrap fw-semibold text-primary-emphasis"><%= formatarPreco(produto.precoVenda) %></td>
                                         <td class="text-nowrap">
                                             <span class="<%= estoqueBaixo ? 'badge text-bg-danger' : '' %>" title="<%= estoqueBaixo ? 'Estoque igual ou abaixo do mínimo' : '' %>">
                                                 <%= produto.estoque %>

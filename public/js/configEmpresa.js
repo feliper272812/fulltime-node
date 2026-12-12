@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (v === '--bs-body-bg') boxPrevTema.style.backgroundColor = c;
         if (v === '--bs-body-color') boxPrevTema.style.color = c;
         if (v === '--bs-border-color') boxPrevTema.style.setProperty('border-color', c, 'important');
-        if (v === '--bs-success' && prevNav) prevNav.style.backgroundColor = c;
+        if (v === '--bs-primary' && prevNav) prevNav.style.backgroundColor = c;
         if (v === '--bs-heading-color' && prevTit) prevTit.style.color = c;
         if (v === '--bs-tertiary-bg' && prevFoo) prevFoo.style.backgroundColor = c;
       });

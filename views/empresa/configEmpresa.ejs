@@ -80,7 +80,7 @@
 
   <main class="container-fluid">
     <div id="configEmpresaCard" class="card border-0 shadow-sm" style="border-radius: 0 0 16px 16px !important;">
-      <div class="card-header bg-success text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h3 class="mb-0 fs-4">Configurações da Empresa</h3>
         <% if (!podeSalvarEmpresa) { %>
           <span class="badge text-bg-warning text-dark">Modo Somente Leitura</span>
@@ -136,7 +136,7 @@
           </div>
         <% } %>
 
-        <div class="alert bg-body-tertiary border border-success shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="alert bg-body-tertiary border border-primary shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
             <span class="badge bg-success me-2">ATIVA NO SISTEMA &amp; .ENV</span>
             <strong class="text-uppercase"><%= empAtiva.nomeFantasia || 'FullTime Technology' %></strong>
@@ -152,7 +152,7 @@
         <div class="row g-4">
           <div class="col-lg-6">
             <div class="card shadow-sm border-0 card-custom h-100">
-              <div class="card-header bg-success text-white fw-semibold">
+              <div class="card-header bg-primary text-white fw-semibold">
                 <%= isModoNovo ? 'Cadastrar Nova Empresa' : `Editar Empresa #${empEdicao.id || ''}` %>
               </div>
               <div class="card-body">
@@ -313,8 +313,8 @@
               </div>
             </div>
 
-            <div id="painelImagemEmpresa" class="card shadow-sm border-success card-custom d-none">
-              <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <div id="painelImagemEmpresa" class="card shadow-sm border-primary card-custom d-none">
+              <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                 <span id="tituloPainelLogoEmpresa" class="fw-semibold">🖼️ Selecionar Imagem do Logotipo</span>
                 <button type="button" id="btnFecharPainelLogoEmpresa" class="btn-close btn-close-white" aria-label="Fechar"></button>
               </div>
