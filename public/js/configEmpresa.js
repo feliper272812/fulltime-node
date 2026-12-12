@@ -24,32 +24,53 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const modalEl = document.getElementById('modalImagemEmpresa');
-  if (!modalEl) return;
+  const painelEl = document.getElementById('painelImagemEmpresa');
+  if (!painelEl) return;
 
+  const tituloPainel = document.getElementById('tituloPainelLogoEmpresa');
   const previewModal = document.getElementById('previewModalLogoEmpresa');
   const inputUpload = document.getElementById('inputUploadLogoEmpresa');
   const statusUpload = document.getElementById('statusUploadLogoEmpresa');
   const inputUrl = document.getElementById('inputUrlLogoEmpresa');
   const btnAplicarUrl = document.getElementById('btnAplicarUrlLogoEmpresa');
   const btnConfirmar = document.getElementById('btnConfirmarLogoEmpresa');
+  const btnCancelar = document.getElementById('btnCancelarLogoEmpresa');
+  const btnFechar = document.getElementById('btnFecharPainelLogoEmpresa');
 
   let campoAlvoId = 'logotipoSistema';
   let urlSelecionada = '';
 
-  modalEl.addEventListener('show.bs.modal', (ev) => {
-    const gatilho = ev.relatedTarget;
-    campoAlvoId = gatilho?.getAttribute('data-alvo') || 'logotipoSistema';
-    const campoHidden = document.getElementById(campoAlvoId);
-    urlSelecionada = campoHidden ? campoHidden.value : '';
-    if (previewModal) previewModal.src = urlSelecionada;
-    if (inputUrl) inputUrl.value = urlSelecionada;
-    if (statusUpload) statusUpload.textContent = '';
-    if (inputUpload) inputUpload.value = '';
+  const fecharPainel = () => {
+    painelEl.classList.add('d-none');
+  };
+
+  document.querySelectorAll('[data-abrir-logo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      campoAlvoId = btn.getAttribute('data-abrir-logo') || 'logotipoSistema';
+      const campoHidden = document.getElementById(campoAlvoId);
+      urlSelecionada = campoHidden ? campoHidden.value : '';
+
+      if (tituloPainel) {
+        tituloPainel.textContent = campoAlvoId === 'logotipoTerra'
+          ? '🌐 Editando: Imagem / Animação Tela Inicial'
+          : '🖼️ Editando: Logotipo do Sistema / Marca';
+      }
+      if (previewModal) previewModal.src = urlSelecionada;
+      if (inputUrl) inputUrl.value = urlSelecionada;
+      if (statusUpload) statusUpload.textContent = '';
+      if (inputUpload) inputUpload.value = '';
+
+      painelEl.classList.remove('d-none');
+      painelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   });
+
+  [btnFechar, btnCancelar].forEach((b) => b?.addEventListener('click', fecharPainel));
 
   document.querySelectorAll('.btn-escolher-logo-host').forEach((btn) => {
     btn.addEventListener('click', () => {
+      document.querySelectorAll('.btn-escolher-logo-host').forEach((x) => x.classList.remove('active', 'border-success'));
+      btn.classList.add('active', 'border-success');
       urlSelecionada = btn.getAttribute('data-url') || '';
       if (previewModal) previewModal.src = urlSelecionada;
       if (inputUrl) inputUrl.value = urlSelecionada;
@@ -111,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const previewId = campoAlvoId === 'logotipoTerra' ? 'previewLogotipoTerra' : 'previewLogotipoSistema';
       const imgPreview = document.getElementById(previewId);
       if (imgPreview) imgPreview.src = urlSelecionada;
+      fecharPainel();
     });
   }
 });
