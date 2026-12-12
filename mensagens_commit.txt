@@ -268,3 +268,5 @@ fix(temas): inicializa listener de pre-visualizacao antes do retorno antecipado 
 fix(temas): remove fechamento duplicado em configEmpresa.js
 
 refactor(temas): adota semantica Bootstrap 5.3 (bg-primary) mantendo FullTime Light/Dark verdes
+
+feat(temas): cadastra catalogo dos 26 temas Bootswatch 5.3 no MySQL (30 temas no total)

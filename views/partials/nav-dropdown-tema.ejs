@@ -8,7 +8,7 @@
           <a class="nav-link dropdown-toggle text-light" href="#" id="themeDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             🎨 Tema
           </a>
-          <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="themeDropdown">
+          <ul class="dropdown-menu dropdown-menu-end shadow" style="max-height: 360px; overflow-y: auto;" aria-labelledby="themeDropdown">
             <% listaTemasNav.forEach(t => { %>
               <li>
                 <button type="button" class="dropdown-item" data-theme-value="<%= t.slug %>" data-theme-base="<%= t.modoBase %>" onclick="definirTemaSistema('<%= t.slug %>')">
