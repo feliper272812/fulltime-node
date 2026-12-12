@@ -101,6 +101,19 @@
         }
       }) %>
       <div class="card-body">
+        <% const abaSelecionada = (typeof abaAtiva !== 'undefined' && abaAtiva === 'temas') ? 'temas' : 'empresa'; %>
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link <%= abaSelecionada === 'empresa' ? 'active fw-semibold' : '' %>" href="/empresa">🏢 Dados da Empresa &amp; Logotipos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= abaSelecionada === 'temas' ? 'active fw-semibold' : '' %>" href="/empresa?aba=temas">🎨 Temas do Sistema</a>
+          </li>
+        </ul>
+
+        <% if (abaSelecionada === 'temas') { %>
+          <%- include('./partials/aba-temas') %>
+        <% } else { %>
         <p class="text-muted small mb-2">Gerencie os dados cadastrais exibidos nas impressões (Orçamentos, OS, PDV e Cupom Fiscal)</p>
 
         <% if (sucessoMsg) { %>
@@ -352,6 +365,7 @@
             </div>
           </div>
         </div>
+        <% } %>
       </div>
     </div>
   </main>

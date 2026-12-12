@@ -1,0 +1,112 @@
+<%
+  const listaTemasCfg = (typeof locals !== 'undefined' && Array.isArray(locals.temas)) ? locals.temas : [];
+  const temaForm = (typeof locals !== 'undefined' && locals.temaEdicao) ? locals.temaEdicao : null;
+  const vTema = (temaForm && temaForm.variaveis) ? temaForm.variaveis : {};
+  const ehDarkForm = temaForm && temaForm.modoBase === 'dark';
+  const corHex = (chave, padrao) => {
+    const val = String(vTema[chave] || '').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(val) ? val : padrao;
+  };
+%>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 card-custom">
+      <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
+        <span><%= temaForm ? `Editando: ${temaForm.icone} ${temaForm.nome}` : 'Novo Tema Personalizado' %></span>
+        <a href="/empresa?aba=temas&novoTema=1" class="btn btn-sm btn-outline-success">+ Novo Tema</a>
+      </div>
+      <div class="card-body">
+        <form method="post" action="/empresa/temas/salvar" id="formTemaSistema">
+          <input type="hidden" name="temaId" value="<%= temaForm ? temaForm.id : '' %>">
+          <div class="row g-2 mb-2">
+            <div class="col-md-2">
+              <label class="form-label small" for="temaIcone">Ícone</label>
+              <input type="text" id="temaIcone" name="icone" class="form-control form-control-sm text-center" maxlength="8" value="<%= temaForm ? temaForm.icone : '🎨' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small" for="temaNome">Nome do Tema *</label>
+              <input type="text" id="temaNome" name="nome" class="form-control form-control-sm" required maxlength="100" value="<%= temaForm ? temaForm.nome : '' %>" placeholder="Ex.: Azul Corporativo">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small" for="temaModoBase">Base</label>
+              <select id="temaModoBase" name="modoBase" class="form-select form-select-sm">
+                <option value="light" <%= !ehDarkForm ? 'selected' : '' %>>Light (Claro)</option>
+                <option value="dark" <%= ehDarkForm ? 'selected' : '' %>>Dark (Escuro)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Fundo (Body)</label><input type="color" name="corBodyBg" data-preview-var="--bs-body-bg" class="form-control form-control-color w-100" value="<%= corHex('--bs-body-bg', ehDarkForm ? '#121414' : '#f5f7fb') %>"></div>
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Texto</label><input type="color" name="corBodyColor" data-preview-var="--bs-body-color" class="form-control form-control-color w-100" value="<%= corHex('--bs-body-color', ehDarkForm ? '#dee2e6' : '#212529') %>"></div>
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Títulos (H1-H6)</label><input type="color" name="corHeading" data-preview-var="--bs-heading-color" class="form-control form-control-color w-100" value="<%= corHex('--bs-heading-color', ehDarkForm ? '#75b798' : '#198754') %>"></div>
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Navbar / Sucesso</label><input type="color" name="corSuccess" data-preview-var="--bs-success" class="form-control form-control-color w-100" value="<%= corHex('--bs-success', '#198754') %>"></div>
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Primária</label><input type="color" name="corPrimary" data-preview-var="--bs-primary" class="form-control form-control-color w-100" value="<%= corHex('--bs-primary', '#0d6efd') %>"></div>
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Footer / Terciário</label><input type="color" name="corTertiaryBg" data-preview-var="--bs-tertiary-bg" class="form-control form-control-color w-100" value="<%= corHex('--bs-tertiary-bg', ehDarkForm ? '#2b3035' : '#f8f9fa') %>"></div>
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Secundário</label><input type="color" name="corSecondaryBg" data-preview-var="--bs-secondary-bg" class="form-control form-control-color w-100" value="<%= corHex('--bs-secondary-bg', ehDarkForm ? '#343a40' : '#e9ecef') %>"></div>
+            <div class="col-4 col-sm-3"><label class="form-label small mb-0">Bordas</label><input type="color" name="corBorder" data-preview-var="--bs-border-color" class="form-control form-control-color w-100" value="<%= corHex('--bs-border-color', ehDarkForm ? '#495057' : '#dee2e6') %>"></div>
+          </div>
+
+          <div id="boxPreviewTemaAoVivo" class="border rounded p-3 mb-3" style="background-color:<%= corHex('--bs-body-bg', '#f5f7fb') %>; color:<%= corHex('--bs-body-color', '#212529') %>; border-color:<%= corHex('--bs-border-color', '#dee2e6') %> !important;">
+            <div class="px-2 py-1 rounded text-white small fw-semibold mb-2" id="prevTemaNav" style="background-color:<%= corHex('--bs-success', '#198754') %>;">Pré-visualização Barra Superior</div>
+            <h6 id="prevTemaTitulo" class="fw-bold mb-1" style="color:<%= corHex('--bs-heading-color', '#198754') %>;">Exemplo de Título H1–H6</h6>
+            <p class="small mb-2">Texto padrão obedecendo às variáveis nativas do Bootstrap 5.3.</p>
+            <div class="px-2 py-1 rounded small text-center" id="prevTemaFooter" style="background-color:<%= corHex('--bs-tertiary-bg', '#f8f9fa') %>;">Rodapé / Superfície Terciária</div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-success btn-sm fw-semibold">💾 Salvar Tema no MySQL</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 card-custom">
+      <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
+        <span>Temas Cadastrados (<%= listaTemasCfg.length %>)</span>
+        <span class="badge text-bg-secondary">4 Padrões Protegidos</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Tema</th>
+                <th>Base</th>
+                <th class="text-end pe-3">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% listaTemasCfg.forEach(t => { %>
+                <tr class="<%= (temaForm && temaForm.id === t.id) ? 'table-success' : '' %>">
+                  <td class="ps-3">
+                    <div class="fw-semibold"><%= t.icone %> <%= t.nome %></div>
+                    <div class="text-muted small"><code><%= t.slug %></code> <% if (t.padraoSistema) { %><span class="badge text-bg-info">Padrão</span><% } %></div>
+                  </td>
+                  <td><span class="badge <%= t.modoBase === 'dark' ? 'text-bg-dark' : 'text-bg-light border' %>"><%= t.modoBase %></span></td>
+                  <td class="text-end pe-3 text-nowrap">
+                    <a href="/empresa?aba=temas&temaId=<%= t.id %>" class="btn btn-xs btn-outline-primary">Editar</a>
+                    <form method="post" action="/empresa/temas/<%= t.id %>/clonar" class="d-inline">
+                      <button type="submit" class="btn btn-xs btn-outline-success">Clonar</button>
+                    </form>
+                    <% if (t.padraoSistema) { %>
+                      <form method="post" action="/empresa/temas/<%= t.id %>/restaurar" class="d-inline">
+                        <button type="submit" class="btn btn-xs btn-outline-warning">Restaurar</button>
+                      </form>
+                    <% } else { %>
+                      <form method="post" action="/empresa/temas/<%= t.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este tema customizado?');">
+                        <button type="submit" class="btn btn-xs btn-outline-danger">Excluir</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

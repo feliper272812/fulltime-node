@@ -135,4 +135,23 @@ document.addEventListener('DOMContentLoaded', () => {
       fecharPainel();
     });
   }
+
+  const boxPrevTema = document.getElementById('boxPreviewTemaAoVivo');
+  if (boxPrevTema) {
+    const prevNav = document.getElementById('prevTemaNav');
+    const prevTit = document.getElementById('prevTemaTitulo');
+    const prevFoo = document.getElementById('prevTemaFooter');
+    document.querySelectorAll('[data-preview-var]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const v = inp.getAttribute('data-preview-var');
+        const c = inp.value;
+        if (v === '--bs-body-bg') boxPrevTema.style.backgroundColor = c;
+        if (v === '--bs-body-color') boxPrevTema.style.color = c;
+        if (v === '--bs-border-color') boxPrevTema.style.setProperty('border-color', c, 'important');
+        if (v === '--bs-success' && prevNav) prevNav.style.backgroundColor = c;
+        if (v === '--bs-heading-color' && prevTit) prevTit.style.color = c;
+        if (v === '--bs-tertiary-bg' && prevFoo) prevFoo.style.backgroundColor = c;
+      });
+    });
+  }
 });
