@@ -252,3 +252,5 @@ docs(readme): documenta gatilho pos-alteracao-ia.js e servidores MCP
 feat(empresa): adiciona configuracao white-label de logotipos com modal upload/host/url
 
 refactor(empresa): exibe seletor de logotipos como painel na coluna direita
+
+docs(readme): documenta campos white-label de logotipo da empresa

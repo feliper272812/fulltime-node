@@ -445,7 +445,7 @@ O arquivo `.env` é gerado automaticamente por `scripts/gerar-env.js` na primeir
 | :--- | :--- | :--- |
 | **Sessão & Cookie** | `NODE_ENV`, `SESSION_NAME`, `SESSION_SECRET`, `SESSION_MAX_AGE_MS`, `COOKIE_HTTP_ONLY`, `COOKIE_SECURE`, `COOKIE_SAME_SITE` | Compartilhamento de sessão via MySQL (`express_sessions`) entre todas as instâncias do cluster. Use `COOKIE_SECURE=true` apenas sob HTTPS. |
 | **Banco de Dados** | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_CONNECTION_LIMIT` | Configuração do pool `mysql2/promise` (padrão `127.0.0.1:3306`, banco `fulltime_db`). |
-| **White-Label** | `EMPRESA_RAZAO_SOCIAL`, `EMPRESA_NOME_FANTASIA`, `EMPRESA_CNPJ`, `EMPRESA_TELEFONE`, `EMPRESA_EMAIL`, `EMPRESA_CIDADE`, `EMPRESA_UF` | Dados da empresa ativa exibidos no sistema (sincronizados com a tabela `empresas`). |
+| **White-Label** | `EMPRESA_RAZAO_SOCIAL`, `EMPRESA_NOME_FANTASIA`, `EMPRESA_CNPJ`, `EMPRESA_TELEFONE`, `EMPRESA_EMAIL`, `EMPRESA_CIDADE`, `EMPRESA_UF`, `EMPRESA_LOGOTIPO_SISTEMA`, `EMPRESA_LOGOTIPO_TERRA` | Dados da empresa ativa exibidos no sistema (sincronizados com a tabela `empresas`). |
 | **Segurança & IA (AX)** | `ALLOW_USER_IMPORT`, `AX_AGENT_TOKEN` | Controle de importação inicial e token de leitura para agentes de IA (*Agent Experience*). |
 
 ---
