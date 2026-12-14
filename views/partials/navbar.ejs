@@ -1,4 +1,4 @@
-<!-- =========================================================
+﻿<!-- =========================================================
   ARQUIVO: views/partials/navbar.ejs
 
   BARRA DE NAVEGAÇÃO FIXA (NAVBAR) COM CONTROLE DE PERMISSÕES
@@ -60,8 +60,15 @@
         <% if (podeVerModuloNav('ordens_servico')) { %>
           <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/os') ? ' active fw-semibold' : '' %>" href="/os">O.S.</a></li>
         <% } %>
-        <% if (podeVerModuloNav('usuarios')) { %>
-          <li class="nav-item"><a class="nav-link text-light<%= rotaAtualNavbar.startsWith('/usuarios') ? ' active fw-semibold' : '' %>" href="/usuarios">Usuários</a></li>
+        <% if (podeVerModuloNav('retaguarda') || podeVerModuloNav('usuarios') || podeVerModuloNav('empresa') || podeVerModuloNav('creditos')) { %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-light<%= (rotaAtualNavbar.startsWith('/usuarios') || rotaAtualNavbar.startsWith('/empresa') || rotaAtualNavbar.startsWith('/creditos')) ? ' active fw-semibold' : '' %>" href="#" id="menuRetaguarda" role="button" data-bs-toggle="dropdown" aria-expanded="false">Retaguarda</a>
+            <ul class="dropdown-menu shadow-sm" aria-labelledby="menuRetaguarda">
+              <% if (podeVerModuloNav('usuarios')) { %><li><a class="dropdown-item" href="/usuarios">Usuários &amp; Permissões</a></li><% } %>
+              <% if (podeVerModuloNav('empresa')) { %><li><a class="dropdown-item" href="/empresa">Empresa</a></li><% } %>
+              <% if (podeVerModuloNav('creditos')) { %><li><a class="dropdown-item" href="/creditos">Créditos</a></li><% } %>
+            </ul>
+          </li>
         <% } %>
         <li class="nav-item"><a class="nav-link text-light" href="/index-sistema">Sistema</a></li>
       </ul>
@@ -95,3 +102,4 @@
 </script>
 
 <script src="/js/nav-content-spacing.js" defer></script>
+
