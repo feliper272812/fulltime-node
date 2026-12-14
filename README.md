@@ -1,4 +1,4 @@
-# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
+﻿# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
 
 Uma aplicação web full‑stack portável, multiplataforma e não bloqueante projetada para rodar diretamente em pendrive, armazenamento local, **Linux (Debian/MATE)** ou **Android (Termux)** sem exigir privilégios de administrador, combinando:
 
@@ -85,13 +85,13 @@ Os scripts `iniciar_ambiente` e `parar_ambiente` são multiplataforma e executam
 ## 🏗️ Diagrama de Arquitetura (Proxy Reverso e Balanceamento)
 
 ~~~mermaid
-flowchart TD
+flowchart LR
     Cliente(["🌐 Navegador do Usuário / Agente AX<br/>http://localhost:8080"])
 
     subgraph AmbientePortavel["💾 Ambiente Portável (/dev - Sem Admin)"]
         NGINX["🛡️ NGINX (Proxy Reverso & Load Balancer)<br/>nginx-runtime.conf | Porta: 8080 | ip_hash"]
 
-        subgraph ClusterNode["⚙️ Cluster Backend: fulltime-node (Node.js + Express 5 + EJS)"]
+        subgraph ClusterNode["⚙️ Cluster Backend: FullTimeNodeServer extends FullTimeServer"]
             N1["🟢 Instância Node 1<br/>127.0.0.1:3001"]
             N2["🟢 Instância Node 2<br/>127.0.0.1:3002"]
             N3["🟢 Instância Node 3<br/>127.0.0.1:3003"]
@@ -112,7 +112,7 @@ flowchart TD
     N3 <-->|"Pool TCP / SQL"| DB
     N4 <-->|"Pool TCP / SQL"| DB
 
-    style NGINX fill:#009639,stroke:#004d1d,color:#fff,stroke-width:2px
+    style NGINX fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
     style N1 fill:#339933,stroke:#1b5e20,color:#fff
     style N2 fill:#339933,stroke:#1b5e20,color:#fff
     style N3 fill:#339933,stroke:#1b5e20,color:#fff
@@ -189,7 +189,7 @@ flowchart TD
     ├── data/                            # Arquivos JSON legados e backups de migração
     ├── test/                            # Suíte de testes automatizados (node --test) e testar-ax.ps1
     ├── logs/                            # Logs estruturados (Pino) e PIDs em logs/runtime/
-    ├── ReadMe/                          # README.md, DNS.md, MANUAL-HOSTS-REMOTOS.md, guia-nodejs-android-termux.md
+    ├── Docs/                          # README.md, DNS.md, MANUAL-HOSTS-REMOTOS.md, guia-nodejs-android-termux.md
     ├── .clinerules                      # Diretrizes de arquitetura para assistentes de código
     ├── backup.js                        # Utilitário de backup completo para ~/Downloads
     ├── iniciar_ambiente.bat / .sh       # Inicializadores multiplataforma (Windows, Linux, Android/Termux)
@@ -488,9 +488,9 @@ Scripts de migração de dados legados (JSON → MySQL):
 
 ## 📚 Documentação Complementar
 
-- [Manual de Configuração de Hosts Remotos](./ReadMe/MANUAL-HOSTS-REMOTOS.md)
-- [Guia Node.js no Android (Termux)](./ReadMe/guia-nodejs-android-termux.md)
-- [Configuração de DNS](./ReadMe/DNS.md)
+- [Manual de Configuração de Hosts Remotos](./Docs/MANUAL-HOSTS-REMOTOS.md)
+- [Guia Node.js no Android (Termux)](./Docs/guia-nodejs-android-termux.md)
+- [Configuração de DNS](./Docs/DNS.md)
 
 ---
 
@@ -509,3 +509,4 @@ Scripts de migração de dados legados (JSON → MySQL):
 Este projeto é Software Livre desenvolvido por **Felipe de Oliveira Rodrigues** e licenciado sob a **GNU Affero General Public License v3.0 ou posterior** (`AGPL-3.0-or-later`).
 
 > **Importante:** qualquer modificação, distribuição ou implantação em rede deve manter o código‑fonte completo aberto sob os mesmos termos da AGPL‑v3.
+
