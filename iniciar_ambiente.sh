@@ -2,7 +2,7 @@
 SCRIPT_CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ ! -f "$SCRIPT_CORE_DIR/../fulltime-core/index.js" ] && command -v git >/dev/null 2>&1; then
   echo "[CORE] Clonando nucleo compartilhado fulltime-core do GitHub..."
-  git clone https://github.com "$SCRIPT_CORE_DIR/../fulltime-core"
+  FT_GH_HOST="https://github.com"; FT_CORE_URL="${FT_GH_HOST}/feliper272812/fulltime-core.git"; git clone "$FT_CORE_URL" "$SCRIPT_CORE_DIR/../fulltime-core"
 fi
 
 # =========================================================
