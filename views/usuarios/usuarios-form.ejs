@@ -215,7 +215,7 @@
                                             <% if (usuarioForm.imagem) { %><img src="<%= usuarioForm.imagem %>" alt="Foto do usuário" id="avatarImage"><% } %>
                                         </div>
                                         <% if (podeSalvarUsuario) { %>
-                                            <button type="button" class="btn btn-success w-100 mt-3" onclick="document.getElementById('inputArquivoFoto').click()">📷 Selecionar Imagem</button>
+                                            <button type="button" class="btn btn-success w-100 mt-3" data-ft-action="click-target" data-ft-target="#inputArquivoFoto">📷 Selecionar Imagem</button>
                                             <input type="file" id="inputArquivoFoto" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" class="d-none">
                                             <button type="button" class="btn btn-outline-success w-100 mt-2" id="btnAbrirCamera">📸 Usar Câmera</button>
                                         <% } %>

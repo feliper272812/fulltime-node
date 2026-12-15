@@ -27,7 +27,7 @@ window.addEventListener("DOMContentLoaded", function () {
 // =========================================================================
 // GESTÃO GLOBAL DE LOGOUT (IMUNE A ATRASOS DE CARREGAMENTO DA NAVBAR/INCLUDE.JS)
 // =========================================================================
-document.addEventListener('click', function (event) {
+window.addEventListener('click', function (event) {
     // Detecta de forma passiva e precisa o clique no botão ou link de ID #btnSair
     const alvoSair = event.target.closest('#btnSair') || event.target.closest('.dropdown-menu .text-danger');
     

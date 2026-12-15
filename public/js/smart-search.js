@@ -270,7 +270,7 @@
       }
     });
 
-    document.addEventListener("click", function (ev) {
+    window.addEventListener("click", function (ev) {
       if (dropdown && form && !form.contains(ev.target)) {
         dropdown.classList.add("d-none");
       }

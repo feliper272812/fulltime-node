@@ -147,7 +147,7 @@
                                     <label class="form-label fw-semibold" for="cliente">Nome do Cliente <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <input id="cliente" name="cliente" type="text" class="form-control" maxlength="255" value="<%= ordemForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
-                                        <button type="button" class="btn btn-outline-success nao-imprimir" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; const tel = document.getElementById('telefone'); if (tel) tel.value = c.celular || c.telefone || ''; } })">🔍 Buscar Cliente</button>
+                                        <button type="button" class="btn btn-outline-success nao-imprimir" data-ft-action="buscarClienteOS">🔍 Buscar Cliente</button>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
@@ -240,7 +240,11 @@
     </main>
     <%- include('../partials/footer') %>
     <%- include('../partials/scripts') %>
-    <script src="/js/cadOrdemServico.js"></script>
-    <script src="/js/buscar-cliente-modal.js"></script>
+    <script src="/js/cadOrdemServico.js">
+  window.buscarClienteOS = () => abrirBuscaCliente({ termoInicial: document.getElementById('cliente')?.value || '', onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; const tel = document.getElementById('telefone'); if (tel) tel.value = c.celular || c.telefone || ''; } });
+</script>
+    <script src="/js/buscar-cliente-modal.js">
+  window.buscarClienteOS = () => abrirBuscaCliente({ termoInicial: document.getElementById('cliente')?.value || '', onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; const tel = document.getElementById('telefone'); if (tel) tel.value = c.celular || c.telefone || ''; } });
+</script>
 </body>
 </html>

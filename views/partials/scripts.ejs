@@ -12,7 +12,7 @@
     </script>
 
     <script>
-      document.addEventListener('click', function (event) {
+      window.addEventListener('click', function (event) {
         const btnSair = event.target.closest('#btnSair');
         if (!btnSair) return;
         event.preventDefault();

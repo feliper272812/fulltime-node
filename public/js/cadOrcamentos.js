@@ -40,7 +40,7 @@ function atualizarGradeInterface() {
                 <td class="text-end">R$ ${formatarValor(item.valorUnitario)}</td>
                 <td class="text-end fw-bold text-success">R$ ${formatarValor(subtotalCentavos / 100)}</td>
                 <td class="text-center btn-acao-tabela">
-                    <button type="button" class="btn btn-sm text-danger border-0 p-0 fw-bold" onclick="removerItemDaGrade(${index})" aria-label="Remover item ${index + 1}">✕</button>
+                    <button type="button" class="btn btn-sm text-danger border-0 p-0 fw-bold" data-ft-action="removerItemDaGrade" data-ft-arg="${index}" aria-label="Remover item ${index + 1}">✕</button>
                 </td>
             </tr>`;
     }).join('');

@@ -188,7 +188,7 @@ Tema:
                 loginModal.show();
             }
 
-            document.addEventListener('click', async (event) => {
+            window.addEventListener('click', async (event) => {
                 const alvoSair = event.target.closest('#btnSair');
                 if (alvoSair) {
                     event.preventDefault();

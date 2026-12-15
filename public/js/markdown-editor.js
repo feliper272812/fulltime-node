@@ -493,7 +493,7 @@
     if (exportPngButton) exportPngButton.addEventListener('click', exportToPng);
     if (exportSlidesButton) exportSlidesButton.addEventListener('click', exportSlidesPng);
 
-    document.addEventListener('keydown', event => {
+    window.addEventListener('keydown', event => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
             event.preventDefault();
             saveFile();

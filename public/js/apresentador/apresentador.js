@@ -963,7 +963,7 @@ $('drop').ondrop = (e) => {
 /* Atualiza o canvas imediatamente ao alternar entre a janela do Apresentador e a tela compartilhada */
 window.addEventListener('focus', draw);
 window.addEventListener('blur', draw);
-document.addEventListener('visibilitychange', draw);
+window.addEventListener('visibilitychange', draw);
 
 window.addEventListener('DOMContentLoaded', () => {
   if (isClientTab) {

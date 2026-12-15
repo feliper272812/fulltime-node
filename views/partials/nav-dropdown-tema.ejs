@@ -11,14 +11,14 @@
           <ul class="dropdown-menu dropdown-menu-end shadow" style="max-height: 360px; overflow-y: auto;" aria-labelledby="themeDropdown">
             <% listaTemasNav.forEach(t => { %>
               <li>
-                <button type="button" class="dropdown-item" data-theme-value="<%= t.slug %>" data-theme-base="<%= t.modoBase %>" onclick="definirTemaSistema('<%= t.slug %>')">
+                <button type="button" class="dropdown-item" data-theme-value="<%= t.slug %>" data-theme-base="<%= t.modoBase %>" data-ft-action="definirTemaSistema" data-ft-arg="<%= t.slug %>">
                   <%= t.icone %> <%= t.nome %>
                 </button>
               </li>
             <% }); %>
             <li><hr class="dropdown-divider"></li>
             <li>
-              <button type="button" class="dropdown-item" data-theme-value="auto" onclick="definirTemaSistema('auto')">
+              <button type="button" class="dropdown-item" data-theme-value="auto" data-ft-action="definirTemaSistema" data-ft-arg="auto">
                 💻 Automático
               </button>
             </li>
