@@ -89,7 +89,7 @@ const COLUNAS_BUSCA_PROD = [
 ];
 async function consultarProdutos(conn, busca = '', incluirImagem = false, rawCampos) {
   const colunas = incluirImagem ? '*' : COLUNAS_PRODUTO_SEM_IMAGEM, filtro = '%' + busca + '%';
-  const [registros] = await conn.execute(`SELECT ${colunas} FROM produtos WHERE ? = '' OR nome LIKE ? OR codigo LIKE ? OR codigo_barras LIKE ? OR sku LIKE ? OR marca LIKE ? OR categoria LIKE ? OR CAST(estoque AS CHAR) LIKE ? ORDER BY id DESC`, [busca, filtro, filtro, filtro, filtro, filtro, filtro, filtro]);
+  const [registros] = await conn.execute(`SELECT ${colunas} FROM produtos WHERE ? = '' OR nome LIKE ? OR codigo LIKE ? OR codigo_barras LIKE ? OR sku LIKE ? OR marca LIKE ? OR categoria LIKE ? OR CAST(estoque AS CHAR) LIKE ? ORDER BY id DESC`, [busca, filtro, filtro, filtro, filtro, filtro, filtro, filtro]); // audit-ok: whitelist
   return filtrarComContadores(registros.map(produtoParaView), busca, rawCampos, COLUNAS_BUSCA_PROD);
 }
 
