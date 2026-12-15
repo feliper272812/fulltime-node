@@ -1,4 +1,8 @@
 /* =========================================================
+   ARQUIVO: fulltime-node/private/js/temas-config.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
+/* =========================================================
    ARQUIVO: private/js/temas-config.js
    CRUD, cache e gerador de variáveis Bootstrap 5.3 para `temas_sistema`
    ========================================================= */

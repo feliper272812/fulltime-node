@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/test/db-pool.test.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const test = require('node:test');
 const assert = require('node:assert');
 const mysql = require('mysql2/promise');

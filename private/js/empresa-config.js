@@ -1,4 +1,8 @@
 /* =========================================================
+   ARQUIVO: fulltime-node/private/js/empresa-config.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
+/* =========================================================
    ARQUIVO: private/js/empresa-config.js
    Leitura/gravação de empresas no MySQL e sincronização com .env
    ========================================================= */

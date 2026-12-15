@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/news-schema.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const CREATE_TABLE_EDICOES_SQL = `
   CREATE TABLE IF NOT EXISTS edicoes (
     id VARCHAR(80) NOT NULL PRIMARY KEY,

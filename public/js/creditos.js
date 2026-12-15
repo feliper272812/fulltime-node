@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/public/js/creditos.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 (() => {
   function vincularImagem(inputId, hiddenId, previewId, placeholderId) {
     const fileInput = document.getElementById(inputId);

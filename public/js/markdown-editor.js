@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/public/js/markdown-editor.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 (() => {
     const fileSelect = document.getElementById('markdown-file');
     const editor = document.getElementById('markdown-content');

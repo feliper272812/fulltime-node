@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/test/clientes-routes.test.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');

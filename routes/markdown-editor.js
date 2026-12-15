@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/routes/markdown-editor.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');

@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/test/produtos-utils.test.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { normalizarProduto, formatarMoeda } = require('../private/js/produtos-utils');

@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/test/session-secret.test.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

@@ -1,4 +1,8 @@
 /* =========================================================
+   ARQUIVO: fulltime-node/private/js/temas-schema.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
+/* =========================================================
    ARQUIVO: private/js/temas-schema.js
    DDL e semente padrão dos 4 temas base em `temas_sistema`
    ========================================================= */

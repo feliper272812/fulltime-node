@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/orcamentos-utils.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const { dataISO } = require('./shared');
 
 const MAX_ITENS = 1000;

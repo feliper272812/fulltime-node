@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/ordens-servico-schema.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const CREATE_TABLE_ORDENS_SERVICO_SQL = `
   CREATE TABLE IF NOT EXISTS ordens_servico (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

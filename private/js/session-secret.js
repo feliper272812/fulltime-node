@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/session-secret.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const fs = require('fs');
 const path = require('path');
 const { randomBytes } = require('crypto');

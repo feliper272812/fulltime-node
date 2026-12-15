@@ -1,4 +1,8 @@
 /* =========================================================
+   ARQUIVO: fulltime-node/routes/empresa.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
+/* =========================================================
    ARQUIVO: routes/empresa.js
    Gestão de Empresas (White-Label MySQL + .env + Logotipos)
    ========================================================= */

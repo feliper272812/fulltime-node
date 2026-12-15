@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/public/js/nav-content-spacing.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 (() => {
   const navbar = document.querySelector('nav.navbar.fixed-top');
   const main = document.querySelector('main');

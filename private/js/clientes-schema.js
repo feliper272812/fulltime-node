@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/clientes-schema.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const CREATE_TABLE_CLIENTES_SQL = `
   CREATE TABLE IF NOT EXISTS clientes (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/fornecedores-schema.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const CREATE_TABLE_FORNECEDORES_SQL = `
   CREATE TABLE IF NOT EXISTS fornecedores (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

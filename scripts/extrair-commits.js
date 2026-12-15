@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/scripts/extrair-commits.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');

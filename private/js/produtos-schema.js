@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/produtos-schema.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const CREATE_TABLE_PRODUTOS_SQL = `
   CREATE TABLE IF NOT EXISTS produtos (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

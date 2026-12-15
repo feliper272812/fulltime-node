@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/password-utils.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const { randomBytes, scrypt: scryptCallback, timingSafeEqual } = require('crypto');
 const { promisify } = require('util');
 

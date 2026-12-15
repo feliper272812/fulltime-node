@@ -1,3 +1,7 @@
+<%# =========================================================
+    ARQUIVO: fulltime-node/views/partials/nav-dropdown-tema.ejs
+    Autor: Felipe Rodrigues - FullTime Technology (2026)
+    ========================================================= #%>
       <!-- Seletor de Tema Dinâmico (Bootstrap 5.3 + MySQL) -->
       <% const listaTemasNav = (typeof locals !== 'undefined' && locals.temasSistema && Array.isArray(locals.temasSistema.lista)) ? locals.temasSistema.lista : [
            { slug: 'fulltime-light', nome: 'Tema FullTime Light', icone: '☀️', modoBase: 'light' },

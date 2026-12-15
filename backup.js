@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/backup.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 // backup.js – copia todo o diretório do projeto para %USERPROFILE%\Downloads\<nome‑do‑backup>
 // (opcional: ignora /private e /node_modules se desejar)
 

@@ -1,3 +1,7 @@
+/* =========================================================
+   ARQUIVO: fulltime-node/private/js/orcamentos-schema.js
+   Autor: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= */
 const CREATE_TABLE_ORCAMENTOS_SQL = `
   CREATE TABLE IF NOT EXISTS orcamentos (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
