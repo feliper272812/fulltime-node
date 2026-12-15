@@ -1,9 +1,13 @@
-﻿/* =========================================================
+/* =========================================================
   ARQUIVO: server.js - FULLTIME TECHNOLOGY COMPLETO (OOP via FullTimeServer)
   Autor: Felipe Rodrigues - FullTime Technology (2026)
 ========================================================= */
 
-const { FullTimeServer } = require('../fulltime-core');
+const fs = require('fs');
+const coreIrmaoPath = path.resolve(__dirname, '..', 'fulltime-core');
+const { FullTimeServer } = fs.existsSync(coreIrmaoPath)
+  ? require(coreIrmaoPath)
+  : require('fulltime-core');
 const { registerNewsRoutes } = require('./routes/news');
 const { registerMarkdownEditorRoutes } = require('./routes/markdown-editor');
 const { CREATE_TABLE_EDICOES_SQL, CREATE_TABLE_MATERIAS_SQL } = require('./private/js/news-schema');

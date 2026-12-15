@@ -1,5 +1,10 @@
 @echo off
-rem =========================================================
+if not exist "%~dp0..\fulltime-core\index.js" (
+    where git >nul 2>&1 && (
+        echo [CORE] Clonando nucleo compartilhado fulltime-core do GitHub...
+        git clone https://github.com "%~dp0..\fulltime-core"
+    )
+)rem =========================================================
 rem   ARQUIVO: iniciar_ambiente.bat
 rem
 rem   INICIALIZADOR DO AMBIENTE PORTÁTIL (NODE.JS, MYSQL E NGINX)
