@@ -1,36 +1,23 @@
-# Instruções do Projeto FullTime Technology (Agent Experience - AX)
+# ==============================================================================
+# Arquivo: .clinerules
+# Título: Regras de Arquitetura e Padrões de Código - FullTime Technology
+# Tecnologias: Node.js, Express.js, EJS, MySQL, Bootstrap 5.3, ES6+
+# Temas: Light, Dark, Auto
+# Autor: Felipe Rodrigues - FullTime Technology
+# ==============================================================================
 
-- Stack: Node.js (CommonJS), Express, EJS, HTML5, CSS3, Bootstrap 5.3, ES6 e MySQL (`fulltime_db`).
-- Servidor local rodando atrás do NGINX em http://127.0.0.1:8080.
-- Mapa de módulos e rotas disponível em `public/llms.txt` (`/llms.txt`).
+## 1. Integridade e Cabeçalho
+- NUNCA trunque, omita ou resuma trechos de código-fonte (proibido usar "// ... resto do código").
+- Inclua sempre o bloco de cabeçalho padrão contendo: caminho do arquivo, descrição/título, tecnologias, temas (Light, Dark, Auto) e autor (Felipe Rodrigues - FullTime Technology).
+- Não modifique código de forma autônoma fora do escopo solicitado sem apresentar opções explícitas antes.
 
-## Regras Obrigatórias de Código e Portabilidade
-- **Premissa máxima:** Nunca truncar código-fonte ou saídas. Entregar sempre arquivos completos e prontos para uso.
-- **Cabeçalho obrigatório:** Todo arquivo-fonte deve conter o bloco de documentação com caminho do arquivo, título/descrição, tecnologias utilizadas, opções de tema (Light, Dark, Auto) e autoria (`Felipe Rodrigues - FullTime Technology`).
-- **Portabilidade:** O ambiente roda sem privilégios de administrador em Windows (`C:\Projetos`), Pen Drive (`D:\dev\...`), Linux (Debian/MATE) e Android (Termux). Nunca usar caminhos absolutos fixos no código.
-- **Idioma:** Responder sempre em Português (Brasil).
+## 2. Arquitetura Backend e Banco de Dados
+- Estenda a classe base `FullTimeServer` do núcleo compartilhado `fulltime-core`.
+- Utilize MySQL (`fulltime_db`) em vez de arquivos `.json` para persistência de dados, sempre com queries parametrizadas (`?`).
+- Mantenha compatibilidade portátil entre Windows (`C:\Projetos` / `D:\dev`), Linux (Debian/MATE) e Android (Termux).
 
-## Consulta ao Schema do Banco MySQL (AX API)
-Sempre que precisar verificar tabelas, colunas ou tipos do banco `fulltime_db` antes de escrever queries SQL ou rotas, consulte o endpoint AX local (não exponha o `.env`):
-
-```powershell
-\$token = (Select-String -Path ".env" -Pattern "^AX_AGENT_TOKEN=(.+)").Matches.Groups[1].Value.Trim()
-Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/ax/schema" -Headers @{ "X-Agent-Token" = \$token } | ConvertTo-Json -Depth 4
-```
-
-## Skills Disponíveis (Ler sob demanda antes de executar tarefas específicas)
-Para economizar tokens (especialmente em APIs com limite de TPM como o Groq), leia o arquivo `SKILL.md` correspondente apenas quando a tarefa exigir:
-1. **Permissões e perfis (Admin/Operador):** `.github/skills/auditar-permissoes-fulltime/SKILL.md`
-2. **Criar novo módulo CRUD completo:** `.github/skills/criar-modulo-crud/SKILL.md`
-3. **Gerenciar pendências:** `.github/skills/gerenciar-pendencias-fulltime/SKILL.md`
-4. **Atualizar documentação:** `.github/skills/manter-readme-fulltime/SKILL.md`
-5. **Cabeçalhos, UX/UI e variáveis EJS:** `.github/skills/padrao-cabecalho-ejs/SKILL.md`
-6. **Release entre repositórios:** `.github/skills/release-multi-repo-fulltime/SKILL.md`
-7. **Commits e sincronização Git:** `.github/skills/sincronizar-git-fulltime/SKILL.md`
-8. **Sincronizar núcleo compartilhado:** `.github/skills/sincronizar-nucleo-fulltime/SKILL.md`
-9. **Pesquisa inteligente (Smart Search):** `.github/skills/smart-search-fulltime/SKILL.md`
-10. **Backup temporário seguro:** `.github/skills/backup-seguro-fulltime/SKILL.md`
-11. **Distribuição PC ↔ Pendrive USB:** `.github/skills/distribuir-usb-fulltime/SKILL.md`
-
-## Atualizacao Incremental do Manual de Skills e MCPs
-- Sempre que criar, alterar ou remover qualquer arquivo em `.github/skills/` ou `.vscode/mcp.json`, execute `node scripts/atualizar-manual-ia.js` para manter `ReadMe/MANUAL-SKILLS-MCPS.md` sincronizado.
+## 3. Frontend, Sintaxe e Multiplataforma
+- Utilize apenas JavaScript ES6+ (`const` e `let`; é proibido o uso de `var`).
+- Preserve integralmente os links oficiais do Bootstrap 5.3 e os ícones padrão do sistema.
+- Centralize ouvintes de eventos DOM no barramento `FTDomBus` (`ft-dom-events.js`), evitando `addEventListener` soltos nas views.
+- Salve todos os scripts `.sh` obrigatoriamente em UTF-8 sem BOM com terminação de linha LF (`\n`).

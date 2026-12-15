@@ -4,7 +4,8 @@ if not exist "%~dp0..\fulltime-core\index.js" (
         echo [CORE] Clonando nucleo compartilhado fulltime-core do GitHub...
         set "FT_CORE_URL=https://github.com" & call set "FT_CORE_URL=%%FT_CORE_URL%%/feliper272812/fulltime-core.git" & call git clone "%%FT_CORE_URL%%" "%~dp0..\fulltime-core"
     )
-)rem =========================================================
+)
+rem =========================================================
 rem   ARQUIVO: iniciar_ambiente.bat
 rem
 rem   INICIALIZADOR DO AMBIENTE PORTÁTIL (NODE.JS, MYSQL E NGINX)
@@ -77,7 +78,6 @@ if exist "%GIT_PORTABLE_DIR%\git.exe" (
 ) else (
     set "PATH=%NODE_DIR%;%MYSQL_DIR%\bin;%PATH%"
 )
-
 rem Gera o caractere ESC (ASCII 27) de forma nativa e define as cores ANSI
 set "ESC="
 for /f %%E in ('echo prompt $E ^| cmd') do set "ESC=%%E"

@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "title": "Gemini 2.5 Flash (Google AI Studio)",
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "apiKey": "COLE_SUA_CHAVE_GOOGLE_AI_STUDIO_AQUI"
+    },
+    {
+      "title": "Qwen 2.5 Coder 32B (Groq Free)",
+      "provider": "groq",
+      "model": "qwen-2.5-coder-32b",
+      "apiKey": "COLE_SUA_CHAVE_GROQ_AQUI"
+    }
+  ],
+  "tabAutocompleteModel": {
+    "title": "Gemini Flash Autocomplete",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "apiKey": "COLE_SUA_CHAVE_GOOGLE_AI_STUDIO_AQUI"
+  }
+}

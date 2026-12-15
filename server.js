@@ -1,3 +1,4 @@
+const path = require('path');
 /* =========================================================
   ARQUIVO: server.js - FULLTIME TECHNOLOGY COMPLETO (OOP via FullTimeServer)
   Autor: Felipe Rodrigues - FullTime Technology (2026)
