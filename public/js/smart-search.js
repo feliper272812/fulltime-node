@@ -283,7 +283,7 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootSmartSearch);
+    window.addEventListener("DOMContentLoaded", bootSmartSearch);
   } else {
     bootSmartSearch();
   }

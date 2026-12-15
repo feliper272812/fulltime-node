@@ -477,7 +477,7 @@ async function pesquisarCodigo() {
             <div class="card mb-2 small"><div class="card-body">
                 <strong>#${escaparHTML(produto.id)} - ${escaparHTML(produto.nome)}</strong><br>
                 Código: ${escaparHTML(produto.codigo)} | EAN: ${escaparHTML(produto.codigoBarras)}<br>
-                <button class="btn btn-sm btn-success mt-2 py-0" onclick="carregarProdutoNoForm('${escaparHTML(produto.id)}')">✏️ Carregar</button>
+                <button class="btn btn-sm btn-success mt-2 py-0" data-ft-action="carregarProdutoNoForm" data-ft-arg="${escaparHTML(produto.id)}">✏️ Carregar</button>
             </div></div>`).join('');
         new bootstrap.Modal(document.getElementById('modalPesquisaProduto')).show();
     } catch (erro) {
@@ -485,7 +485,7 @@ async function pesquisarCodigo() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
     exibirPreviewImagem(imagemAtualBase64);
     if (document.getElementById('codigoBarras')?.value) document.getElementById('codigoBarras').focus();
     document.getElementById('cadProdutos')?.querySelectorAll('input, select, textarea').forEach(c => {

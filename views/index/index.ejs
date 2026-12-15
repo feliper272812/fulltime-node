@@ -154,7 +154,7 @@ Tema:
     <%- include('../partials/scripts') %>
 
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener("DOMContentLoaded", () => {
             const estaLogado = <%= usuarioIndex ? 'true' : 'false' %>;
             const loginModalEl = document.getElementById('loginModal');
 

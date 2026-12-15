@@ -562,7 +562,7 @@ function copiarTexto(idElemento) {
   alert('Código copiado para a área de transferência!');
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+window.addEventListener('DOMContentLoaded', async () => {
   if (isClientTab) {
     document.title = 'VideoChat Cliente - FullTime Technology';
     document.getElementById('tituloSala').textContent = '📹 VideoChat P2P (Modo Cliente / Interlocutor)';

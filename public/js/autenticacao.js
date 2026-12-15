@@ -6,7 +6,7 @@
  * =========================================================
  */
 
-document.addEventListener("DOMContentLoaded", function () {
+window.addEventListener("DOMContentLoaded", function () {
     // Detecta em qual página o usuário está atualmente
     const paginaAtual = window.location.pathname.split("/").pop();
     

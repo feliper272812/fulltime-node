@@ -4,7 +4,7 @@
    Autor: Felipe Rodrigues - FullTime Technology
 ========================================================= */
 
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
     const containerDireito = document.getElementById('carrinho-container');
     if (containerDireito) {
         containerDireito.style.setProperty('padding-bottom', '45px', 'important');

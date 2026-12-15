@@ -40,7 +40,7 @@ async function inicializarPDV() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', inicializarPDV);
+  window.addEventListener('DOMContentLoaded', inicializarPDV);
 } else {
   inicializarPDV();
 }
@@ -100,7 +100,7 @@ function renderizarProdutos(lista = produtos) {
 
     return `
       <div class="col-md-6">
-        <div class="card produto-card shadow-sm h-100 overflow-hidden" onclick="adicionarCarrinhoPorID('${escaparHTML(idProduto)}')">
+        <div class="card produto-card shadow-sm h-100 overflow-hidden" data-ft-action="adicionarCarrinhoPorID" data-ft-arg="${escaparHTML(idProduto)}">
           <div class="row g-0 h-100 align-items-center">
             <div class="col-4 bg-light d-flex justify-content-center p-2" style="height: 100px;">
               <img src="${escaparHTML(caminhoImagem)}" class="img-fluid rounded object-fit-contain" style="max-height: 80px; max-width: 80px;" alt="${escaparHTML(p.nome || '')}" onerror="this.onerror=null;this.src=PLACEHOLDER_IMG">
@@ -328,16 +328,16 @@ function atualizarCarrinho() {
       <div class="py-2 border-bottom border-secondary-subtle" style="font-size: 0.88rem;">
         <div class="carrinho-linha">
           <div class="d-flex align-items-center me-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 fw-bold" style="font-size: 0.7rem; line-height: 1;" onclick="alterarQuantidade('${escaparHTML(i.id)}', -1)">-</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 fw-bold" style="font-size: 0.7rem; line-height: 1;" data-ft-action="alterarQuantidade" data-ft-arg="${escaparHTML(i.id)}" data-ft-arg2="-1">-</button>
             <span class="mx-2 fw-bold text-body" style="min-width: 15px; text-align: center;">${formatarQtd(i)}</span>
-            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 fw-bold" style="font-size: 0.7rem; line-height: 1;" onclick="alterarQuantidade('${escaparHTML(i.id)}', 1)">+</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 fw-bold" style="font-size: 0.7rem; line-height: 1;" data-ft-action="alterarQuantidade" data-ft-arg="${escaparHTML(i.id)}" data-ft-arg2="1">+</button>
           </div>
           <span class="carrinho-nome text-body fw-medium" title="${escaparHTML(i.nome)}">${escaparHTML(i.nome)}</span>
           <div class="carrinho-pontos"></div>
           <div class="carrinho-valores text-body">
             <small class="text-muted me-1">(${formatarQtd(i)} x R$ ${i.preco.toFixed(2).replace('.', ',')})</small>
             <span class="fw-bold text-success">R$ ${subtotal.toFixed(2).replace('.', ',')}</span>
-            <button type="button" class="btn btn-sm text-danger border-0 p-0 ms-2 fw-bold" style="font-size: 0.9rem;" onclick="removerItem('${escaparHTML(i.id)}')">✕</button>
+            <button type="button" class="btn btn-sm text-danger border-0 p-0 ms-2 fw-bold" style="font-size: 0.9rem;" data-ft-action="removerItem" data-ft-arg="${escaparHTML(i.id)}">✕</button>
           </div>
         </div>
       </div>
@@ -453,3 +453,6 @@ function finalizarVenda() {
     atualizarCamposDetalhe(null);
   }
 }
+
+window.pdvSelecionarCliente = () => abrirBuscaCliente({ onSelecionar: c => { const el = document.getElementById('pdvClienteNome'); if (el) { el.textContent = c.nomeRazao + (c.documentoFormatado ? ' (' + c.documentoFormatado + ')' : ''); el.dataset.clienteId = c.id; el.dataset.clienteDoc = c.documentoFormatado || ''; } } });
+window.pdvLimparCliente = () => { const el = document.getElementById('pdvClienteNome'); if (el) { el.textContent = 'Consumidor Final'; el.dataset.clienteId = ''; el.dataset.clienteDoc = ''; } };

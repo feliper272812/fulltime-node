@@ -5,7 +5,7 @@
    Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= */
 
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
   const { mascararCNPJ, mascararTelefone } = window.FTUtils || {};
   const inputCnpj = document.getElementById('cnpj');
   const inputTelefone = document.getElementById('telefone');

@@ -965,7 +965,7 @@ window.addEventListener('focus', draw);
 window.addEventListener('blur', draw);
 document.addEventListener('visibilitychange', draw);
 
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
   if (isClientTab) {
     setRole('rx');
     sim.postMessage({ tipo: 'cliente-pronto', origemId: myId });

@@ -30,7 +30,7 @@
 
     window.addEventListener('resize', agendarMedicao);
     window.addEventListener('load', agendarMedicao);
-    document.addEventListener('DOMContentLoaded', agendarMedicao);
+    window.addEventListener('DOMContentLoaded', agendarMedicao);
 })();
 
 let jsonData = {};

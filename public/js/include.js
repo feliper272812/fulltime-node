@@ -15,7 +15,7 @@ function loadHTML(id, url) {
     .catch(error => console.error(error));
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", () => {
   // O script tenta carregar todos, mas a validação interna garante 
   // que o fetch só aconteça se o elemento existir no HTML da página atual.
   loadHTML("header-placeholder", "header.html");

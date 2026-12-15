@@ -184,7 +184,7 @@ document.getElementById('itemDescricao').addEventListener('input', () => { formu
 document.getElementById('itemQuantidade').addEventListener('input', () => { formularioAlterado = true; });
 document.getElementById('itemValorUnitario').addEventListener('input', () => { formularioAlterado = true; });
 
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
     atualizarGradeInterface();
     document.getElementById('cliente').focus();
 });
@@ -195,3 +195,5 @@ window.addEventListener('beforeunload', event => {
         event.returnValue = '';
     }
 });
+
+window.buscarClienteOrcamento = () => abrirBuscaCliente({ termoInicial: document.getElementById('cliente')?.value || '', onSelecionar: c => { const el = document.getElementById('cliente'); if (el) el.value = c.nomeRazao; } });

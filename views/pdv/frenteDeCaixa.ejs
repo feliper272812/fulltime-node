@@ -224,8 +224,8 @@
           <input type="text" id="busca" class="form-control" style="border: 1px solid #198754 !important; box-shadow: none !important; width: 18rem !important;" placeholder="🔎 Buscar código de barras, nome..." oninput="filtrarProdutos()" onkeydown="if(event.key === 'Enter') processarCodigoBarras()">
           <input type="text" id="exibirDescricao" class="form-control bg-body-secondary text-muted" style="border: 1px solid #198754 !important; box-shadow: none !important; width: 16rem !important;" placeholder="📄 Descrição do Produto" disabled>
           <input type="text" id="exibirUnidade" class="form-control bg-body-secondary text-muted" style="border: 1px solid #198754 !important; box-shadow: none !important; width: 6rem !important;" placeholder="⚖️ UNID / Kg" disabled>
-          <button type="button" class="btn btn-outline-success" style="border: 1px solid #198754 !important; white-space: nowrap;" onclick="abrirScanner()" title="Escanear código de barras pela câmera"> 📷 Escanear </button>
-          <button type="button" class="btn btn-success" style="border: 1px solid #198754 !important; white-space: nowrap;" onclick="buscarProduto()">Buscar</button>
+          <button type="button" class="btn btn-outline-success" style="border: 1px solid #198754 !important; white-space: nowrap;" data-ft-action="abrirScanner" title="Escanear código de barras pela câmera"> 📷 Escanear </button>
+          <button type="button" class="btn btn-success" style="border: 1px solid #198754 !important; white-space: nowrap;" data-ft-action="buscarProduto">Buscar</button>
         </div>
       </div>
       <div id="listaProdutos" class="row g-2"></div>
@@ -242,8 +242,8 @@
           <strong id="pdvClienteNome" data-cliente-id="" data-cliente-doc="">Consumidor Final</strong>
         </div>
         <div class="btn-group btn-group-sm flex-shrink-0">
-          <button type="button" class="btn btn-outline-success py-0" onclick="abrirBuscaCliente({ onSelecionar: c => { const el = document.getElementById('pdvClienteNome'); el.textContent = c.nomeRazao + (c.documentoFormatado ? ' (' + c.documentoFormatado + ')' : ''); el.dataset.clienteId = c.id; el.dataset.clienteDoc = c.documentoFormatado || ''; } })">🔍 Cliente</button>
-          <button type="button" class="btn btn-outline-secondary py-0" title="Limpar cliente" onclick="const el = document.getElementById('pdvClienteNome'); el.textContent = 'Consumidor Final'; el.dataset.clienteId = ''; el.dataset.clienteDoc = '';">✖</button>
+          <button type="button" class="btn btn-outline-success py-0" data-ft-action="pdvSelecionarCliente">🔍 Cliente</button>
+          <button type="button" class="btn btn-outline-secondary py-0" title="Limpar cliente" data-ft-action="pdvLimparCliente">✖</button>
         </div>
       </div>
       <h5 class="fw-bold border-bottom pb-2">🛒 Carrinho</h5>
@@ -260,10 +260,10 @@
 
         <div class="row g-2 mt-1 mb-0">
           <div class="col-6">
-            <button class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" onclick="cancelarVenda()"> ❌ Cancelar Venda </button>
+            <button class="btn btn-outline-danger w-100 fw-bold py-2 shadow-sm" data-ft-action="cancelarVenda"> ❌ Cancelar Venda </button>
           </div>
           <div class="col-6">
-            <button class="btn btn-success w-100 fw-bold py-2 shadow-sm" onclick="finalizarVenda()"> 💳 Finalizar Venda </button>
+            <button class="btn btn-success w-100 fw-bold py-2 shadow-sm" data-ft-action="finalizarVenda"> 💳 Finalizar Venda </button>
           </div>
         </div>
       </div>

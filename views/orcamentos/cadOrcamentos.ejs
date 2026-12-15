@@ -69,24 +69,24 @@
             <div class="toolbar sticky-top bg-body pt-2 pb-2 mb-3 border-bottom shadow-sm" style="z-index:1020">
                 <div class="container-fluid d-flex flex-wrap align-items-center gap-2">
                     <% if (podeCriarOrcamento) { %>
-                        <button type="button" class="btn btn-sm btn-primary text-light" onclick="novoOrcamento()">➕ Novo</button>
+                        <button type="button" class="btn btn-sm btn-primary text-light" data-ft-action="novoOrcamento">➕ Novo</button>
                     <% } %>
                     <% if (podeSalvarFormulario) { %>
-                        <button type="button" class="btn btn-sm btn-success text-light" onclick="salvarOrcamento(event)">💾 Salvar</button>
+                        <button type="button" class="btn btn-sm btn-success text-light" data-ft-action="salvarOrcamento">💾 Salvar</button>
                     <% } %>
                     <% if (podeCriarOrcamento) { %>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limparFormulario()">🧹 Limpar</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-ft-action="limparFormulario">🧹 Limpar</button>
                     <% } %>
                     <% if (podeExportarOrcamento) { %>
-                        <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="baixarJSON()">⬇ JSON</button>
-                        <button type="button" class="btn btn-sm btn-outline-success" onclick="exportarParaCSV()">📄 CSV</button>
+                        <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" data-ft-action="baixarJSON">⬇ JSON</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" data-ft-action="exportarParaCSV">📄 CSV</button>
                     <% } %>
-                    <button type="button" class="btn btn-sm btn-dark" onclick="window.print()">🖨️ Imprimir</button>
+                    <button type="button" class="btn btn-sm btn-dark" data-ft-action="print">🖨️ Imprimir</button>
                     <a href="/orcamentos" class="btn btn-sm btn-outline-success">📋 Tabela</a>
                     <span class="badge text-bg-secondary py-2 px-2">Total de orçamentos: <strong><%= totalOrcamentosForm %></strong></span>
                     <div class="input-group input-group-sm ms-md-auto" style="max-width:380px">
                         <input id="inputOrcamentoNav" class="form-control" placeholder="Pesquisar orçamento por cliente">
-                        <button type="button" class="btn btn-outline-success" onclick="pesquisarOrcamento(event)" title="Buscar orçamento">🔍</button>
+                        <button type="button" class="btn btn-outline-success" data-ft-action="pesquisarOrcamento" title="Buscar orçamento">🔍</button>
                     </div>
                 </div>
             </div>
@@ -125,7 +125,7 @@
                                     <label class="form-label fw-semibold" for="cliente">Cliente <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamentoForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
-                                        <button type="button" class="btn btn-outline-success" onclick="abrirBuscaCliente({ termoInicial: document.getElementById('cliente').value, onSelecionar: c => { document.getElementById('cliente').value = c.nomeRazao; } })">🔍 Buscar Cliente</button>
+                                        <button type="button" class="btn btn-outline-success" data-ft-action="buscarClienteOrcamento">🔍 Buscar Cliente</button>
                                     </div>
                                 </div>
                             </div>
@@ -135,7 +135,7 @@
                             <% if (podeSalvarFormulario) { %>
                                 <div id="bloco-formulario-adicionar" class="row g-2 align-items-end p-3 rounded mb-3 bg-body-secondary border">
                                     <div class="col-md-2 col-12">
-                                        <button type="button" class="btn btn-sm btn-success w-100 fw-bold" onclick="adicionarItemNaGrade()">➕ Adicionar Item</button>
+                                        <button type="button" class="btn btn-sm btn-success w-100 fw-bold" data-ft-action="adicionarItemNaGrade">➕ Adicionar Item</button>
                                     </div>
                                     <div class="col-md-6 col-12">
                                         <label class="form-label small mb-1" for="itemDescricao">Descrição do Serviço / Item</label>

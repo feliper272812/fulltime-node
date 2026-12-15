@@ -70,12 +70,12 @@
 
             <div class="bg-body-tertiary border-bottom px-3 py-2 sticky-top" style="top: var(--navbar-height, 56px); z-index: 1010;">
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" id="btnIniciarCamera" class="btn btn-sm btn-primary fw-semibold" onclick="iniciarCamera()">🎥 1. Ligar Câmera e Microfone</button>
-                    <button type="button" id="btnMutarAudio" class="btn btn-sm btn-outline-secondary" onclick="alternarAudio()" disabled>🎤 Áudio: Ativo</button>
-                    <button type="button" id="btnPausarVideo" class="btn btn-sm btn-outline-secondary" onclick="alternarVideo()" disabled>📷 Vídeo: Ativo</button>
-                    <button type="button" id="btnNovaAba" class="btn btn-sm btn-outline-success fw-semibold" onclick="abrirAbaCliente()">🪟 Abrir Aba Cliente (Simular)</button>
+                    <button type="button" id="btnIniciarCamera" class="btn btn-sm btn-primary fw-semibold" data-ft-action="iniciarCamera">🎥 1. Ligar Câmera e Microfone</button>
+                    <button type="button" id="btnMutarAudio" class="btn btn-sm btn-outline-secondary" data-ft-action="alternarAudio" disabled>🎤 Áudio: Ativo</button>
+                    <button type="button" id="btnPausarVideo" class="btn btn-sm btn-outline-secondary" data-ft-action="alternarVideo" disabled>📷 Vídeo: Ativo</button>
+                    <button type="button" id="btnNovaAba" class="btn btn-sm btn-outline-success fw-semibold" data-ft-action="abrirAbaCliente">🪟 Abrir Aba Cliente (Simular)</button>
                     <span id="contadorSala" class="badge text-bg-secondary">Participantes: 1 (Você)</span>
-                    <button type="button" id="btnDesligar" class="btn btn-sm btn-danger ms-auto fw-semibold" onclick="encerrarChamada()" disabled>❌ Encerrar Tudo</button>
+                    <button type="button" id="btnDesligar" class="btn btn-sm btn-danger ms-auto fw-semibold" data-ft-action="encerrarChamada" disabled>❌ Encerrar Tudo</button>
                 </div>
             </div>
             <div class="card-body pt-3">
@@ -106,9 +106,9 @@
                                 <span class="text-body-secondary small">Automático em abas locais</span>
                             </div>
                             <div class="input-group input-group-sm">
-                                <button type="button" id="btnCriarOferta" class="btn btn-success text-nowrap" onclick="criarOferta()" disabled>📤 Gerar Convite</button>
+                                <button type="button" id="btnCriarOferta" class="btn btn-success text-nowrap" data-ft-action="criarOferta" disabled>📤 Gerar Convite</button>
                                 <input type="text" id="txtOferta" class="form-control font-monospace" placeholder="Código do convite (clique novamente para +1 pessoa)..." readonly>
-                                <button type="button" class="btn btn-outline-success text-nowrap" onclick="copiarTexto('txtOferta')">📋 Copiar</button>
+                                <button type="button" class="btn btn-outline-success text-nowrap" data-ft-copy="#txtOferta">📋 Copiar</button>
                             </div>
                         </div>
 
@@ -118,9 +118,9 @@
                                 <span class="text-body-secondary small">Cole convite ou resposta</span>
                             </div>
                             <div class="input-group input-group-sm">
-                                <button type="button" id="btnProcessarSinal" class="btn btn-primary text-nowrap" onclick="processarSinalRemoto()" disabled>⚡ Conectar / Responder</button>
+                                <button type="button" id="btnProcessarSinal" class="btn btn-primary text-nowrap" data-ft-action="processarSinalRemoto" disabled>⚡ Conectar / Responder</button>
                                 <input type="text" id="txtResposta" class="form-control font-monospace" placeholder="Cole aqui o código recebido...">
-                                <button type="button" class="btn btn-outline-primary text-nowrap" onclick="copiarTexto('txtResposta')">📋 Copiar</button>
+                                <button type="button" class="btn btn-outline-primary text-nowrap" data-ft-copy="#txtResposta">📋 Copiar</button>
                             </div>
                         </div>
                     </div>
