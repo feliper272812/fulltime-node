@@ -1,13 +1,9 @@
 ---
 name: distribuir-usb-fulltime
-description: Distribui arquivos validados entre C:\Projetos\fulltime-* e o pendrive D:\dev\fulltime-* sem criar duplicidades.
+description: Sincroniza e audita via SHA-256 os projetos entre C:\Projetos e D:\dev usando sincronizar_pendrive.bat.
 ---
+# Skill: Distribuição Controlada PC <-> Pendrive USB (D:\dev)
 
-# Skill: Distribuição Controlada PC ↔ Pendrive USB (D:\dev)
-
-Use esta skill sempre que sincronizar código, skills ou configurações entre o PC (`C:\Projetos`) e o pendrive (`D:\dev`).
-
-## Regras Obrigatórias
-1. **Destino único no pendrive:** Sincronizar **apenas** para `D:\dev\fulltime-*` (e `D:\dev\nginx` para `nginx.conf` e `503.html`). Nunca criar `D:\Projetos`.
-2. **Exclusões obrigatórias:** Ignorar `node_modules`, `.git`, `logs`, `.tmp-backups`, `*.bak` e `.env` ao espelhar arquivos.
-3. **Verificação:** Confirmar existência da unidade `D:\dev` antes de iniciar a cópia.
+1. **Ferramenta Oficial:** Execute `C:\Projetos\sincronizar_pendrive.bat` (suporta `-CheckOnly`, `-Reverso`, `-Projeto <nome>`, `-SemEnv` e `-Help`).
+2. **Escopo:** Sincroniza `fulltime-core`, `fulltime-node`, `fulltime-ERP`, `fulltime-apps`, `.vscode`, `.env`, `nginx/` e scripts da raiz para `D:\dev`, ignorando `node_modules`, `.git` e `logs`.
+3. **Integridade:** Valida automaticamente via hash SHA-256 ao final da cópia.

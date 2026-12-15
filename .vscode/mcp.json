@@ -5,6 +5,8 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
+        "${workspaceFolder}/..",
+        "${workspaceFolder}/../fulltime-core",
         "${workspaceFolder}/../fulltime-node",
         "${workspaceFolder}/../fulltime-ERP",
         "${workspaceFolder}/../fulltime-apps"

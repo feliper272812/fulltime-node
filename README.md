@@ -1,4 +1,4 @@
-﻿# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
+# 🌐 FullTime Node — Arquitetura Portável (NGINX + Cluster Node.js + MySQL)
 
 Uma aplicação web full‑stack portável, multiplataforma e não bloqueante projetada para rodar diretamente em pendrive, armazenamento local, **Linux (Debian/MATE)** ou **Android (Termux)** sem exigir privilégios de administrador, combinando:
 
@@ -488,10 +488,17 @@ Scripts de migração de dados legados (JSON → MySQL):
 
 ## 📚 Documentação Complementar
 
+### Documentação Específica do Módulo
 - [Manual de Configuração de Hosts Remotos](./Docs/MANUAL-HOSTS-REMOTOS.md)
 - [Guia Node.js no Android (Termux)](./Docs/guia-nodejs-android-termux.md)
 - [Configuração de DNS](./Docs/DNS.md)
 
+### Documentação Central do Ecossistema (`fulltime-core`)
+- [01 — Arquitetura Core OOP e Modelo Cliente-Servidor Moderno](https://github.com)
+- [02 — Barramento Central de Eventos DOM e Padrões de UI](https://github.com)
+- [03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda](https://github.com)
+- [04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs](https://github.com)
+- [05 — Stack Tecnológica e Ecossistema Multiplataforma](https://github.com)
 ---
 
 ## 🤝 Contribuindo
