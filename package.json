@@ -34,7 +34,7 @@
                          "pino-http":  "^11.0.0",
                          "pino-roll":  "^4.0.0",
                          "sanitize-html":  "^2.18.2",
-                         "fulltime-core":  "github:feliper272812/fulltime-core#main"
+                         "fulltime-core": "file:../fulltime-core"
                      },
     "devDependencies":  {
                             "nodemon":  "^3.1.11",

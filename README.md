@@ -517,3 +517,20 @@ Este projeto é Software Livre desenvolvido por **Felipe de Oliveira Rodrigues**
 
 > **Importante:** qualquer modificação, distribuição ou implantação em rede deve manter o código‑fonte completo aberto sob os mesmos termos da AGPL‑v3.
 
+## Arquitetura Modular (Hub-and-Spoke)
+
+Este projeto segue a arquitetura modular distribuida **Hub-and-Spoke** da **FullTime Technology**, garantindo independencia entre os satelites e centralizacao no nucleo (@fulltime/core):
+
+```text
+C:\Projetos\ (ou D:\dev\ ou ~/projetos/)
+ â”œâ”€â”€ fulltime-core/       <-- NUCLEO OBRIGATORIO (Hub: FullTimeServer, FTDomBus, Middlewares, Assets base)
+ â”œâ”€â”€ fulltime-ERP/        <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
+ â”œâ”€â”€ fulltime-apps/       <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
+ â””â”€â”€ fulltime-node/       <-- SUITE COMPLETA (depende de ../fulltime-core e agrega os modulos)
+```
+
+### Regras de IndependÃªncia Modular
+* **DependÃªncia Local:** Cada satÃ©lite importa o nÃºcleo via "@fulltime/core": "file:../fulltime-core" no package.json.
+* **Isolamento entre SatÃ©lites:** SatÃ©lites (ulltime-ERP, ulltime-apps, ulltime-node) nunca importam arquivos diretamente uns dos outros.
+* **ResoluÃ§Ã£o em Cascata:** O servidor busca views e arquivos estÃ¡ticos primeiro no satÃ©lite ativo e, como fallback, no ulltime-core.
+* **DocumentaÃ§Ã£o Central:** Consulte os guias tÃ©cnicos completos em ../fulltime-core/Docs/ (ou no repositÃ³rio ulltime-core/Docs).

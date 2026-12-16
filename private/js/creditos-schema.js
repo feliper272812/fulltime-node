@@ -35,7 +35,7 @@ const APOIADORES_INICIAIS = [
   {
     nome: 'ASL - Associação Software Livre',
     descricao: 'Entidade referência na promoção, difusão e fortalecimento da cultura do Software Livre, incentivando o desenvolvimento colaborativo, o conhecimento aberto e a liberdade tecnológica.',
-    logotipo: '',
+    logotipo: '/images/Logotipos/asl.png',
     ordem: 2
   },
   {
