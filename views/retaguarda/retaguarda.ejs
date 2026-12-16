@@ -35,7 +35,7 @@ Tema:
     </style>
 </head>
 <body class="d-flex flex-column">
-    <%- include('../partials/navbar') %>
+    <%- include('../partials/nav-sistema') %>
     <% const usuarioRetaguarda = (typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null; %>
     <main class="container-fluid retaguarda-stage">
         <section class="text-center" aria-labelledby="tituloRetaguarda">
@@ -49,7 +49,7 @@ Tema:
                 Bem-vindo<% if (usuarioRetaguarda) { %>, <%= usuarioRetaguarda.usuario %><% } %>
             </p>
         </section>
-        <%- include('../partials/grid-arquitetura-3x3') %>
+        <%- include('partials/grid-arquitetura-3x3') %>
     </main>
     <%- include('../partials/footer') %>
 

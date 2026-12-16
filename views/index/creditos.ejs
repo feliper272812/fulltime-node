@@ -52,9 +52,11 @@
                     <div class="collapse mb-4" id="collapseNovo">
                         <form id="form-novo-credito" action="/creditos" method="POST" class="border rounded-3 p-3 bg-body-tertiary">
                             <input type="hidden" name="logoDataUrl" id="novo-logo-dataurl">
+                    <input type="hidden" name="logoNomeOriginal" value="">
                             <div class="row g-3">
                                 <div class="col-md-5"><label class="form-label fw-semibold small" for="novo-nome">Nome *</label><input type="text" class="form-control form-control-sm" id="novo-nome" name="nome" required></div>
-                                <div class="col-md-5"><label class="form-label fw-semibold small" for="novo-logo-file">Logotipo (Procurar Imagem)</label><input type="file" class="form-control form-control-sm" id="novo-logo-file" accept="image/*"></div>
+                                <div class="col-md-5"><label class="form-label fw-semibold small" for="novo-logo-file">Logotipo (Procurar Imagem)</label><input type="file" class="form-control form-control-sm" id="novo-logo-file" accept="image/*">
+                    <div class="form-text text-info-emphasis"><i class="bi bi-info-circle"></i> O logotipo enviado será salvo automaticamente na pasta central <code>/images/Logotipos/</code> do ecossistema, substituindo o arquivo anterior no servidor.</div></div>
                                 <div class="col-md-2"><label class="form-label fw-semibold small" for="novo-ordem">Ordem</label><input type="number" class="form-control form-control-sm" id="novo-ordem" name="ordem" value="<%= lista.length + 1 %>"></div>
                                 <div class="col-md-9"><label class="form-label fw-semibold small" for="novo-descricao">Descrição (exibida justificada) *</label><textarea class="form-control form-control-sm" id="novo-descricao" name="descricao" rows="3" required></textarea></div>
                                 <div class="col-md-3 d-flex align-items-center justify-content-center border rounded bg-body p-2"><img id="novo-logo-preview" src="" alt="Prévia" class="d-none" style="max-height:70px;max-width:100%"><span id="novo-logo-placeholder" class="small text-body-secondary">Sem imagem</span></div>
@@ -101,8 +103,10 @@
                     <div class="modal-header bg-primary text-white"><h5 class="modal-title">Editar Apoiador</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
                     <div class="modal-body">
                         <input type="hidden" name="logoDataUrl" id="editar-logo-dataurl">
+                    <input type="hidden" name="logoNomeOriginal" value="">
                         <div class="mb-2"><label class="form-label fw-semibold small">Nome *</label><input type="text" class="form-control form-control-sm" id="editar-nome" name="nome" required></div>
-                        <div class="mb-2"><label class="form-label fw-semibold small">Logotipo (Procurar Imagem)</label><input type="file" class="form-control form-control-sm" id="editar-logo-file" accept="image/*"></div>
+                        <div class="mb-2"><label class="form-label fw-semibold small">Logotipo (Procurar Imagem)</label><input type="file" class="form-control form-control-sm" id="editar-logo-file" accept="image/*">
+                    <div class="form-text text-info-emphasis"><i class="bi bi-info-circle"></i> O logotipo enviado será salvo automaticamente na pasta central <code>/images/Logotipos/</code> do ecossistema, substituindo o arquivo anterior no servidor.</div></div>
                         <div class="mb-2 text-center border rounded p-2 bg-body-tertiary"><img id="editar-logo-preview" src="" alt="Prévia" class="d-none" style="max-height:65px"><span id="editar-logo-placeholder" class="small text-body-secondary">Sem logotipo</span></div>
                         <div class="mb-2"><label class="form-label fw-semibold small">Ordem</label><input type="number" class="form-control form-control-sm" id="editar-ordem" name="ordem"></div>
                         <div><label class="form-label fw-semibold small">Descrição *</label><textarea class="form-control form-control-sm" id="editar-descricao" name="descricao" rows="3" required></textarea></div>

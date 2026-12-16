@@ -26,7 +26,7 @@ const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
 const { inicializarTabelaCreditos } = require('../private/js/creditos-schema');
 
 const router = express.Router();
-const UPLOAD_DIR = path.resolve(__dirname, '..', 'public', 'images', 'Logotipos');
+const coreLogosDir = path.resolve(__dirname, '..', '..', 'fulltime-core', 'public', 'images', 'Logotipos'); const UPLOAD_DIR = require('fs').existsSync(coreLogosDir) ? coreLogosDir : path.resolve(__dirname, '..', 'public', 'images', 'Logotipos');
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MIME_EXT = {
   'image/png': '.png',
@@ -36,7 +36,7 @@ const MIME_EXT = {
   'image/svg+xml': '.svg'
 };
 
-async function salvarLogotipoDataUrl(dataUrl) {
+async function salvarLogotipoDataUrl(dataUrl, nomeOriginal = "") {
   if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return null;
   const match = /^data:(image\/(?:png|jpeg|webp|gif|svg\+xml));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(dataUrl);
   if (!match) throw new Error('Formato de imagem inválido. Utilize PNG, JPG, WebP, GIF ou SVG.');
@@ -49,7 +49,7 @@ async function salvarLogotipoDataUrl(dataUrl) {
 
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const ext = MIME_EXT[mime] || '.png';
-  const fileName = `apoiador-${Date.now()}-${randomBytes(4).toString('hex')}${ext}`;
+  const baseLimpa = path.basename(String(nomeOriginal || ""), path.extname(String(nomeOriginal || ""))).replace(/[^a-zA-Z0-9._-]/g, "_"); const fileName = baseLimpa ? `${baseLimpa}${ext}` : `apoiador-${Date.now()}${ext}`;
   await fs.writeFile(path.join(UPLOAD_DIR, fileName), buffer);
   return `/images/Logotipos/${fileName}`;
 }
@@ -103,7 +103,7 @@ router.post('/', exigirAutenticacao, exigirPermissao('creditos', 'criar'), async
       return res.redirect('/creditos?erro=' + encodeURIComponent('Preencha o nome e a descrição do apoiador.'));
     }
 
-    const caminhoLogo = await salvarLogotipoDataUrl(logoDataUrl);
+    const caminhoLogo = await salvarLogotipoDataUrl(logoDataUrl, req.body.logoNomeOriginal);
     await pool.query(
       'INSERT INTO creditos (nome, descricao, logotipo, ordem) VALUES (?, ?, ?, ?)',
       [nome, descricao, caminhoLogo, ordem]
@@ -135,7 +135,7 @@ router.post('/:id/editar', exigirAutenticacao, exigirPermissao('creditos', 'edit
 
     let caminhoLogo = rows[0].logotipo;
     if (logoDataUrl && logoDataUrl.startsWith('data:image/')) {
-      const novoLogo = await salvarLogotipoDataUrl(logoDataUrl);
+      const novoLogo = await salvarLogotipoDataUrl(logoDataUrl, req.body.logoNomeOriginal);
       await removerArquivoLogotipo(caminhoLogo);
       caminhoLogo = novoLogo;
     }

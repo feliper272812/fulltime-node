@@ -154,7 +154,7 @@ function jsonError(res, status, message) {
 }
 
 function registerMarkdownEditorRoutes(app, { exigirAutenticacao, projectDir }) {
-  const readmeDir = path.resolve(projectDir, 'ReadMe');
+  const coreDocs = path.resolve(projectDir, '..', 'fulltime-core', 'Docs'); const readmeDir = require('fs').existsSync(coreDocs) ? coreDocs : path.resolve(projectDir, 'ReadMe');
   const assetsDir = path.join(readmeDir, 'assets');
 
   app.get('/markdown-editor', exigirAutenticacao, async (req, res) => {
