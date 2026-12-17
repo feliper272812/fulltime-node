@@ -50,8 +50,8 @@
         <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/apresentador') ? ' active fw-semibold' : '' %>" href="/apresentador">Apresentação</a></li>
         <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/conversor-webm-mp4') ? ' active fw-semibold' : '' %>" href="/conversor-webm-mp4">Conversor</a></li>
         <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/pdv') ? ' active fw-semibold' : '' %>" href="/pdv">PDV</a></li>
-        <% if (usuarioNav && (usuarioNav.perfil === 'admin' || (typeof temPermissao === 'function' && (temPermissao('administracao', 'visualizar') || temPermissao('retaguarda', 'visualizar'))))) { %>
-        <li class="nav-item"><a class="nav-link text-light<%= (rotaAtual.startsWith('/administracao') || rotaAtual.startsWith('/retaguarda')) ? ' active fw-semibold' : '' %>" href="/administracao">Administração</a></li>
+        <% if (usuarioNav && (usuarioNav.perfil === 'admin' || (typeof temPermissao === 'function' && temPermissao('retaguarda', 'visualizar')))) { %>
+        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/retaguarda') ? ' active fw-semibold' : '' %>" href="/retaguarda">Retaguarda</a></li>
         <% } %>
         <% if (usuarioNav && (usuarioNav.perfil === 'admin' || (typeof temPermissao === 'function' && temPermissao('creditos', 'visualizar')))) { %>
           <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/creditos') ? ' active fw-semibold' : '' %>" href="/creditos">Créditos</a></li>

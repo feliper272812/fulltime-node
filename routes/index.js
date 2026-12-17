@@ -185,8 +185,7 @@ router.get('/logout', (req, res) => {
 
 // Rotas de telas gerais do sistema
 router.get('/index-sistema', exigirAutenticacao, (req, res) => res.render('index/index-sistema'));
-router.get('/administracao', exigirAutenticacao, (req, res) => res.render('administracao/administracao', { rotaAtual: '/administracao' }));
-router.get('/retaguarda', (req, res) => res.redirect(301, '/administracao'));
+router.get('/retaguarda', exigirAutenticacao, (req, res) => res.render('retaguarda/retaguarda'));
 router.get('/terra', exigirAutenticacao, async (req, res) => res.render('index/index-terra', { vitrine: await obterVitrinePorSlug('terra') }));
 
 // Rotas institucionais e perfis (views/institucional/)
