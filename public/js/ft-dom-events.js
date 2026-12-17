@@ -52,6 +52,36 @@
     }
   }
 
+  class ActionPlugin extends FTDomPlugin {
+    constructor() { super('action'); }
+    handle(evento, alvo) {
+      if (evento.type !== 'click') return;
+      const acao = alvo.getAttribute('data-ft-action');
+      if (!acao) return;
+
+      if (acao === 'print') { window.print(); return; }
+      if (acao === 'click-target') {
+        const seletor = alvo.getAttribute('data-ft-target');
+        const destino = seletor ? document.querySelector(seletor) : null;
+        if (destino) destino.click();
+        return;
+      }
+
+      const fn = window[acao];
+      if (typeof fn === 'function') {
+        const arg = alvo.getAttribute('data-ft-arg');
+        const arg2 = alvo.getAttribute('data-ft-arg2');
+        if (arg !== null && arg2 !== null) {
+          fn(arg, Number.isNaN(Number(arg2)) ? arg2 : Number(arg2), evento, alvo);
+        } else if (arg !== null) {
+          fn(arg, evento, alvo);
+        } else {
+          fn(evento, alvo);
+        }
+      }
+    }
+  }
+
   class FTDomBus {
     #plugins = new Map();
     #listeners = new Map();
@@ -94,7 +124,8 @@
   const bus = new FTDomBus()
     .registrarPlugin('data-ft-mask', new MaskPlugin())
     .registrarPlugin('data-ft-confirm', new ConfirmPlugin())
-    .registrarPlugin('data-ft-copy', new CopyPlugin());
+    .registrarPlugin('data-ft-copy', new CopyPlugin())
+    .registrarPlugin('data-ft-action', new ActionPlugin());
 
   bus.iniciar();
   window.FTDom = bus;
