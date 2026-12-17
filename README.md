@@ -489,16 +489,8 @@ Scripts de migração de dados legados (JSON → MySQL):
 ## 📚 Documentação Complementar
 
 ### Documentação Específica do Módulo
-- [Manual de Configuração de Hosts Remotos](./Docs/MANUAL-HOSTS-REMOTOS.md)
-- [Guia Node.js no Android (Termux)](./Docs/guia-nodejs-android-termux.md)
-- [Configuração de DNS](./Docs/DNS.md)
 
-### Documentação Central do Ecossistema (`ffulltime-core`)
-- [01 — Arquitetura Core OOP e Modelo Cliente-Servidor Moderno](https://github.com)
-- [02 — Barramento Central de Eventos DOM e Padrões de UI](https://github.com)
-- [03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda](https://github.com)
-- [04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs](https://github.com)
-- [05 — Stack Tecnológica e Ecossistema Multiplataforma](https://github.com)
+### Documentação Central do Ecossistema (`fulltime-core`)
 ---
 
 ## 🤝 Contribuindo
@@ -523,30 +515,42 @@ Este projeto segue a arquitetura modular distribuida **Hub-and-Spoke** da **Full
 
 ```text
 C:\Projetos\ (ou D:\dev\ ou ~/projetos/)
- â”œâ”€â”€ ffulltime-core/       <-- NUCLEO OBRIGATORIO (Hub: FullTimeServer, FTDomBus, Middlewares, Assets base)
- â”œâ”€â”€ fulltime-ERP/        <-- SATELITE INDEPENDENTE (depende APENAS de ../ffulltime-core)
- â”œâ”€â”€ fulltime-apps/       <-- SATELITE INDEPENDENTE (depende APENAS de ../ffulltime-core)
- â””â”€â”€ fulltime-node/       <-- SUITE COMPLETA (depende de ../ffulltime-core e agrega os modulos)
+ â”œâ”€â”€ fulltime-core/       <-- NUCLEO OBRIGATORIO (Hub: FullTimeServer, FTDomBus, Middlewares, Assets base)
+ â”œâ”€â”€ fulltime-ERP/        <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
+ â”œâ”€â”€ fulltime-apps/       <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
+ â””â”€â”€ fulltime-node/       <-- SUITE COMPLETA (depende de ../fulltime-core e agrega os modulos)
 ```
 
 ### Regras de IndependÃªncia Modular
-* **DependÃªncia Local:** Cada satÃ©lite importa o nÃºcleo via "@fulltime/core": "file:../ffulltime-core" no package.json.
+* **DependÃªncia Local:** Cada satÃ©lite importa o nÃºcleo via "@fulltime/core": "file:../fulltime-core" no package.json.
 * **Isolamento entre SatÃ©lites:** SatÃ©lites (fulltime-ERP, fulltime-apps, fulltime-node) nunca importam arquivos diretamente uns dos outros.
-* **ResoluÃ§Ã£o em Cascata:** O servidor busca views e arquivos estÃ¡ticos primeiro no satÃ©lite ativo e, como fallback, no ffulltime-core.
-* **DocumentaÃ§Ã£o Central:** Consulte os guias tÃ©cnicos completos em ../ffulltime-core/Docs/ (ou no repositÃ³rio ffulltime-core/Docs).
+* **ResoluÃ§Ã£o em Cascata:** O servidor busca views e arquivos estÃ¡ticos primeiro no satÃ©lite ativo e, como fallback, no fulltime-core.
+* **DocumentaÃ§Ã£o Central:** Consulte os guias tÃ©cnicos completos em ../fulltime-core/Docs/ (ou no repositÃ³rio fulltime-core/Docs).
 
 ## Documentação Centralizada no Hub (fulltime-core)
 
 Os documentos de arquitetura, segurança, operação e manuais compartilhados estão centralizados no repositório núcleo (**Hub**):
 
-- [01 — Arquitetura Core OOP e Hub-and-Spoke](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/01-ARQUITETURA-CORE-OOP.md)
-- [02 — Barramento Central de Eventos DOM (FTDomBus)](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/02-BARRAMENTO-DOM-FRONTEND.md)
-- [03 — Segurança, Controle de Acesso (RBAC) e Retaguarda](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/03-SEGURANCA-E-PERMISSOES.md)
-- [04 — Orquestração de Ambiente e Isolamento de PIDs](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/04-ORQUESTRACAO-E-PARAMETRIZACAO.md)
-- [06 — Reanálise Arquitetural e Modelo OSI](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/06-REANALISE-ARQUITETURAL-E-ENGENHARIA.md)
-- [07 — API GraphQL Centralizada](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/07-API-GRAPHQL-MYSQL.md)
-- [12 — Catálogo de Scripts Autômatos](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/12-CATALOGO-SCRIPTS-AUTOMATOS.md)
-- [13 — Manual Completo de Instalação](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/13-MANUAL-INSTALACAO.md)
-- [14 — Manual de Implementação e Desenvolvimento](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/14-MANUAL-IMPLEMENTACAO-E-DESENVOLVIMENTO.md)
-- [15 — Desempenho, Eficiência e Otimização](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/15-DESEMPENHO-E-OTIMIZACAO.md)
-- [Guia Node.js e Android Termux](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/guia-nodejs-android-termux.md) | [DNS](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/DNS.md) | [Hosts Remotos](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/MANUAL-HOSTS-REMOTOS.md) | [Skills e MCPs](https://github.com/feliper272812/ffulltime-core/blob/main/Docs/MANUAL-SKILLS-MCPS.md)
+ | [DNS](https://github.com/feliper272812/fulltime-core/blob/main/Docs/DNS.md) | [Hosts Remotos](https://github.com/feliper272812/fulltime-core/blob/main/Docs/MANUAL-HOSTS-REMOTOS.md) | [Skills e MCPs](https://github.com/feliper272812/fulltime-core/blob/main/Docs/MANUAL-SKILLS-MCPS.md)
+
+## Documentação Técnica Centralizada (ulltime-core/Docs)
+
+- [01 — Arquitetura Core OOP e Hub-and-Spoke](https://github.comfeliper272812/fulltime-core/blob/main/Docs/01-ARQUITETURA-CORE-OOP.md)
+- [02 — Barramento Central de Eventos DOM (FTDomBus)](https://github.comfeliper272812/fulltime-core/blob/main/Docs/02-BARRAMENTO-DOM-FRONTEND.md)
+- [03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda](https://github.comfeliper272812/fulltime-core/blob/main/Docs/03-SEGURANCA-E-PERMISSOES.md)
+- [04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs](https://github.comfeliper272812/fulltime-core/blob/main/Docs/04-ORQUESTRACAO-E-PARAMETRIZACAO.md)
+- [05 — Stack Tecnológica e Ecossistema Multiplataforma](https://github.comfeliper272812/fulltime-core/blob/main/Docs/05-STACK-TECNOLOGICA-E-ECOSISTEMA.md)
+- [06 — Reanálise Arquitetural, Modelo OSI e Engenharia de Software](https://github.comfeliper272812/fulltime-core/blob/main/Docs/06-REANALISE-ARQUITETURAL-E-ENGENHARIA.md)
+- [07 — API GraphQL Centralizada (Node.js + MySQL)](https://github.comfeliper272812/fulltime-core/blob/main/Docs/07-API-GRAPHQL-MYSQL.md)
+- [08 — Ambiente Portátil Multiplataforma](https://github.comfeliper272812/fulltime-core/blob/main/Docs/08-AMBIENTE-PORTAVEL-MULTIPLATAFORMA.md)
+- [09 — Ambiente IDE (VS Code) e Ferramentas de IA](https://github.comfeliper272812/fulltime-core/blob/main/Docs/09-AMBIENTE-IDE-VSCODE-E-IA.md)
+- [10 — Configuração de APIs Gratuitas](https://github.comfeliper272812/fulltime-core/blob/main/Docs/10-CONFIGURACAO-APIS-GRATUITAS.md)
+- [11 — Prompts e Regras do Projeto](https://github.comfeliper272812/fulltime-core/blob/main/Docs/11-PROMPTS-E-REGRAS-PROJETO.md)
+- [12 — Catálogo de Scripts Autômatos](https://github.comfeliper272812/fulltime-core/blob/main/Docs/12-CATALOGO-SCRIPTS-AUTOMATOS.md)
+- [13 — Manual Completo de Instalação](https://github.comfeliper272812/fulltime-core/blob/main/Docs/13-MANUAL-INSTALACAO.md)
+- [14 — Manual de Implementação e Desenvolvimento](https://github.comfeliper272812/fulltime-core/blob/main/Docs/14-MANUAL-IMPLEMENTACAO-E-DESENVOLVIMENTO.md)
+- [15 — Desempenho, Eficiência e Otimização](https://github.comfeliper272812/fulltime-core/blob/main/Docs/15-DESEMPENHO-E-OTIMIZACAO.md)
+- [Guia Node.js no Android (Termux)](https://github.comfeliper272812/fulltime-core/blob/main/Docs/guia-nodejs-android-termux.md)
+- [Configuração de DNS](https://github.comfeliper272812/fulltime-core/blob/main/Docs/DNS.md)
+- [Manual de Configuração de Hosts Remotos](https://github.comfeliper272812/fulltime-core/blob/main/Docs/MANUAL-HOSTS-REMOTOS.md)
+- [Manual de Skills e MCPs](https://github.comfeliper272812/fulltime-core/blob/main/Docs/MANUAL-SKILLS-MCPS.md)
