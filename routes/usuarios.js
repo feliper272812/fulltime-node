@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: routes/usuarios.js
 
    ROTAS DE CRUD, PERFIS E MATRIZ DE PERMISSÕES POR DEPARTAMENTO
@@ -40,7 +40,7 @@ const LABELS_DEPARTAMENTOS = {
   orcamentos: 'Orçamentos',
   ordens_servico: 'Ordens de Serviço',
   financeiro: 'Financeiro',
-  retaguarda: 'Retaguarda',
+  administracao: 'Administração',
   usuarios: 'Usuários',
   empresa: 'Empresa',
   creditos: 'Créditos (Apoiadores)'
