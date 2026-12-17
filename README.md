@@ -486,12 +486,6 @@ Scripts de migração de dados legados (JSON → MySQL):
 
 ---
 
-## 📚 Documentação Complementar
-
-### Documentação Específica do Módulo
-
-### Documentação Central do Ecossistema (`fulltime-core`)
----
 
 ## 🤝 Contribuindo
 
@@ -527,13 +521,8 @@ C:\Projetos\ (ou D:\dev\ ou ~/projetos/)
 * **ResoluÃ§Ã£o em Cascata:** O servidor busca views e arquivos estÃ¡ticos primeiro no satÃ©lite ativo e, como fallback, no fulltime-core.
 * **DocumentaÃ§Ã£o Central:** Consulte os guias tÃ©cnicos completos em ../fulltime-core/Docs/ (ou no repositÃ³rio fulltime-core/Docs).
 
-## Documentação Centralizada no Hub (fulltime-core)
 
-Os documentos de arquitetura, segurança, operação e manuais compartilhados estão centralizados no repositório núcleo (**Hub**):
-
- | [DNS](https://github.com/feliper272812/fulltime-core/blob/main/Docs/DNS.md) | [Hosts Remotos](https://github.com/feliper272812/fulltime-core/blob/main/Docs/MANUAL-HOSTS-REMOTOS.md) | [Skills e MCPs](https://github.com/feliper272812/fulltime-core/blob/main/Docs/MANUAL-SKILLS-MCPS.md)
-
-## Documentação Técnica Centralizada (ulltime-core/Docs)
+## Documentação Técnica Centralizada (fulltime-core/Docs)
 
 - [01 — Arquitetura Core OOP e Hub-and-Spoke](https://github.comfeliper272812/fulltime-core/blob/main/Docs/01-ARQUITETURA-CORE-OOP.md)
 - [02 — Barramento Central de Eventos DOM (FTDomBus)](https://github.comfeliper272812/fulltime-core/blob/main/Docs/02-BARRAMENTO-DOM-FRONTEND.md)
