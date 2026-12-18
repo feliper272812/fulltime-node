@@ -30,7 +30,7 @@ async function carregarVitrineSegura(req, slug) {
   }
 }
 
-router.get('/index-sistema', exigirAutenticacao, (req, res) => res.render('index/index-sistema', { pageTitle: 'Sistema | FullTime Technology' }));
+router.get('/index-sistema', exigirAutenticacao, (req, res) => res.redirect('/?contexto=apps'));
 router.get('/terra', exigirAutenticacao, async (req, res) => res.render('index/index-terra', { pageTitle: 'Planeta Terra | FullTime Technology', vitrine: await carregarVitrineSegura(req, 'terra') }));
 router.get('/fulltime', exigirAutenticacao, async (req, res) => res.render('institucional/index-fulltime', { pageTitle: 'FullTime Technology | Institucional', vitrine: await carregarVitrineSegura(req, 'fulltime') }));
 router.get('/gabriel-constantino', exigirAutenticacao, async (req, res) => res.render('institucional/gabriel-constantino', { pageTitle: 'Gabriel Constantino | Institucional', vitrine: await carregarVitrineSegura(req, 'gabriel-constantino') }));
