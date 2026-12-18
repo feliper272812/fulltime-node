@@ -4,7 +4,7 @@
    ========================================================= */
 const test = require('node:test');
 const assert = require('node:assert');
-const { exigirPerfil } = require('../private/js/shared');
+const { exigirPerfil } = require('@fulltime/core/private/js/shared');
 
 // Helper para simular req, res e next do Express exatamente como o shared.js espera
 function criarMockExpress({ perfil = null, acceptsJson = false, originalUrl = '/clientes/pf/novo' } = {}) {

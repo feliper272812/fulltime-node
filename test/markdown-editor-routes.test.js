@@ -21,7 +21,7 @@ async function createEditorServer(t) {
 
   const app = express();
   app.set('view engine', 'ejs');
-  app.set('views', path.join(__dirname, '..', 'views'));
+  app.set('views', [path.join(__dirname, '..', 'views'), path.join(path.dirname(require.resolve('@fulltime/core/package.json')), 'views')]);
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use((req, res, next) => {

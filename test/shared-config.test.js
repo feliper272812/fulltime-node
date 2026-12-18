@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const projectDir = path.join(__dirname, '..');
 const configScript = `
-  const { dbConfig, DB_NAME } = require('./private/js/shared');
+  const { dbConfig, DB_NAME } = require('@fulltime/core/private/js/shared');
   process.stdout.write(JSON.stringify({
     host: dbConfig.host,
     port: dbConfig.port,

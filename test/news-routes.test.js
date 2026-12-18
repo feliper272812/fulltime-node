@@ -72,7 +72,7 @@ test('renders the MySQL edition in the newspaper preview and redirects legacy pr
   };
   const app = express();
   app.set('view engine', 'ejs');
-  app.set('views', path.join(__dirname, '..', 'views'));
+  app.set('views', [path.join(__dirname, '..', 'views'), path.join(path.dirname(require.resolve('@fulltime/core/package.json')), 'views')]);
   app.use((req, res, next) => {
     res.locals.usuarioLogado = null;
     next();

@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: test/ax-routes.test.js
    Testes automatizados das rotas Agent Experience (AX)
    Autor: Felipe Rodrigues - FullTime Technology
@@ -8,7 +8,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const http = require('node:http');
-const { pool } = require('../private/js/shared');
+const { pool } = require('@fulltime/core/private/js/shared');
 
 describe('Rotas Agent Experience (/api/ax)', () => {
   let server;
@@ -20,7 +20,7 @@ describe('Rotas Agent Experience (/api/ax)', () => {
     tokenAnterior = process.env.AX_AGENT_TOKEN;
     process.env.AX_AGENT_TOKEN = tokenTeste;
 
-    const axRoutes = require('../routes/axRoutes');
+    const axRoutes = require('@fulltime/core/routes/axRoutes');
     const app = express();
     app.use('/api/ax', axRoutes);
 

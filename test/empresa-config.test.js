@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { EMPRESA_FULLTIME_PADRAO } = require('../private/js/empresa-schema');
+const { EMPRESA_FULLTIME_PADRAO } = require('@fulltime/core/private/js/empresa-schema');
 const {
   sincronizarEnvEmpresa,
   obterEmpresaAtiva,
@@ -17,7 +17,7 @@ const {
   salvarEmpresa,
   ativarEmpresaPorId,
   limparCacheEmpresa
-} = require('../private/js/empresa-config');
+} = require('@fulltime/core/private/js/empresa-config');
 
 test('sincronizarEnvEmpresa atualiza apenas as chaves EMPRESA_* preservando o restante do .env', () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fulltime-env-'));
@@ -128,7 +128,7 @@ test('empresa-config garante registro #1 FullTime Technology, permite cadastrar 
   const envTemp = path.join(tempDir, '.env');
   fs.writeFileSync(envTemp, 'NODE_ENV=test\r\n', 'utf8');
 
-  limparCacheEmpresa();
+  delete process.env.EMPRESA_NOME_FANTASIA; delete process.env.EMPRESA_RAZAO_SOCIAL; delete process.env.EMPRESA_CNPJ; limparCacheEmpresa();
 
   // 1. Garante semente padrão #1 (FullTime Technology)
   const padrao = await obterEmpresaAtiva(conexaoMock, { ignorarCache: true });

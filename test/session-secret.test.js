@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { carregarSessionSecret } = require('../private/js/session-secret');
+const { carregarSessionSecret } = require('@fulltime/core/private/js/session-secret');
 
 test('persists a generated session secret for future server starts', t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fulltime-session-secret-'));
