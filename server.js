@@ -28,6 +28,7 @@ class FullTimeNodeServer extends FullTimeServer {
   }
 
   registerRoutes(app) {
+    app.use('/', require('./routes/portal-node'));
     const { dbConfig, DB_NAME, exigirAutenticacao } = this.shared;
 
     registerMarkdownEditorRoutes(app, { exigirAutenticacao, projectDir: __dirname });
