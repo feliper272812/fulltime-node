@@ -72,7 +72,8 @@ test('renders the MySQL edition in the newspaper preview and redirects legacy pr
   };
   const app = express();
   app.set('view engine', 'ejs');
-  app.set('views', [path.join(__dirname, '..', 'views'), path.join(path.dirname(require.resolve('@fulltime/core/package.json')), 'views')]);
+  const ejs = require('ejs'); const fs = require('fs'); app.engine('ejs', (fp, opts, cb) => ejs.renderFile(fp, opts, { ...opts, includer: (orig) => { const l = orig.replace(/^(\.\.?\/)+/, ''); const cands = [path.resolve(path.dirname(fp), orig + '.ejs'), path.join(__dirname, '..', '..', 'fulltime-core', 'views', l + '.ejs'), path.join(__dirname, '..', '..', 'fulltime-core', 'views', 'partials', l + '.ejs')]; return { filename: cands.find((c) => fs.existsSync(c)) || cands[0] }; } }, cb));
+  app.set('views', [path.join(__dirname, '..', 'views'), path.join(__dirname, '..', '..', 'fulltime-core', 'views')]);
   app.use((req, res, next) => {
     res.locals.usuarioLogado = null;
     next();

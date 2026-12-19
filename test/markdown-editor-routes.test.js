@@ -21,7 +21,8 @@ async function createEditorServer(t) {
 
   const app = express();
   app.set('view engine', 'ejs');
-  app.set('views', [path.join(__dirname, '..', 'views'), path.join(path.dirname(require.resolve('@fulltime/core/package.json')), 'views')]);
+  const ejs = require('ejs'); const fsMod = require('node:fs'); app.engine('ejs', (fp, opts, cb) => ejs.renderFile(fp, opts, { ...opts, includer: (orig) => { const l = orig.replace(/^(\.\.?\/)+/, ''); const cands = [path.resolve(path.dirname(fp), orig + '.ejs'), path.join(__dirname, '..', '..', 'fulltime-core', 'views', l + '.ejs'), path.join(__dirname, '..', '..', 'fulltime-core', 'views', 'partials', l + '.ejs')]; return { filename: cands.find((c) => fsMod.existsSync(c)) || cands[0] }; } }, cb));
+  app.set('views', [path.join(__dirname, '..', 'views'), path.join(__dirname, '..', '..', 'fulltime-core', 'views')]);
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use((req, res, next) => {

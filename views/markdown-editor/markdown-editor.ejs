@@ -24,7 +24,7 @@ Tema:
     <link href="/css/markdown-editor.css" rel="stylesheet">
 </head>
 <body>
-    <%- include('../partials/nav-sistema') %>
+    <%- include('../partials/navbar-sistema') %>
     <% const mensagemEditor = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null; %>
     <% const listaArquivosMd = (typeof locals !== 'undefined' && Array.isArray(locals.files)) ? locals.files : []; %>
     <% const arquivoAtualMd = (typeof locals !== 'undefined' && locals.currentFile) ? locals.currentFile : ''; %>
