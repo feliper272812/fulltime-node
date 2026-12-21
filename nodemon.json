@@ -1,0 +1,6 @@
+{
+  "watch": [".", "../fulltime-core"],
+  "ext": "js,ejs,json",
+  "ignore": ["node_modules/*", "../fulltime-core/node_modules/*", "logs/*", "data/*", ".git/*", "*.bak"],
+  "delay": "400"
+}
