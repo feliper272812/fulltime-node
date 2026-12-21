@@ -140,67 +140,7 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <div class="table-responsive table-scroll shadow-sm rounded border bg-body">
-                        <table class="table table-striped table-hover table-sm align-middle mb-0">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th class="ps-2">ID</th>
-                                    <th>Ações</th>
-                                    <th>Tipo</th>
-                                    <th>Nome / Razão Social</th>
-                                    <th>Nome Fantasia</th>
-                                    <th>CPF / CNPJ</th>
-                                    <th>Telefone</th>
-                                    <th>Celular</th>
-                                    <th>E-mail</th>
-                                    <th>Cidade</th>
-                                    <th class="pe-2">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <% listaClientes.forEach(c => { %>
-                                    <tr>
-                                        <td class="ps-2 text-muted"><%= c.id %></td>
-                                        <td class="text-nowrap action-cell">
-                                            <% if (podeEditarCliente) { %>
-                                                <a class="btn btn-sm btn-outline-primary py-0" href="/clientes/<%= c.id %>/editar" title="Editar cadastro">Editar</a>
-                                            <% } else if (podeVisualizarCliente) { %>
-                                                <a class="btn btn-sm btn-outline-secondary py-0" href="/clientes/<%= c.id %>/editar" title="Visualizar ficha">Ver</a>
-                                            <% } %>
-
-                                            <% if (podeExcluirCliente) { %>
-                                                <form class="d-inline" method="post" action="/clientes/<%= c.id %>/excluir" onsubmit="return confirm('Excluir este cliente? Esta ação não pode ser desfeita.')">
-                                                    <button class="btn btn-sm btn-outline-danger py-0" type="submit" title="Excluir cadastro">Excluir</button>
-                                                </form>
-                                            <% } %>
-                                        </td>
-                                        <td>
-                                            <span class="badge <%= c.tipo === 'PJ' ? 'text-bg-primary' : 'text-bg-success' %>"><%= c.tipo %></span>
-                                        </td>
-                                        <td class="fw-semibold"><%= c.nomeRazao %></td>
-                                        <td><%= c.nomeFantasia || '—' %></td>
-                                        <td class="text-nowrap">
-                                            <%= formatarDoc(c.documento) %>
-                                            <% if (c.documentoValido === false) { %>
-                                                <span class="badge text-bg-warning text-dark ms-1" title="Documento fora do padrão atual">Legado</span>
-                                            <% } %>
-                                        </td>
-                                        <td class="text-nowrap"><%= c.telefone || '—' %></td>
-                                        <td class="text-nowrap"><%= c.celular || '—' %></td>
-                                        <td>
-                                            <% if (c.email) { %>
-                                                <a class="text-decoration-none" href="mailto:<%= c.email %>"><%= c.email %></a>
-                                            <% } else { %>
-                                                —
-                                            <% } %>
-                                        </td>
-                                        <td><%= c.cidade || '—' %></td>
-                                        <td class="pe-2"><%= c.estado || '—' %></td>
-                                    </tr>
-                                <% }) %>
-                            </tbody>
-                        </table>
-                    </div>
+                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaClientes, formatarValorUi, podeEditar: podeEditarCliente, podeVisualizar: podeVisualizarCliente, podeExcluir: podeExcluirCliente }) %>
                 <% } %>
             </div>
         </div>

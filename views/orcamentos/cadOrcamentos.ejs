@@ -114,22 +114,7 @@
                 <form id="formOrcamento" data-edit-id="<%= orcamentoForm.id || '' %>" onsubmit="salvarOrcamento(event); return false;" autocomplete="off">
                     <fieldset <%= !podeSalvarFormulario ? 'disabled' : '' %> class="border-0 p-0 m-0">
 
-                        <section class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
-                            <h5 class="titulo-secao mb-3 pb-2 border-bottom">Dados Gerais do Cliente</h5>
-                            <div class="row g-3">
-                                <div class="col-md-2">
-                                    <label class="form-label" for="orcamentoIdDisplay">ID Orçamento</label>
-                                    <input type="text" id="orcamentoIdDisplay" class="form-control bg-body-secondary text-muted" value="<%= orcamentoForm.id || '(auto)' %>" disabled>
-                                </div>
-                                <div class="col-md-10">
-                                    <label class="form-label fw-semibold" for="cliente">Cliente <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <input type="text" id="cliente" class="form-control" maxlength="255" value="<%= orcamentoForm.cliente || '' %>" placeholder="Nome, razão social ou CPF/CNPJ do cliente" required>
-                                        <button type="button" class="btn btn-outline-success" data-ft-action="buscarClienteOrcamento">🔍 Buscar Cliente</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
+                        <%- include('../partials/ui-cad', { schema: uiSchema, registro: orcamentoForm }) %>
                         <section class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
                             <h5 class="titulo-secao mb-3 pb-2 border-bottom">Itens / Serviços do Orçamento</h5>
                             <% if (podeSalvarFormulario) { %>

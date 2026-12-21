@@ -50,6 +50,9 @@ const {
 } = _sharedCore;
 const { exigirPermissao } = _permCore;
 
+const { CLIENTES_UI_SCHEMA } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'clientes-schema')) : require('fulltime-core/private/js/clientes-schema');
+const { compilarUiSchema, formatarValorUi } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ui-schema-engine')) : require('fulltime-core/private/js/ui-schema-engine');
+const SCHEMA_UI = compilarUiSchema(CLIENTES_UI_SCHEMA);
 const router = express.Router();
 
 function linhaParaCliente(row) {
@@ -127,6 +130,7 @@ router.get('/clientes', exigirAutenticacao, exigirPermissao('clientes', 'visuali
       : '';
     const { clientes, opcoesCamposBusca, camposSelecionados } = await listarClientes(conn, busca, tipoFiltro, req.query.campos);
     res.render('clientes/TabClientes', {
+      uiSchema: SCHEMA_UI, formatarValorUi,
       clientes,
       busca,
       tipoFiltro,
@@ -205,6 +209,7 @@ router.get('/clientes/novo', exigirAutenticacao, exigirPermissao('clientes', 'cr
   const pareceDoc = /^\d{3,}$/.test(docLimpo) || (/^[A-Z0-9]{4,}$/.test(docLimpo) && /\d/.test(docLimpo));
 
   res.render('clientes/cadClientes', {
+    uiSchema: SCHEMA_UI,
     cliente: {
       tipo,
       documento: pareceDoc ? formatarDocumento(docLimpo) : '',
@@ -245,6 +250,7 @@ router.post('/clientes', exigirAutenticacao, exigirPermissao('clientes', 'criar'
   } catch (err) {
     if (err && err.code === 'ER_DUP_ENTRY') {
       return res.status(400).render('clientes/cadClientes', {
+    uiSchema: SCHEMA_UI,
         cliente: req.body,
         estados: ESTADOS,
         busca: '',
@@ -253,6 +259,7 @@ router.post('/clientes', exigirAutenticacao, exigirPermissao('clientes', 'criar'
     }
     if (err && err.message && !err.code) {
       return res.status(400).render('clientes/cadClientes', {
+    uiSchema: SCHEMA_UI,
         cliente: req.body,
         estados: ESTADOS,
         busca: '',
@@ -275,6 +282,7 @@ router.get('/clientes/:id/editar', exigirAutenticacao, exigirPermissao('clientes
     const cliente = linhaParaCliente(rows[0]);
     cliente.documento = formatarDocumento(cliente.documento);
     res.render('clientes/cadClientes', {
+    uiSchema: SCHEMA_UI,
       cliente,
       estados: ESTADOS,
       busca: '',
@@ -326,6 +334,7 @@ router.post('/clientes/:id', exigirAutenticacao, exigirPermissao('clientes', 'ed
   } catch (err) {
     if (err && (err.code === 'ER_DUP_ENTRY' || (err.message && !err.code))) {
       return res.status(400).render('clientes/cadClientes', {
+    uiSchema: SCHEMA_UI,
         cliente: { ...req.body, id },
         estados: ESTADOS,
         busca: '',

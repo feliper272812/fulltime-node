@@ -112,46 +112,7 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <div class="table-responsive shadow-sm rounded border bg-body">
-                        <table class="table table-hover table-striped table-sm align-middle mb-0 orcamentos-table" style="font-size:.92rem">
-                            <thead class="table-dark text-uppercase" style="font-size:.8rem;letter-spacing:.5px">
-                                <tr>
-                                    <th class="ps-2">ID</th>
-                                    <th>Ações</th>
-                                    <th>Cliente</th>
-                                    <th class="text-center">Qtd. Itens</th>
-                                    <th class="text-end">Valor Total</th>
-                                    <th>Cadastro</th>
-                                    <th class="pe-2">Alteração</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <% listaOrcamentos.forEach(orcamento => { %>
-                                    <tr>
-                                        <td class="ps-2 fw-bold text-secondary">#<%= orcamento.id %></td>
-                                        <td class="text-nowrap action-cell">
-                                            <% if (podeEditarOrcamento) { %>
-                                                <a class="btn btn-xs btn-outline-primary" href="/orcamentos/<%= orcamento.id %>/editar" title="Editar orçamento">Editar</a>
-                                            <% } else if (podeVisualizarOrcamento) { %>
-                                                <a class="btn btn-xs btn-outline-secondary" href="/orcamentos/<%= orcamento.id %>/editar" title="Visualizar ou imprimir orçamento">Ver</a>
-                                            <% } %>
-
-                                            <% if (podeExcluirOrcamento) { %>
-                                                <form class="d-inline" method="post" action="/orcamentos/<%= orcamento.id %>/excluir" onsubmit="return confirm('Excluir permanentemente o orçamento #<%= orcamento.id %>?')">
-                                                    <button class="btn btn-xs btn-outline-danger" type="submit" title="Excluir orçamento">Excluir</button>
-                                                </form>
-                                            <% } %>
-                                        </td>
-                                        <td class="fw-medium text-body"><%= orcamento.cliente %></td>
-                                        <td class="text-center"><span class="badge text-bg-secondary px-2 py-1"><%= orcamento.qtdItens %> itens</span></td>
-                                        <td class="text-end fw-bold text-success"><%= formatarPreco(orcamento.valorTotal) %></td>
-                                        <td><%= formatarData(orcamento.dataCadastro) || '—' %></td>
-                                        <td class="pe-2"><%= formatarData(orcamento.dataAlteracao) || '—' %></td>
-                                    </tr>
-                                <% }) %>
-                            </tbody>
-                        </table>
-                    </div>
+                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaOrcamentos, formatarValorUi, podeEditar: podeEditarOrcamento, podeVisualizar: podeVisualizarOrcamento, podeExcluir: podeExcluirOrcamento }) %>
                 <% } %>
             </div>
         </div>

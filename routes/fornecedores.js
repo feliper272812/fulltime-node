@@ -54,6 +54,9 @@ const {
 } = _sharedCore;
 const { exigirPermissao } = _permCore;
 
+const { FORNECEDORES_UI_SCHEMA } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'fornecedores-schema')) : require('fulltime-core/private/js/fornecedores-schema');
+const { compilarUiSchema, formatarValorUi } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ui-schema-engine')) : require('fulltime-core/private/js/ui-schema-engine');
+const SCHEMA_UI = compilarUiSchema(FORNECEDORES_UI_SCHEMA);
 const router = express.Router();
 
 async function inserirFornecedor(conn, fornecedor) {
@@ -126,6 +129,7 @@ async function consultarFornecedores(conn, busca, rawCampos) {
 function renderizarFormularioFornecedor(res, fornecedor, mensagem, status = 200) {
   const cnpj = typeof fornecedor.cnpj === 'string' ? fornecedor.cnpj : '';
   return res.status(status).render('fornecedores/cadFornecedores', {
+    uiSchema: SCHEMA_UI,
     fornecedor: {
       ...fornecedor,
       cnpjValido: typeof fornecedor.cnpjValido === 'boolean'
@@ -151,6 +155,7 @@ router.get('/', exigirAutenticacao, exigirPermissao('fornecedores', 'visualizar'
     } = await consultarFornecedores(conn, busca, req.query.campos);
     const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
     res.render('fornecedores/tabFornecedores', {
+      uiSchema: SCHEMA_UI, formatarValorUi,
       fornecedores,
       busca,
       mensagem,

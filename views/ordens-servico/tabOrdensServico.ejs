@@ -109,52 +109,7 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <div class="table-responsive shadow-sm rounded border bg-body">
-                        <table class="table table-hover table-striped table-sm align-middle mb-0 ordens-table" style="font-size:.9rem">
-                            <thead class="table-dark text-uppercase" style="font-size:.78rem;letter-spacing:.4px">
-                                <tr>
-                                    <th class="ps-2">Número</th>
-                                    <th>Ações</th>
-                                    <th>Data</th>
-                                    <th>Cliente</th>
-                                    <th>Equipamento</th>
-                                    <th>Status</th>
-                                    <th>Prioridade</th>
-                                    <th class="text-end pe-2">Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <% listaOrdens.forEach(ordem => { %>
-                                    <tr>
-                                        <td class="ps-2 fw-bold text-secondary">#<%= String(ordem.id).padStart(6, '0') %></td>
-                                        <td class="text-nowrap action-cell">
-                                            <% if (podeEditarOS) { %>
-                                                <a class="btn btn-xs btn-outline-primary" href="/os/<%= ordem.id %>/editar" title="Editar ordem de serviço">Editar</a>
-                                            <% } else if (podeVisualizarOS) { %>
-                                                <a class="btn btn-xs btn-outline-secondary" href="/os/<%= ordem.id %>/editar" title="Visualizar ou imprimir ordem de serviço">Ver</a>
-                                            <% } %>
-
-                                            <% if (podeExcluirOS) { %>
-                                                <form class="d-inline" method="post" action="/os/<%= ordem.id %>/excluir" onsubmit="return confirm('Excluir a ordem de serviço #<%= String(ordem.id).padStart(6, '0') %>?')">
-                                                    <button class="btn btn-xs btn-outline-danger" type="submit" title="Excluir ordem de serviço">Excluir</button>
-                                                </form>
-                                            <% } %>
-                                        </td>
-                                        <td class="text-nowrap"><%= formatarData(ordem.dataAbertura) || '—' %></td>
-                                        <td class="fw-medium"><%= ordem.cliente %></td>
-                                        <td><%= [ordem.equipamento, ordem.marca, ordem.modelo].filter(Boolean).join(' / ') || '—' %></td>
-                                        <td>
-                                            <span class="badge <%= ordem.status === 'Finalizada' ? 'text-bg-success' : ordem.status === 'Cancelada' ? 'text-bg-danger' : ordem.status === 'Em Andamento' ? 'text-bg-primary' : 'text-bg-secondary' %>">
-                                                <%= ordem.status %>
-                                            </span>
-                                        </td>
-                                        <td><%= ordem.prioridade %></td>
-                                        <td class="text-end pe-2 fw-bold text-success"><%= formatarPreco(ordem.valorTotal) %></td>
-                                    </tr>
-                                <% }) %>
-                            </tbody>
-                        </table>
-                    </div>
+                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaOrdens, formatarValorUi, podeEditar: podeEditarOS, podeVisualizar: podeVisualizarOS, podeExcluir: podeExcluirOS }) %>
                 <% } %>
             </div>
         </div>

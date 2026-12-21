@@ -51,12 +51,15 @@ const {
 } = _sharedCore;
 const { exigirPermissao } = _permCore;
 
+const { ORDENS_SERVICO_UI_SCHEMA } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ordens-servico-schema')) : require('fulltime-core/private/js/ordens-servico-schema');
+const { compilarUiSchema, formatarValorUi } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ui-schema-engine')) : require('fulltime-core/private/js/ui-schema-engine');
+const SCHEMA_UI = compilarUiSchema(ORDENS_SERVICO_UI_SCHEMA);
 const router = express.Router();
 
 function ordemServicoParaView(registro) {
   return {
     id: registro.id,
-    dataAbertura: String(registro.data_abertura).slice(0, 10),
+    dataAbertura: (registro.data_abertura instanceof Date ? registro.data_abertura.toISOString() : String(registro.data_abertura || '')).slice(0, 10),
     status: registro.status,
     prioridade: registro.prioridade,
     cliente: registro.cliente_nome,
@@ -105,6 +108,7 @@ async function contarOrdensServico(conn) {
 
 function renderizarFormularioOrdemServico(res, ordem, mensagem, status = 200, totalOrdens = 0) {
   return res.status(status).render('ordens-servico/cadOrdemServico', {
+    uiSchema: SCHEMA_UI,
     ordem: {
       id: null, dataAbertura: new Date().toISOString().slice(0, 10),
       status: 'Aberta', prioridade: 'Média', cliente: '', telefone: '',
@@ -136,6 +140,7 @@ router.get('/', exigirAutenticacao, exigirPermissao('ordens_servico', 'visualiza
     conn = await obterConexao();
     const { itens: ordens, opcoesCamposBusca, camposSelecionados } = await consultarOrdensServico(conn, busca, req.query.campos);
     res.render('ordens-servico/tabOrdensServico', {
+      uiSchema: SCHEMA_UI, formatarValorUi,
       ordens, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',

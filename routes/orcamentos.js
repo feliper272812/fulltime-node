@@ -48,6 +48,9 @@ const {
 } = _sharedCore;
 const { exigirPermissao } = _permCore;
 
+const { ORCAMENTOS_UI_SCHEMA } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'orcamentos-schema')) : require('fulltime-core/private/js/orcamentos-schema');
+const { compilarUiSchema, formatarValorUi } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ui-schema-engine')) : require('fulltime-core/private/js/ui-schema-engine');
+const SCHEMA_UI = compilarUiSchema(ORCAMENTOS_UI_SCHEMA);
 const router = express.Router();
 
 function orcamentoParaView(registro) {
@@ -107,6 +110,7 @@ async function contarOrcamentos(conn) {
 
 function renderizarFormularioOrcamento(res, orcamento, mensagem, status = 200, totalOrcamentos = 0) {
   return res.status(status).render('orcamentos/cadOrcamentos', {
+    uiSchema: SCHEMA_UI,
     orcamento: {
       id: null, cliente: '', itens: [], valorTotal: 0,
       dataCadastro: '', dataAlteracao: '', ...(orcamento || {})
@@ -140,6 +144,7 @@ router.get('/orcamentos', exigirAutenticacao, exigirPermissao('orcamentos', 'vis
     conn = await obterConexao();
     const { itens: orcamentos, opcoesCamposBusca, camposSelecionados } = await consultarOrcamentos(conn, busca, req.query.campos);
     res.render('orcamentos/tabOrcamentos', {
+      uiSchema: SCHEMA_UI, formatarValorUi,
       orcamentos, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',
