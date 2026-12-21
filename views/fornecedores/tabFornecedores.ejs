@@ -125,7 +125,7 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaFornecedores, formatarValorUi, podeEditar: podeEditarFornecedor, podeVisualizar: podeVisualizarFornecedor, podeExcluir: podeExcluirFornecedor }) %>
+                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaFornecedores, formatarValorUi, paginacao: typeof paginacao !== 'undefined' ? paginacao : null, podeEditar: podeEditarFornecedor, podeVisualizar: podeVisualizarFornecedor, podeExcluir: podeExcluirFornecedor }) %>
                 <% } %>
             </div>
         </div>

@@ -42,6 +42,7 @@ const {
   idValido,
   escaparCampoCSV,
   filtrarComContadores,
+  paginarRegistros,
   dataHoraParaMySQL: dataHoraOrcamentoParaMySQL,
   dataHoraDoMySQL: dataHoraOrcamentoDoMySQL,
   formatarDataBR: formatarDataBRProduto
@@ -50,7 +51,7 @@ const { exigirPermissao } = _permCore;
 
 const { ORCAMENTOS_UI_SCHEMA } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'orcamentos-schema')) : require('fulltime-core/private/js/orcamentos-schema');
 const { compilarUiSchema, formatarValorUi } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ui-schema-engine')) : require('fulltime-core/private/js/ui-schema-engine');
-const SCHEMA_UI = compilarUiSchema(ORCAMENTOS_UI_SCHEMA);
+const SCHEMA_ORC = compilarUiSchema(ORCAMENTOS_UI_SCHEMA);
 const router = express.Router();
 
 function orcamentoParaView(registro) {
@@ -110,7 +111,7 @@ async function contarOrcamentos(conn) {
 
 function renderizarFormularioOrcamento(res, orcamento, mensagem, status = 200, totalOrcamentos = 0) {
   return res.status(status).render('orcamentos/cadOrcamentos', {
-    uiSchema: SCHEMA_UI,
+    uiSchema: SCHEMA_ORC,
     orcamento: {
       id: null, cliente: '', itens: [], valorTotal: 0,
       dataCadastro: '', dataAlteracao: '', ...(orcamento || {})
@@ -142,10 +143,11 @@ router.get('/orcamentos', exigirAutenticacao, exigirPermissao('orcamentos', 'vis
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const { itens: orcamentos, opcoesCamposBusca, camposSelecionados } = await consultarOrcamentos(conn, busca, req.query.campos);
+    const { itens: orcamentosFiltrados, opcoesCamposBusca, camposSelecionados } = await consultarOrcamentos(conn, busca, req.query.campos);
+    const { itens: orcamentos, paginacao } = paginarRegistros(orcamentosFiltrados, req.query);
     res.render('orcamentos/tabOrcamentos', {
-      uiSchema: SCHEMA_UI, formatarValorUi,
-      orcamentos, opcoesCamposBusca, camposSelecionados,
+      uiSchema: SCHEMA_ORC, formatarValorUi,
+      orcamentos, paginacao, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',
       formatarDataBR: formatarDataBRProduto,

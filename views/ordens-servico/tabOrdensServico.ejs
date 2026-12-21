@@ -109,7 +109,7 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaOrdens, formatarValorUi, podeEditar: podeEditarOS, podeVisualizar: podeVisualizarOS, podeExcluir: podeExcluirOS }) %>
+                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaOrdens, formatarValorUi, paginacao: typeof paginacao !== 'undefined' ? paginacao : null, podeEditar: podeEditarOS, podeVisualizar: podeVisualizarOS, podeExcluir: podeExcluirOS }) %>
                 <% } %>
             </div>
         </div>

@@ -140,7 +140,7 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaClientes, formatarValorUi, podeEditar: podeEditarCliente, podeVisualizar: podeVisualizarCliente, podeExcluir: podeExcluirCliente }) %>
+                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaClientes, formatarValorUi, paginacao: typeof paginacao !== 'undefined' ? paginacao : null, podeEditar: podeEditarCliente, podeVisualizar: podeVisualizarCliente, podeExcluir: podeExcluirCliente }) %>
                 <% } %>
             </div>
         </div>

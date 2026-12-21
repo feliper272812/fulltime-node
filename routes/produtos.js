@@ -35,7 +35,6 @@ const express = require('express');
 const path = require('path');
 const {
   normalizarProduto,
-  formatarMoeda: formatarMoedaProduto
 } = require('../private/js/produtos-utils');
 const {
   dbConfig,
@@ -45,6 +44,7 @@ const {
   idValido,
   escaparCampoCSV,
   filtrarComContadores,
+  paginarRegistros,
   dataHoraParaMySQL: dataHoraProdutoParaMySQL,
   dataHoraDoMySQL: dataHoraProdutoDoMySQL,
   formatarDataBR: formatarDataBRProduto
@@ -137,7 +137,6 @@ function renderizarFormularioProduto(res, produto, mensagem, status = 200, total
     uiSchema: SCHEMA_PRODUTOS,
     produto: formulario,
     mensagem: mensagem || '',
-    totalProdutos
   });
 }
 
@@ -146,14 +145,14 @@ router.get('/produtos', exigirAutenticacao, exigirPermissao('produtos', 'visuali
   const busca = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   try {
     conn = await obterConexao();
-    const { itens: produtos, opcoesCamposBusca, camposSelecionados } = await consultarProdutos(conn, busca, false, req.query.campos);
+    const { itens: produtosFiltrados, opcoesCamposBusca, camposSelecionados } = await consultarProdutos(conn, busca, false, req.query.campos);
+    const { itens: produtos, paginacao } = paginarRegistros(produtosFiltrados, req.query);
     res.render('produtos/tabProdutos', {
       uiSchema: SCHEMA_PRODUTOS, formatarValorUi,
-      produtos, opcoesCamposBusca, camposSelecionados,
+      produtos, paginacao, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',
       formatarDataBR: formatarDataBRProduto,
-      formatarMoeda: formatarMoedaProduto
     });
   } catch (err) {
     req.log.error({ err }, 'Erro MySQL na rota /produtos');

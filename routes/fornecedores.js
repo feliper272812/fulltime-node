@@ -45,6 +45,7 @@ const {
   idValido,
   escaparCampoCSV,
   filtrarComContadores,
+  paginarRegistros,
   normalizarCNPJ: normalizarCNPJFornecedor,
   validarCNPJ: validarCNPJFornecedor,
   formatarCNPJ: formatarCNPJFornecedor,
@@ -56,7 +57,7 @@ const { exigirPermissao } = _permCore;
 
 const { FORNECEDORES_UI_SCHEMA } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'fornecedores-schema')) : require('fulltime-core/private/js/fornecedores-schema');
 const { compilarUiSchema, formatarValorUi } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ui-schema-engine')) : require('fulltime-core/private/js/ui-schema-engine');
-const SCHEMA_UI = compilarUiSchema(FORNECEDORES_UI_SCHEMA);
+const SCHEMA_FORN = compilarUiSchema(FORNECEDORES_UI_SCHEMA);
 const router = express.Router();
 
 async function inserirFornecedor(conn, fornecedor) {
@@ -129,7 +130,7 @@ async function consultarFornecedores(conn, busca, rawCampos) {
 function renderizarFormularioFornecedor(res, fornecedor, mensagem, status = 200) {
   const cnpj = typeof fornecedor.cnpj === 'string' ? fornecedor.cnpj : '';
   return res.status(status).render('fornecedores/cadFornecedores', {
-    uiSchema: SCHEMA_UI,
+    uiSchema: SCHEMA_FORN,
     fornecedor: {
       ...fornecedor,
       cnpjValido: typeof fornecedor.cnpjValido === 'boolean'
@@ -153,10 +154,11 @@ router.get('/', exigirAutenticacao, exigirPermissao('fornecedores', 'visualizar'
       camposSelecionados,
       opcoesCamposBusca
     } = await consultarFornecedores(conn, busca, req.query.campos);
+    const { itens: fornecedoresPaginados, paginacao } = paginarRegistros(fornecedores, req.query);
     const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
     res.render('fornecedores/tabFornecedores', {
-      uiSchema: SCHEMA_UI, formatarValorUi,
-      fornecedores,
+      uiSchema: SCHEMA_FORN, formatarValorUi,
+      fornecedores: fornecedoresPaginados, paginacao,
       busca,
       mensagem,
       camposSelecionados,
@@ -177,6 +179,7 @@ router.get('/exportar.csv', exigirAutenticacao, exigirPermissao('fornecedores', 
   try {
     conn = await obterConexao();
     const { itens: fornecedores } = await consultarFornecedores(conn, busca, req.query.campos);
+    const { itens: fornecedoresPaginados, paginacao } = paginarRegistros(fornecedores, req.query);
     const cabecalho = [
       'ID', 'Razão Social', 'CNPJ', 'Nome Fantasia', 'Inscrição Estadual',
       'Data de Abertura', 'Porte', 'Regime Tributário', 'Responsável', 'Cargo',

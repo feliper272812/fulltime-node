@@ -112,7 +112,7 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaOrcamentos, formatarValorUi, podeEditar: podeEditarOrcamento, podeVisualizar: podeVisualizarOrcamento, podeExcluir: podeExcluirOrcamento }) %>
+                    <%- include('../partials/ui-tab', { schema: uiSchema, registros: listaOrcamentos, formatarValorUi, paginacao: typeof paginacao !== 'undefined' ? paginacao : null, podeEditar: podeEditarOrcamento, podeVisualizar: podeVisualizarOrcamento, podeExcluir: podeExcluirOrcamento }) %>
                 <% } %>
             </div>
         </div>
