@@ -1,10 +1,4 @@
 @echo off
-if not exist "%~dp0..\fulltime-core\index.js" (
-    where git >nul 2>&1 && (
-        echo [CORE] Clonando nucleo compartilhado fulltime-core do GitHub...
-        set "FT_CORE_URL=https://github.com" & call set "FT_CORE_URL=%%FT_CORE_URL%%/feliper272812/fulltime-core.git" & call git clone "%%FT_CORE_URL%%" "%~dp0..\fulltime-core"
-    )
-)
 rem =========================================================
 rem   ARQUIVO: iniciar_ambiente.bat
 rem
@@ -36,7 +30,7 @@ set "INSTANCE_COUNT="
 for %%A in (%*) do (
     if /I "%%~A"=="dev" (
         set "DEV_MODE=1"
-    ) else if /I "%%~A"=="novo" (
+    ) else if /I "%%~A"=="novo" ( set "NEW_INSTALL=1" ) else if /I "%%~A"=="instalar" ( set "NEW_INSTALL=1" ) else if /I "%%~A"=="install" (
         set "NEW_INSTALL=1"
     ) else (
         echo %%~A| findstr /R "^[0-9][0-9]*$" >nul
@@ -89,6 +83,31 @@ set "MAGENTA=%ESC%[95m"
 set "CINZA=%ESC%[90m"
 set "NEGRITO=%ESC%[1m"
 set "RESET=%ESC%[0m"
+set "FALTA_INST="
+if not exist "%DEV_DIR%\fulltime-core\index.js" set "FALTA_INST=1"
+if not exist "%ENV_FILE%" set "FALTA_INST=1"
+if not exist "%PROJECT_DIR%\node_modules" set "FALTA_INST=1"
+if defined FALTA_INST if not defined NEW_INSTALL (
+    echo [ERRO] Ambiente ainda nao instalado ou incompleto neste diretorio:
+    if not exist "%DEV_DIR%\fulltime-core\index.js" echo   - Nucleo compartilhado ausente: ..\fulltime-core
+    if not exist "%ENV_FILE%" echo   - Arquivo de configuracao ausente: .env
+    if not exist "%PROJECT_DIR%\node_modules" echo   - Dependencias Node ausentes: node_modules
+    echo [ACAO] Execute: iniciar_ambiente.bat instalar
+    goto :startup_failed
+)
+if not exist "%DEV_DIR%\fulltime-core\index.js" (
+    echo [CORE] Baixando nucleo compartilhado fulltime-core do GitHub...
+    where git >nul 2>&1
+    if not errorlevel 1 (
+        git clone "https://github.com/feliper272812/fulltime-core.git" "%DEV_DIR%\fulltime-core"
+    ) else (
+        powershell -NoProfile -Command "$z=Join-Path $env:TEMP 'ft-core.zip';Invoke-WebRequest -Uri 'https://github.com/feliper272812/fulltime-core/archive/refs/heads/main.zip' -OutFile $z;Expand-Archive -Path $z -DestinationPath '%DEV_DIR%' -Force;Rename-Item '%DEV_DIR%\fulltime-core-main' 'fulltime-core';Remove-Item $z -Force"
+    )
+    if not exist "%DEV_DIR%\fulltime-core\index.js" (
+        echo [ERRO] Falha ao obter ..\fulltime-core. Verifique sua internet ou extraia manualmente.
+        goto :startup_failed
+    )
+)
 rem --- VERIFICACAO DE SINCRONIZACAO COM GITHUB (HD/SSD/PENDRIVE) ---
 where git >nul 2>&1
 if not errorlevel 1 (

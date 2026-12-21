@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-SCRIPT_CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ ! -f "$SCRIPT_CORE_DIR/../fulltime-core/index.js" ] && command -v git >/dev/null 2>&1; then
-  echo "[CORE] Clonando nucleo compartilhado fulltime-core do GitHub..."
-  FT_GH_HOST="https://github.com"; FT_CORE_URL="${FT_GH_HOST}/feliper272812/fulltime-core.git"; git clone "$FT_CORE_URL" "$SCRIPT_CORE_DIR/../fulltime-core"
-fi
-
 # =========================================================
 #   ARQUIVO: iniciar_ambiente.sh
 #
@@ -38,7 +32,7 @@ for arg in "$@"; do
         dev)
             DEV_MODE=1
             ;;
-        novo)
+        novo|instalar|install)
             NEW_INSTALL=1
             ;;
         *)
@@ -69,6 +63,27 @@ else
     PROJECT_DIR="$DEV_DIR/fulltime-node"
 fi
 
+FALTA_INST=0
+[ ! -f "$DEV_DIR/fulltime-core/index.js" ] && FALTA_INST=1
+[ ! -f "$PROJECT_DIR/.env" ] && FALTA_INST=1
+[ ! -d "$PROJECT_DIR/node_modules" ] && FALTA_INST=1
+if [ "$FALTA_INST" -eq 1 ] && [ "$NEW_INSTALL" -eq 0 ]; then
+    echo "[ERRO] Ambiente ainda nao instalado ou incompleto neste diretorio:"
+    [ ! -f "$DEV_DIR/fulltime-core/index.js" ] && echo "  - Nucleo compartilhado ausente: ../fulltime-core"
+    [ ! -f "$PROJECT_DIR/.env" ] && echo "  - Arquivo de configuracao ausente: .env"
+    [ ! -d "$PROJECT_DIR/node_modules" ] && echo "  - Dependencias Node ausentes: node_modules"
+    echo "[ACAO] Execute: ./iniciar_ambiente.sh instalar"
+    exit 1
+fi
+if [ ! -f "$DEV_DIR/fulltime-core/index.js" ]; then
+    echo "[CORE] Baixando nucleo compartilhado fulltime-core do GitHub..."
+    if command -v git >/dev/null 2>&1; then
+        git clone "https://github.com/feliper272812/fulltime-core.git" "$DEV_DIR/fulltime-core"
+    elif command -v curl >/dev/null 2>&1 && command -v unzip >/dev/null 2>&1; then
+        curl -fsSL "https://github.com/feliper272812/fulltime-core/archive/refs/heads/main.zip" -o "$DEV_DIR/ft-core.zip" && unzip -q "$DEV_DIR/ft-core.zip" -d "$DEV_DIR" && mv "$DEV_DIR/fulltime-core-main" "$DEV_DIR/fulltime-core" && rm -f "$DEV_DIR/ft-core.zip"
+    fi
+    [ ! -f "$DEV_DIR/fulltime-core/index.js" ] && echo "[ERRO] Falha ao obter ../fulltime-core." && exit 1
+fi
 if [ -d "$DEV_DIR/nodejs/bin" ]; then
     export PATH="$DEV_DIR/nodejs/bin:$PATH"
 fi
