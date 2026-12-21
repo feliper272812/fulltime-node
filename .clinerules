@@ -1,23 +1,28 @@
 # ==============================================================================
-# Arquivo: .clinerules
-# Título: Regras de Arquitetura e Padrões de Código - FullTime Technology
-# Tecnologias: Node.js, Express.js, EJS, MySQL, Bootstrap 5.3, ES6+
+# Arquivo: .clinerules (Fonte Unica de Governanca IA - Hub @fulltime/core)
+# Titulo: Governanca Unificada de IA, Economia de Tokens e Critico Arquitetural
+# Tecnologias: Node.js, Express 5, EJS, MySQL, Bootstrap 5.3, ES6+, MCP, Skills
 # Temas: Light, Dark, Auto
-# Autor: Felipe Rodrigues - FullTime Technology
+# Autor: Felipe Rodrigues - FullTime Technology (2026)
 # ==============================================================================
 
-## 1. Integridade e Cabeçalho
-- NUNCA trunque, omita ou resuma trechos de código-fonte (proibido usar "// ... resto do código").
-- Inclua sempre o bloco de cabeçalho padrão contendo: caminho do arquivo, descrição/título, tecnologias, temas (Light, Dark, Auto) e autor (Felipe Rodrigues - FullTime Technology).
-- Não modifique código de forma autônoma fora do escopo solicitado sem apresentar opções explícitas antes.
+## 1. Heuristica de Percepcao de Contexto & Economia de Tokens (MCP vs. Skills vs. Chat)
+Antes de invocar ferramentas, avalie o custo de contexto e selecione a camada mais leve:
+- **Camada 1 — Resposta Direta / Chat (0 ferramentas):** Duvidas conceituais, planejamento ou edicoes em trecho ja presente no contexto ativo.
+- **Camada 2 — Agent Skills (`.github/skills/*/SKILL.md`):** Padroes estruturais determinísticos e fluxos repetiveis (`criar-modulo-crud`, `padrao-cabecalho-ejs`, `auditar-permissoes-fulltime`, `padrao-documentacao-e-comentarios`, `smart-search-fulltime`, `escopo-pdv`, `backup-seguro-fulltime`, `distribuir-usb-fulltime`, `release-multi-repo-fulltime`, `sincronizar-git-fulltime`, `sincronizar-nucleo-fulltime`, `fulltime-core-oop`, `gerenciar-pendencias-fulltime`, `manter-readme-fulltime`).
+- **Camada 3 — Ferramentas MCP (`.vscode/mcp.json`):** Acionar somente quando houver necessidade real de leitura/escrita multi-projeto (`filesystem`), historico/diff (`git`), persistencia de decisoes (`memory`) ou consulta externa (`fetch`). Prefira leituras pontuais a varreduras amplas para economizar tokens.
 
-## 2. Arquitetura Backend e Banco de Dados
-- Estenda a classe base `FullTimeServer` do núcleo compartilhado `fulltime-core`.
-- Utilize MySQL (`fulltime_db`) em vez de arquivos `.json` para persistência de dados, sempre com queries parametrizadas (`?`).
-- Mantenha compatibilidade portátil entre Windows (`C:\Projetos` / `D:\dev`), Linux (Debian/MATE) e Android (Termux).
+## 2. Critico Arquitetural (DRY no @fulltime/core vs. Redundancia de Resiliencia)
+Avalie obrigatoriamente toda nova implementacao antes de escrever codigo:
+- **Combate a Duplicacao Desnecessaria (Violacao DRY):**
+  - Centralize middlewares, helpers, partials (`head`, `navbar-sistema`, `footer`, `scripts`), schemas e regras compartilhadas exclusivamente no hub `@fulltime/core`.
+  - Satelites (`fulltime-ERP`, `fulltime-apps`, `fulltime-node`, `fulltime-pdv`) nunca importam arquivos diretamente de outros satelites (Hub-and-Spoke estrito).
+  - Se detectar codigo duplicavel, critique antes e ofereca refatoracao modular via `@fulltime/core`.
+- **Preservacao de Redundancia Arquitetural Intencional (Resiliencia / Failover):**
+  - Nunca trate como duplicata a ser removida: instancias paralelas do cluster Node (`3001`-`3064`) com NGINX (`ip_hash`, `max_fails=3`), fallback offline (`public/503.html`), dual-link ou espelhamento SHA-256 (`C:\Projetos` <-> `D:\dev`).
 
-## 3. Frontend, Sintaxe e Multiplataforma
-- Utilize apenas JavaScript ES6+ (`const` e `let`; é proibido o uso de `var`).
-- Preserve integralmente os links oficiais do Bootstrap 5.3 e os ícones padrão do sistema.
-- Centralize ouvintes de eventos DOM no barramento `FTDomBus` (`ft-dom-events.js`), evitando `addEventListener` soltos nas views.
-- Salve todos os scripts `.sh` obrigatoriamente em UTF-8 sem BOM com terminação de linha LF (`\n`).
+## 3. Integridade, Cabecalho, Escopo e Terminal
+- **Zero Truncamento:** Nunca omita trechos com `// ... resto do codigo`.
+- **Cabecalho Obrigatorio:** Arquivo, descricao, tecnologias, temas (`Light, Dark, Auto`) e autor `Felipe Rodrigues - FullTime Technology (2026)`.
+- **Isolamento PDV (`escopo-pdv`):** Pergunte explicitamente a qual projeto (`fulltime-pdv`, `fulltime-node`, `fulltime-apps`) a mudanca se aplica antes de editar rotas/views/js de PDV.
+- **Compatibilidade de Terminal:** Proibido multiline complexo em `node -e` ou `bash -c`; use arquivos temporarios e grave `.sh` em UTF-8 sem BOM + LF (`\n`).

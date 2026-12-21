@@ -1,40 +1,41 @@
 {
-  "servers": {
-    "filesystem": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "${workspaceFolder}/..",
-        "${workspaceFolder}/../fulltime-core",
-        "${workspaceFolder}/../fulltime-node",
-        "${workspaceFolder}/../fulltime-ERP",
-        "${workspaceFolder}/../fulltime-apps"
-      ]
-    },
-    "git": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-git"
-      ]
-    },
-    "memory": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-memory"
-      ],
-      "env": {
-        "MEMORY_FILE_PATH": "${workspaceFolder}/../.mcp-memory.json"
-      }
-    },
-    "fetch": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "mcp-fetch-server"
-      ]
-    }
-  }
+    "servers":  {
+                    "filesystem":  {
+                                       "args":  [
+                                                    "-y",
+                                                    "@modelcontextprotocol/server-filesystem",
+                                                    "${workspaceFolder}",
+                                                    "${workspaceFolder}/fulltime-core",
+                                                    "${workspaceFolder}/fulltime-node",
+                                                    "${workspaceFolder}/fulltime-ERP",
+                                                    "${workspaceFolder}/fulltime-apps",
+                                                    "${workspaceFolder}/fulltime-pdv"
+                                                ],
+                                       "command":  "npx"
+                                   },
+                    "fetch":  {
+                                  "args":  [
+                                               "-y",
+                                               "mcp-fetch-server"
+                                           ],
+                                  "command":  "npx"
+                              },
+                    "memory":  {
+                                   "args":  [
+                                                "-y",
+                                                "@modelcontextprotocol/server-memory"
+                                            ],
+                                   "env":  {
+                                               "MEMORY_FILE_PATH":  "${workspaceFolder}/.mcp-memory.json"
+                                           },
+                                   "command":  "npx"
+                               },
+                    "git":  {
+                                "args":  [
+                                             "-y",
+                                             "@modelcontextprotocol/server-git"
+                                         ],
+                                "command":  "npx"
+                            }
+                }
 }

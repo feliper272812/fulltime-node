@@ -1,280 +1,171 @@
-commit inicial
-
-Commitei novas funcionalidades
-
-versão26112026-10e39h
-
-Inseridos aplicativos finais
-
-Adicionados scripts de ambiente portável
-
-Adicionei README com detalhes sobre a arquitetura e o uso
-
-Foram adicionadas informações detalhadas sobre a arquitetura e as instruções de uso do sistema web FullTime Node, incluindo a estrutura de diretórios e o fluxo operacional.
-Inserida descrição do sistema assíncrono
-
-Coloquei a descrição do loop de eventos assíncrono e da escalabilidade do sistema pelo proxy reverso.
-Add section for architecture diagram
-
-Add architecture diagram section to README
-Alterado Readme.md
-
-ReadMe
-
-Update README with Event Loop information
-
-Add Event Loop section with diagram to README
-Update README.md
-Update event loop diagram in README
-Add event loop image
-
-Add event loop image
-
-Update Event Loop diagram image in README
-Update Event Loop diagram in README
-Adicionado Editor MarkDown
-
-Reorganiza navegação e adiciona Retaguarda
-
-Alterados espaços de nav e título
-
-Arquivos .bat alterados para nodemon
-
-Arquivo iniciar_ambiente.bat restaurado
-
-Inicialização de Servidor e Log
-
-Nav-sistema em matérias
-
-Delete logs directory
-Atuliza rotas e configurações de ambiente
-
-Criado backup.js para refatoração
-
-refeito backup.js para refatoração
-
-Sistema Refatorado: modulariza rotas, views e scripts do frontend
-
-Cópia de readme.md no raiz. Sempre copiar!
-
-Gerando imagens do readme
-
-Criadas rotas e views do que estava em /index
-
-.env e variáveis de sessaõ, inclui parâmetro 'novo' no iniciar
-
-Sistema de segurança
-
-Manual do sistema
-
-Bloqueio de escrita para perfil consulta, unificacao de rotas de clientes, partials e pool MySQL
-
-Controle de acesso admin e operador
-
-Adicionado script Node.js para extrair mensagens de commit em UTF-8
-
-mensagens de commits
-
-Adiciona script de extração de commits, histórico em TXT e testes de RBAC, rotas de clientes e pool MySQL
-
-Adiciona atalho commits no package.json, documenta no README e define licença AGPL-3.0-or-later
-
-Conecta teste auth-roles.test.js diretamente ao middleware real exigirPerfil de shared.js
-
-Atualiza histórico de commits em UTF-8
-
-Refatora partials: limpa placeholders, extrai dropdowns de perfil/tema, centraliza logout e ajusta nav-sistema no jornal
-
-Atualiza histórico de commits em UTF-8
-
-Adiciona exigirPerfil('admin') nas rotas POST de criação, edição e exclusão de usuários
-
-Atualiza histórico de commits em UTF-8
-
-Adiciona .env.example, configura dados da empresa em res.locals.empresa e define CNPJ padrão válido para testes
-
-Atualiza histórico de commits em UTF-8
-
-Integra dados da empresa (nome fantasia, razao social e CNPJ) em Orcamentos, Ordens de Serviço e PDV/Cupom
-
-Atualiza histórico de commits em UTF-8
-
-Cria readme2.md com diagrama Mermaid ampliado do Event Loop
-
-Atualiza histórico de commits em UTF-8
-
-Atualiza histórico de commits em UTF-8
-
-Atualiza histórico de commits em UTF-8
-
-Novo README.md
-
-Iniciar_ambiente.bat com sincronização do GitHub
-
-Usa process.loadEnvFile nativo no scripts/selecionar-empresa.js
-
-Atualiza histórico de commits em UTF-8
-
-Substitui dotenv por process.loadEnvFile nativo em scripts/selecionar-empresa.js
-
-Atualiza histórico de commits em UTF-8
-
-Remove chamada duplicada de selecionar-empresa.js no iniciar_ambiente.bat
-
-Atualiza histórico de commits em UTF-8
-
-Corrige importacao de clientes-pj-utils em routes/empresa.js
-
-Atualiza histórico de commits em UTF-8
-
-criado front-end parav cadastro da empresa
-
-jsonreader, remover-fundo e imagens do gabriel
-
-Apresentação,simulador e imagens
-
-Imagens novas gabriel e script de comparação c: - Pendrive
-
-Nanual de sistema 2.odt
-
-Sub sistema AX Adicionado
-
-sincronização com pendrive
-
-README.md com modelo da BD
-
-Refatoração de Scripts .js
-
-refactor: unifica clientes PF/PJ, centraliza utilitarios compartilhados e padroniza modulos
-
-chore: remove pasta backup do rastreamento do git
-
-Refatorados logotipos e etc
-
-Refatorados e movidos para pastas na view
-
-Refatoração UX/UI e README.md novo
-
-README.md Alterado /dev/node, etc.
-
-README.md Clonar via navegador
-
-feat: adiciona icones oficiais FullTime, favicon nas views e launcher Linux MATE
-
-feat: adiciona criacao automatica de atalhos no Windows, Linux (MATE) e Android (Termux)
-
-feat(scripts): adiciona instaladores Linux/Termux e condiciona Nginx por ambiente
-
-docs(git): atualiza histórico cronológico em mensagens_commit.txt
-
-feat(nginx): adiciona página estática amigável 503.html para indisponibilidade
-
-fix(server): adiciona tratadores globais de erro fatal para resiliência do cluster
-
-feat(markdown-editor): adiciona botão e funcionalidade para criar novos arquivos .md
-
-feat(apresentador): adiciona botão Encerrar Apresentação com tela de encerramento e corrige seletor de título
-
-chore(sync): sincroniza módulos refatorados de fulltime-apps e fulltime-ERP
-
-chore(scripts): adiciona sincronizador de módulos e habilita suporte a agentes no VS Code
-
-docs(readme): adiciona diagrama de arquitetura DNS e Web em ReadMe/DNS.md
-
-chore(ai): adiciona skills padronizadas da FullTime em .github/skills
-
-chore(ai): configura servidores MCP leves (filesystem, mysql e github) no VS Code
-
-feat(creditos): adiciona página e CRUD de créditos e apoiadores com upload de logotipo
-
-feat(creditos): adiciona CRUD de créditos na nav e tela de apresentação institucional no dropdown do usuário
-
-style(creditos): ajusta contêiner para container-fluid ocupando a largura máxima da tela
-
-style(creditos): aplica janela sem rolagem externa apenas na apresentação e mantém CRUD livre
-
-style(creditos): trava viewport 100vh sem barra de rolagem externa na apresentação
-
-style(creditos): remove cards individuais na apresentação e posiciona título verde acima do logotipo compacto
-
-style(creditos): aplica grid CSS autoajustável com tamanho uniforme e rolagem sob demanda
-
-refactor(creditos): padroniza logotipos em public/images/Logotipos e sincroniza entre os projetos
-
-style(creditos): amplia tamanho dos logotipos em 30% na tela de apresentação
-
-style(creditos): amplia tamanho dos logotipos em mais 30% na tela de apresentação
-
-readme.md
-
-readme.md Outra vez
-
-readme.md versão 2
-
-docs: atualiza README.md com arquitetura multiplataforma, CLI e modelo ER
-
-chore: remove arquivos temporarios da raiz
-
-feat(permissoes): adiciona controle administrativo para Creditos (Apoiadores)
-
-docs: atualiza historico de commits
-
-feat(ax): adiciona skills multi-projeto, mcp.json e permissoes de creditos
-
-docs: atualiza historico de commits
-
-feat(ia): configura MCPs portaveis, regras multiplataforma e manual incremental de skills
-
-feat(busca): implementa filtro inteligente por coluna com deteccao semantica
-
-docs: atualiza historico de commits
-
-feat(ax): adiciona trigger e skill de controle de pendencias
-
-feat: permissões de Créditos (Apoiadores) e ajustes gerais
-
-chore: remove backup temporario server.js.bak
-
-docs: atualiza historico de commits
-
-docs: atualiza historico de commits
-
-fix(search): corrige filtros dinamicos em fornecedores, regex semantica e busca de CNPJ
-
-refactor(empresa): padroniza select de UF com lista centralizada ESTADOS de shared.js
-
-fix(usuarios): adiciona rota /usuarios/perfil e vincula item Perfil no dropdown
-
-feat(ai): adiciona skills de backup/usb, gatilho pos-alteracao e MCPs memory/fetch
-
-docs(readme): documenta gatilho pos-alteracao-ia.js e servidores MCP
-
-feat(empresa): adiciona configuracao white-label de logotipos com modal upload/host/url
-
-refactor(empresa): exibe seletor de logotipos como painel na coluna direita
-
-docs(readme): documenta campos white-label de logotipo da empresa
-
-feat(temas): implementa temas dinamicos Bootstrap 5.3 via MySQL (FullTime Light/Dark) e remove cores hard-coded
-
-fix(temas): inclui tokens RGB e sutis completos do Bootstrap 5.3 na tabela temas_sistema
-
-feat(temas): adiciona aba de gerenciamento de temas e 4 temas padrao protegidos em /empresa
-
-feat(temas): permite pre-visualizacao temporaria na tela ao clicar na linha do tema
-
-fix(temas): inicializa listener de pre-visualizacao antes do retorno antecipado da aba empresa
-
-fix(temas): remove fechamento duplicado em configEmpresa.js
-
-refactor(temas): adota semantica Bootstrap 5.3 (bg-primary) mantendo FullTime Light/Dark verdes
-
-feat(temas): cadastra catalogo dos 26 temas Bootswatch 5.3 no MySQL (30 temas no total)
-
-fix(temas): garante ordem 1 e 2 para Tema FullTime Light e Dark
-
-docs(readme): atualiza descricao para suporte nativo a 30 temas diferentes
-
-chore(mcp): configura cache portavel .npm-cache e corrige pacote npm mcp-fetch-server
-
-feat(dom): adiciona barramento central de eventos OOP FTDomBus
+21/12/2026 10:54 | 6f3ff38 | refactor(node): centraliza retaguarda e head no @fulltime/core e atualiza governanca IA
+19/12/2026 12:16 | 5fbb526 | test(fulltime-node): alinhar mocks e suites unitarias ao workspace @fulltime/core
+18/12/2026 18:45 | 85f1e4f | refactor(fulltime-node): adotar workspace @fulltime/core e centralizar skills na raiz
+18/12/2026 12:57 | 7830e15 | refactor(fulltime-node): adotar barra de navegacao dinamica e dropdown centralizados do fulltime-core
+18/12/2026 11:23 | ca991c6 | chore(skills): adicionar guardrail escopo-pdv para isolamento de alteracoes no PDV
+18/12/2026 11:02 | 3482ccf | refactor(node): desduplicar rotas, schemas, views e assets ja centralizados no fulltime-core
+17/12/2026 15:59 | d5ac0a7 | fix(ui): exibir navbar do ERP na Retaguarda e sincronizar FTDomBus/temas
+17/12/2026 12:15 | 4100513 | Revert "feat(backoffice): separar Retaguarda no PDV e Administracao nos demais sistemas"
+17/12/2026 11:02 | 447cf5b | feat(backoffice): separar Retaguarda no PDV e Administracao nos demais sistemas
+17/12/2026 09:52 | af748de | fix(readme): corrigir prefixo https da URL do GitHub
+17/12/2026 09:47 | e638df9 | fix(readme): inserir barra na URL do GitHub
+17/12/2026 09:43 | c6c1fd6 | docs(readme): limpar secoes residuais e corrigir titulo fulltime-core
+17/12/2026 09:40 | 6070231 | docs(readme): corrigir links da documentacao centralizada
+16/12/2026 18:22 | f1a47bc | docs: corrigir nome fulltime-core no subtitulo do README
+16/12/2026 18:20 | c9eae8d | docs(hub-and-spoke): centralizar guias comuns no core e linkar nos satelites
+16/12/2026 15:32 | cbb3ffa | refactor(partials): centralizar partials comuns no hub e adicionar permissao pdv
+16/12/2026 12:03 | 77808c8 | feat(creditos): preservar nome original dos logotipos e centralizar no core
+16/12/2026 10:45 | a21919e | feat(arch): consolidar arquitetura Hub-and-Spoke, guardrails e grid 3x3
+15/12/2026 16:07 | a96e1f0 | chore: atualiza scripts portateis, graphql, clinerules e templates
+15/12/2026 12:42 | 5418f94 | fix(core): monta URL do fulltime-core.git dinamicamente contra truncamento
+15/12/2026 12:37 | 33bc6d9 | feat(core): adiciona resolucao hibrida e auto-clone do fulltime-core para usuarios publicos
+15/12/2026 12:29 | d29ae75 | chore(audit): marca queries SQL validadas por whitelist com audit-ok
+15/12/2026 12:21 | 34d9d2f | docs(headers): padroniza cabecalho de autoria FullTime Technology nos arquivos do projeto
+15/12/2026 12:15 | 36c176d | refactor(ui): conclui migracao completa de listeners e onclick para FTDomBus
+15/12/2026 12:04 | 334e7c4 | refactor(ui): migra cadProdutos, cadOrcamentos, webRTC e PDV para FTDomBus (data-ft-action)
+15/12/2026 11:47 | b5482cd | docs(core): vincula documentacao central fulltime-core e atualiza MCP/Skills
+14/12/2026 12:52 | 520b438 | ui(creditos): aplica grade compacta auto-organizada na tela administrativa de apoiadores
+14/12/2026 10:51 | b1912f9 | docs: padroniza diagramas Mermaid horizontais (LR) com cores distintas para NGINX, Node e MySQL
+14/12/2026 10:35 | b5914f5 | docs: renomeia ReadMe para Docs e adiciona documentacao tecnica da arquitetura OOP, DOM, RBAC e modulos
+14/12/2026 10:17 | 29df706 | feat(core): migra servidores para FullTimeServer OOP, unifica shared/permissoes, menu Retaguarda e ajusta badges
+12/12/2026 17:45 | 08f0ccc | feat(dom): adiciona barramento central de eventos OOP FTDomBus
+12/12/2026 14:33 | fc5e6ad | chore(mcp): configura cache portavel .npm-cache e corrige pacote npm mcp-fetch-server
+12/12/2026 14:22 | f997255 | docs(readme): atualiza descricao para suporte nativo a 30 temas diferentes
+12/12/2026 14:14 | aa272f2 | fix(temas): garante ordem 1 e 2 para Tema FullTime Light e Dark
+12/12/2026 14:10 | 6ed45f0 | feat(temas): cadastra catalogo dos 26 temas Bootswatch 5.3 no MySQL (30 temas no total)
+12/12/2026 13:59 | b922cbc | refactor(temas): adota semantica Bootstrap 5.3 (bg-primary) mantendo FullTime Light/Dark verdes
+12/12/2026 13:48 | c9eb649 | fix(temas): remove fechamento duplicado em configEmpresa.js
+12/12/2026 13:46 | ae668e4 | fix(temas): inicializa listener de pre-visualizacao antes do retorno antecipado da aba empresa
+12/12/2026 13:41 | 7a0a6e4 | feat(temas): permite pre-visualizacao temporaria na tela ao clicar na linha do tema
+12/12/2026 13:36 | 2e95475 | feat(temas): adiciona aba de gerenciamento de temas e 4 temas padrao protegidos em /empresa
+12/12/2026 13:13 | fdb6cb9 | fix(temas): inclui tokens RGB e sutis completos do Bootstrap 5.3 na tabela temas_sistema
+12/12/2026 13:05 | f0ba008 | feat(temas): implementa temas dinamicos Bootstrap 5.3 via MySQL (FullTime Light/Dark) e remove cores hard-coded
+12/12/2026 12:21 | 0dd961d | docs(readme): documenta campos white-label de logotipo da empresa
+12/12/2026 12:16 | e400b3f | refactor(empresa): exibe seletor de logotipos como painel na coluna direita
+12/12/2026 12:10 | 6dee999 | feat(empresa): adiciona configuracao white-label de logotipos com modal upload/host/url
+12/12/2026 11:54 | 9c0ec89 | docs(readme): documenta gatilho pos-alteracao-ia.js e servidores MCP
+12/12/2026 11:43 | a10b9a7 | feat(ai): adiciona skills de backup/usb, gatilho pos-alteracao e MCPs memory/fetch
+12/12/2026 10:42 | 31cb770 | fix(usuarios): adiciona rota /usuarios/perfil e vincula item Perfil no dropdown
+12/12/2026 10:28 | ce5f0e5 | refactor(empresa): padroniza select de UF com lista centralizada ESTADOS de shared.js
+12/12/2026 09:48 | bf18596 | fix(search): corrige filtros dinamicos em fornecedores, regex semantica e busca de CNPJ
+11/12/2026 18:54 | 4dbeab9 | docs: atualiza historico de commits
+11/12/2026 18:53 | 913a168 | docs: atualiza historico de commits
+11/12/2026 18:52 | e22519b | chore: remove backup temporario server.js.bak
+11/12/2026 18:51 | be891ae | feat: permiss├Áes de Cr├®ditos (Apoiadores) e ajustes gerais
+11/12/2026 18:35 | 2137cba | feat(ax): adiciona trigger e skill de controle de pendencias
+11/12/2026 18:24 | 2e862ff | docs: atualiza historico de commits
+11/12/2026 18:24 | 210c5ad | feat(busca): implementa filtro inteligente por coluna com deteccao semantica
+11/12/2026 16:10 | 09eea0b | feat(ia): configura MCPs portaveis, regras multiplataforma e manual incremental de skills
+11/12/2026 13:23 | 5aa22fc | docs: atualiza historico de commits
+11/12/2026 13:23 | a0ba539 | feat(ax): adiciona skills multi-projeto, mcp.json e permissoes de creditos
+11/12/2026 12:55 | 6ba268e | docs: atualiza historico de commits
+11/12/2026 12:55 | 496eab4 | feat(permissoes): adiciona controle administrativo para Creditos (Apoiadores)
+11/12/2026 11:46 | 453f9a2 | chore: remove arquivos temporarios da raiz
+11/12/2026 11:45 | 1267562 | docs: atualiza README.md com arquitetura multiplataforma, CLI e modelo ER
+11/12/2026 11:15 | 07a96d1 | readme.md vers├úo 2
+11/12/2026 11:01 | 1e97f32 | readme.md Outra vez
+11/12/2026 10:57 | b4dcad6 | readme.md
+10/12/2026 18:50 | dd9ee43 | style(creditos): amplia tamanho dos logotipos em mais 30% na tela de apresenta├º├úo
+10/12/2026 18:49 | 341445f | style(creditos): amplia tamanho dos logotipos em 30% na tela de apresenta├º├úo
+10/12/2026 18:35 | 0b98416 | refactor(creditos): padroniza logotipos em public/images/Logotipos e sincroniza entre os projetos
+10/12/2026 18:25 | 54d2ef4 | style(creditos): aplica grid CSS autoajust├ível com tamanho uniforme e rolagem sob demanda
+10/12/2026 18:22 | debaeaa | style(creditos): remove cards individuais na apresenta├º├úo e posiciona t├¡tulo verde acima do logotipo compacto
+10/12/2026 18:03 | 23c8fdf | style(creditos): trava viewport 100vh sem barra de rolagem externa na apresenta├º├úo
+10/12/2026 18:01 | ffea184 | style(creditos): aplica janela sem rolagem externa apenas na apresenta├º├úo e mant├®m CRUD livre
+10/12/2026 17:57 | 2450e3f | style(creditos): ajusta cont├¬iner para container-fluid ocupando a largura m├íxima da tela
+10/12/2026 17:54 | f232ef6 | feat(creditos): adiciona CRUD de cr├®ditos na nav e tela de apresenta├º├úo institucional no dropdown do usu├írio
+10/12/2026 17:44 | 18923ca | feat(creditos): adiciona p├ígina e CRUD de cr├®ditos e apoiadores com upload de logotipo
+10/12/2026 17:13 | c7d0bd0 | chore(ai): configura servidores MCP leves (filesystem, mysql e github) no VS Code
+10/12/2026 17:05 | a92de92 | chore(ai): adiciona skills padronizadas da FullTime em .github/skills
+10/12/2026 14:54 | 3ece421 | docs(readme): adiciona diagrama de arquitetura DNS e Web em ReadMe/DNS.md
+10/12/2026 14:51 | b31af3c | chore(scripts): adiciona sincronizador de m├│dulos e habilita suporte a agentes no VS Code
+10/12/2026 14:42 | d96422a | chore(sync): sincroniza m├│dulos refatorados de fulltime-apps e fulltime-ERP
+10/12/2026 14:31 | c4d0a5c | feat(apresentador): adiciona bot├úo Encerrar Apresenta├º├úo com tela de encerramento e corrige seletor de t├¡tulo
+10/12/2026 14:18 | ad71db8 | feat(markdown-editor): adiciona bot├úo e funcionalidade para criar novos arquivos .md
+10/12/2026 13:30 | f67285e | fix(server): adiciona tratadores globais de erro fatal para resili├¬ncia do cluster
+10/12/2026 13:27 | 0eb352c | feat(nginx): adiciona p├ígina est├ítica amig├ível 503.html para indisponibilidade
+10/12/2026 12:52 | b78fae3 | docs(git): atualiza hist├│rico cronol├│gico em mensagens_commit.txt
+10/12/2026 12:50 | 3fbdb2c | feat(scripts): adiciona instaladores Linux/Termux e condiciona Nginx por ambiente
+09/12/2026 14:18 | 6d398ab | feat: adiciona criacao automatica de atalhos no Windows, Linux (MATE) e Android (Termux)
+09/12/2026 14:11 | 7e0d654 | feat: adiciona icones oficiais FullTime, favicon nas views e launcher Linux MATE
+07/12/2026 17:54 | 0fa5e22 | README.md Clonar via navegador
+07/12/2026 17:06 | d94e53d | README.md Alterado /dev/node, etc.
+07/12/2026 16:53 | 03936f2 | Refatora├º├úo UX/UI e README.md novo
+05/12/2026 16:56 | 995b9a8 | Refatorados e movidos para pastas na view
+04/12/2026 20:55 | d9967b4 | Refatorados logotipos e etc
+04/12/2026 17:56 | 719cdc9 | chore: remove pasta backup do rastreamento do git
+04/12/2026 17:55 | 51e34d4 | refactor: unifica clientes PF/PJ, centraliza utilitarios compartilhados e padroniza modulos
+04/12/2026 16:52 | 6cf717e | Refatora├º├úo de Scripts .js
+04/12/2026 10:30 | 26d2f79 | README.md com modelo da BD
+03/12/2026 19:33 | 9ac420d | sincroniza├º├úo com pendrive
+03/12/2026 19:21 | 8c6e512 | Sub sistema AX Adicionado
+03/12/2026 17:02 | 098eb2a | Nanual de sistema 2.odt
+03/12/2026 16:41 | c0a1df2 | Imagens novas gabriel e script de compara├º├úo c: - Pendrive
+03/12/2026 14:47 | be8e96c | Apresenta├º├úo,simulador e imagens
+02/12/2026 19:08 | 8cec7e4 | jsonreader, remover-fundo e imagens do gabriel
+02/12/2026 17:20 | 0a05176 | criado front-end parav cadastro da empresa
+02/12/2026 17:14 | 782c829 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 17:14 | 7d16b32 | Corrige importacao de clientes-pj-utils em routes/empresa.js
+02/12/2026 17:10 | 8b192e6 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 17:10 | 6f95c46 | Remove chamada duplicada de selecionar-empresa.js no iniciar_ambiente.bat
+02/12/2026 17:07 | 5483cb2 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 17:07 | 28c226b | Substitui dotenv por process.loadEnvFile nativo em scripts/selecionar-empresa.js
+02/12/2026 17:06 | 02d4b75 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 17:06 | 4fba231 | Usa process.loadEnvFile nativo no scripts/selecionar-empresa.js
+02/12/2026 16:31 | 4dcedc4 | Iniciar_ambiente.bat com sincroniza├º├úo do GitHub
+02/12/2026 15:57 | fe1bcfa | Novo README.md
+02/12/2026 15:31 | 781452c | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 15:31 | c6f4350 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 15:28 | 5d610d7 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 15:28 | 1c386c1 | Cria readme2.md com diagrama Mermaid ampliado do Event Loop
+02/12/2026 14:39 | d2cd50c | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 14:39 | cadbe5d | Integra dados da empresa (nome fantasia, razao social e CNPJ) em Orcamentos, Ordens de Servi├ºo e PDV/Cupom
+02/12/2026 14:28 | de7fd11 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 14:28 | 94a0172 | Adiciona .env.example, configura dados da empresa em res.locals.empresa e define CNPJ padr├úo v├ílido para testes
+02/12/2026 14:07 | dfa5012 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 14:07 | 87a58ac | Adiciona exigirPerfil('admin') nas rotas POST de cria├º├úo, edi├º├úo e exclus├úo de usu├írios
+02/12/2026 14:01 | 6fd0de3 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 14:01 | 339bcd1 | Refatora partials: limpa placeholders, extrai dropdowns de perfil/tema, centraliza logout e ajusta nav-sistema no jornal
+02/12/2026 12:28 | b3810d0 | Atualiza hist├│rico de commits em UTF-8
+02/12/2026 12:28 | ae2749f | Conecta teste auth-roles.test.js diretamente ao middleware real exigirPerfil de shared.js
+02/12/2026 12:22 | 31bbfb9 | Adiciona atalho commits no package.json, documenta no README e define licen├ºa AGPL-3.0-or-later
+02/12/2026 12:02 | 31e5135 | Adiciona script de extra├º├úo de commits, hist├│rico em TXT e testes de RBAC, rotas de clientes e pool MySQL
+02/12/2026 11:46 | c4e2e7a | mensagens de commits
+02/12/2026 11:39 | 6857b24 | Adicionado script Node.js para extrair mensagens de commit em UTF-8
+02/12/2026 10:38 | 99bafa5 | Controle de acesso admin e operador
+01/12/2026 17:36 | 00e9daf | Bloqueio de escrita para perfil consulta, unificacao de rotas de clientes, partials e pool MySQL
+01/12/2026 17:26 | 6a22e8b | Manual do sistema
+01/12/2026 17:24 | 7c79764 | Sistema de seguran├ºa
+01/12/2026 14:29 | 4dec72e | .env e vari├íveis de sessa├Á, inclui par├ómetro 'novo' no iniciar
+01/12/2026 10:07 | a9e7480 | Criadas rotas e views do que estava em /index
+30/11/2026 15:50 | 82af5f7 | Gerando imagens do readme
+30/11/2026 15:12 | ebcc9b4 | C├│pia de readme.md no raiz. Sempre copiar!
+30/11/2026 15:06 | ba219af | Sistema Refatorado: modulariza rotas, views e scripts do frontend
+28/11/2026 17:12 | 6bcab4a | refeito backup.js para refatora├º├úo
+28/11/2026 17:09 | be640f3 | Criado backup.js para refatora├º├úo
+28/11/2026 15:55 | c888155 | Atuliza rotas e configura├º├Áes de ambiente
+28/11/2026 12:51 | 89120b3 | Delete logs directory
+28/11/2026 12:48 | 4f80778 | Nav-sistema em mat├®rias
+27/11/2026 17:42 | 846e80d | Inicializa├º├úo de Servidor e Log
+27/11/2026 10:54 | fe8b4ba | Arquivo iniciar_ambiente.bat restaurado
+27/11/2026 10:50 | 28a5f5d | Arquivos .bat alterados para nodemon
+26/11/2026 19:48 | 57f2a53 | Alterados espa├ºos de nav e t├¡tulo
+26/11/2026 19:29 | 80c4ce1 | Reorganiza navega├º├úo e adiciona Retaguarda
+26/11/2026 18:06 | 15309c3 | Adicionado Editor MarkDown
+26/11/2026 16:48 | a2dae7d | Update Event Loop diagram in README
+26/11/2026 16:46 | 3d5fd94 | Update Event Loop diagram image in README
+26/11/2026 16:38 | ea0bc43 | Add event loop image
+26/11/2026 16:38 | 19b4e26 | Add event loop image
+26/11/2026 16:39 | fbae1f8 | Update event loop diagram in README
+26/11/2026 15:13 | ed50565 | Update README.md
+26/11/2026 15:08 | 0d013d5 | Update README with Event Loop information
+26/11/2026 14:59 | a8de645 | ReadMe
+26/11/2026 14:52 | ba31208 | Alterado Readme.md
+26/11/2026 14:58 | ee10daf | Add section for architecture diagram
+26/11/2026 14:44 | 3953957 | Inserida descri├º├úo do sistema ass├¡ncrono
+26/11/2026 14:13 | 80d8a48 | Adicionei README com detalhes sobre a arquitetura e o uso
+26/11/2026 13:22 | 92690e4 | Adicionados scripts de ambiente port├ível
+26/11/2026 11:11 | 33f8462 | Inseridos aplicativos finais
+26/11/2026 10:39 | 94aaf9c | vers├úo26112026-10e39h
+26/11/2026 10:34 | 8182e40 | Commitei novas funcionalidades
+25/11/2026 13:22 | f728c5e | commit inicial
