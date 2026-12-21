@@ -39,6 +39,7 @@ else
     DEV_DIR="$SCRIPT_DIR/dev"
     PROJECT_DIR="$DEV_DIR/fulltime-node"
 fi
+PROJECT_NAME="$(basename "$PROJECT_DIR")"
 
 IS_ANDROID=0
 if [ -n "${PREFIX:-}" ] && [[ "$PREFIX" == *"com.termux"* ]]; then
@@ -67,32 +68,88 @@ MAGENTA='\033[95m'
 CINZA='\033[90m'
 NEGRITO='\033[1m'
 RESET='\033[0m'
-stop_nginx() {
-    local pid_file=""
-    if [ -f "$NGINX_DIR/logs/nginx-runtime.pid" ]; then
-        pid_file="$NGINX_DIR/logs/nginx-runtime.pid"
-    elif [ -f "$NGINX_DIR/logs/nginx-windows.pid" ]; then
-        pid_file="$NGINX_DIR/logs/nginx-windows.pid"
-    elif [ -f "$NGINX_DIR/logs/nginx.pid" ]; then
-        pid_file="$NGINX_DIR/logs/nginx.pid"
-    fi
-
-    if [ -n "$pid_file" ]; then
-        local npid
-        npid=$(cat "$pid_file" 2>/dev/null | tr -d '[:space:]')
-        if [ -n "$npid" ] && kill -0 "$npid" 2>/dev/null; then
-            "$NGINX_BIN" -p "$NGINX_DIR/" -c "conf/nginx-runtime.conf" -g "pid logs/nginx-runtime.pid;" -s quit >/dev/null 2>&1 || kill -TERM "$npid" 2>/dev/null || true
-            sleep 1
-            kill -0 "$npid" 2>/dev/null && kill -9 "$npid" 2>/dev/null || true
-            rm -f "$pid_file"
-            echo -e "${VERDE}[OK]${RESET} NGINX encerrado (PID ${NEGRITO}${npid}${RESET})."
+recover_nginx_pid() {
+    if command -v pgrep >/dev/null 2>&1; then
+        local mpid
+        mpid=$(pgrep -f "nginx: master process.*(nginx-runtime\.conf|nginx\.conf)" 2>/dev/null | head -n 1 || true)
+        if [ -n "$mpid" ] && kill -0 "$mpid" 2>/dev/null; then
+            echo "$mpid"
             return 0
         fi
-        rm -f "$pid_file"
+    fi
+    return 1
+}
+
+stop_nginx() {
+    local pid_file=""
+    local npid=""
+
+    for candidate in "$NGINX_DIR/logs/nginx-runtime.pid" "$NGINX_DIR/logs/nginx-windows.pid" "$NGINX_DIR/logs/nginx.pid"; do
+        if [ -f "$candidate" ]; then
+            pid_file="$candidate"
+            npid=$(tr -d '[:space:]' < "$pid_file" 2>/dev/null || true)
+            break
+        fi
+    done
+
+    if [ -z "$npid" ] || ! [[ "$npid" =~ ^[0-9]+$ ]] || ! kill -0 "$npid" 2>/dev/null; then
+        [ -n "$pid_file" ] && rm -f "$pid_file"
+        npid=$(recover_nginx_pid || true)
+        if [ -n "$npid" ]; then
+            echo -e "${CIANO}[INFO]${RESET} PID do processo principal do NGINX recuperado (${NEGRITO}${npid}${RESET})."
+        fi
+    fi
+
+    if [ -n "$npid" ] && kill -0 "$npid" 2>/dev/null; then
+        if [ -x "$NGINX_BIN" ] || command -v "$NGINX_BIN" >/dev/null 2>&1; then
+            "$NGINX_BIN" -p "$NGINX_DIR/" -c "conf/nginx-runtime.conf" -g "pid logs/nginx-runtime.pid;" -s quit >/dev/null 2>&1 || true
+        fi
+        for _ in 1 2 3 4 5; do
+            kill -0 "$npid" 2>/dev/null || break
+            sleep 1
+        done
+        if kill -0 "$npid" 2>/dev/null; then
+            echo -e "${AMARELO}[AVISO]${RESET} NGINX nao encerrou graciosamente; finalizando PID ${NEGRITO}${npid}${RESET}."
+            kill -TERM "$npid" 2>/dev/null || true
+            sleep 1
+            kill -0 "$npid" 2>/dev/null && kill -9 "$npid" 2>/dev/null || true
+        fi
+        rm -f "$NGINX_DIR/logs/nginx-runtime.pid" "$NGINX_DIR/logs/nginx.pid"
+        echo -e "${VERDE}[OK]${RESET} NGINX encerrado (PID ${NEGRITO}${npid}${RESET})."
+        return 0
     fi
 
     echo -e "${CIANO}[INFO]${RESET} Nenhum processo NGINX ativo foi encontrado."
     return 0
+}
+
+find_port_pids() {
+    local port="$1"
+    if command -v lsof >/dev/null 2>&1; then
+        lsof -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null || true
+    elif command -v fuser >/dev/null 2>&1; then
+        fuser "$port/tcp" 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+$' || true
+    elif command -v ss >/dev/null 2>&1; then
+        ss -tlnp "sport = :$port" 2>/dev/null | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u || true
+    elif command -v netstat >/dev/null 2>&1; then
+        netstat -tlnp 2>/dev/null | awk -v p=":$port" '$4 ~ p"$" {print $7}' | cut -d/ -f1 | grep -E '^[0-9]+$' | sort -u || true
+    fi
+}
+is_project_node_pid() {
+    local target_pid="$1"
+    local cur="$target_pid"
+    local i=0
+    while [ "$i" -lt 6 ] && [ -n "$cur" ] && [ "$cur" -gt 1 ] 2>/dev/null; do
+        local cmd
+        cmd=$(ps -p "$cur" -o args= 2>/dev/null || true)
+        if [[ "$cmd" == *"$PROJECT_DIR"* ]] && [[ "$cmd" =~ (server\.js|nodemon|npm) ]]; then
+            echo "$cur"
+            return 0
+        fi
+        cur=$(ps -p "$cur" -o ppid= 2>/dev/null | tr -d '[:space:]' || true)
+        i=$((i + 1))
+    done
+    return 1
 }
 
 stop_node_port() {
@@ -102,35 +159,39 @@ stop_node_port() {
 
     if [ -f "$pid_file" ]; then
         local spid
-        spid=$(cat "$pid_file" 2>/dev/null | tr -d '[:space:]')
-        if [ -n "$spid" ] && kill -0 "$spid" 2>/dev/null; then
-            pkill -TERM -P "$spid" 2>/dev/null || true
-            kill -TERM "$spid" 2>/dev/null || true
-            sleep 0.3
-            kill -0 "$spid" 2>/dev/null && kill -9 "$spid" 2>/dev/null || true
-            stopped=1
+        spid=$(tr -d '[:space:]' < "$pid_file" 2>/dev/null || true)
+        if [[ "$spid" =~ ^[0-9]+$ ]] && kill -0 "$spid" 2>/dev/null; then
+            if is_project_node_pid "$spid" >/dev/null; then
+                pkill -TERM -P "$spid" 2>/dev/null || true
+                kill -TERM "$spid" 2>/dev/null || true
+                sleep 0.3
+                kill -0 "$spid" 2>/dev/null && kill -9 "$spid" 2>/dev/null || true
+                stopped=1
+            else
+                echo -e "${AMARELO}[AVISO]${RESET} PID ${NEGRITO}${spid}${RESET} nao corresponde ao supervisor FullTime da porta ${NEGRITO}${port}${RESET}; processo deixado ativo."
+            fi
         fi
         rm -f "$pid_file"
     fi
 
-    local port_pids=""
-    if command -v lsof >/dev/null 2>&1; then
-        port_pids=$(lsof -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null || true)
-    elif command -v fuser >/dev/null 2>&1; then
-        port_pids=$(fuser "$port/tcp" 2>/dev/null || true)
-    fi
-
+    local port_pids
+    port_pids=$(find_port_pids "$port")
     for p in $port_pids; do
-        if ps -p "$p" -o args= 2>/dev/null | grep -qE "server\.js|nodemon"; then
-            kill -TERM "$p" 2>/dev/null || true
+        local owner_pid
+        owner_pid=$(is_project_node_pid "$p" || true)
+        if [ -n "$owner_pid" ]; then
+            pkill -TERM -P "$owner_pid" 2>/dev/null || true
+            kill -TERM "$owner_pid" 2>/dev/null || true
             sleep 0.3
-            kill -0 "$p" 2>/dev/null && kill -9 "$p" 2>/dev/null || true
+            kill -0 "$owner_pid" 2>/dev/null && kill -9 "$owner_pid" 2>/dev/null || true
             stopped=1
+        else
+            echo -e "${AMARELO}[AVISO]${RESET} PID ${NEGRITO}${p}${RESET} na porta ${NEGRITO}${port}${RESET} nao pertence a ${PROJECT_NAME}; deixado ativo."
         fi
     done
 
     if [ "$stopped" -eq 1 ]; then
-        echo -e "${VERDE}[OK]${RESET} Instancia Node da porta ${NEGRITO}${port}${RESET} encerrada."
+        echo -e "${VERDE}[OK]${RESET} Instancia Node (${PROJECT_NAME}) da porta ${NEGRITO}${port}${RESET} encerrada."
     fi
     return 0
 }
@@ -149,7 +210,7 @@ stop_mysql() {
 }
 
 echo -e "${CIANO}========================================================${RESET}"
-echo -e "${NEGRITO}  ENCERRANDO AMBIENTE PORTATIL - FULLTIME NODE${RESET}"
+echo -e "${NEGRITO}  ENCERRANDO AMBIENTE PORTATIL - ${PROJECT_NAME^^}${RESET}"
 echo -e "${CIANO}========================================================${RESET}"
 echo ""
 
@@ -160,7 +221,7 @@ else
     echo -e "${MAGENTA}[1/3]${RESET} ${NEGRITO}Encerrando NGINX...${RESET}"
     stop_nginx || ERRORS=1
 
-    echo -e "${MAGENTA}[2/3]${RESET} ${NEGRITO}Encerrando instancias do Node.js (fulltime-node)...${RESET}"
+    echo -e "${MAGENTA}[2/3]${RESET} ${NEGRITO}Encerrando instancias do Node.js (${PROJECT_NAME})...${RESET}"
     for ((p=3001; p<=3064; p++)); do
         stop_node_port "$p" || ERRORS=1
     done
