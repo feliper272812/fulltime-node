@@ -120,113 +120,8 @@
 
                   <div class="row g-4">
                       <div class="col-lg-8 colunaFormulario">
-                          <% const statusAtualProduto = produtoForm.status === 'Inativo' ? 'Inativo' : 'Ativo'; %>
-                          <div class="border rounded-3 p-3 mb-4 bg-body-tertiary bg-opacity-25">
-                              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
-                                  <h5 class="titulo-secao mb-0">Dados do Produto</h5>
-                                  <span id="badgeStatusProduto" class="badge <%= statusAtualProduto === 'Ativo' ? 'bg-primary badge-status-ativo' : 'bg-warning badge-status-inativo' %> fs-6"><%= statusAtualProduto %></span>
-                              </div>
-                              <div class="row g-3 mb-3">
-                                  <div class="col-md-2">
-                                      <label for="produtoId" class="form-label">ID</label>
-                                      <input type="text" id="produtoId" class="form-control bg-body-secondary text-muted" placeholder="(auto)" value="<%= produtoForm.id || '' %>" readonly>
-                                  </div>
-                                  <div class="col-md-7">
-                                      <label for="nome" class="form-label fw-semibold">Nome do Produto <span class="text-danger">*</span></label>
-                                      <input type="text" id="nome" name="nome" class="form-control" placeholder="Nome" maxlength="255" value="<%= produtoForm.nome || '' %>" required>
-                                  </div>
-                                  <div class="col-md-3">
-                                      <label for="codigo" class="form-label fw-semibold">Código <span class="text-danger">*</span></label>
-                                      <input type="text" id="codigo" name="codigo" class="form-control" placeholder="0001" maxlength="60" value="<%= produtoForm.codigo || '' %>" required>
-                                  </div>
-                              </div>
-                              <div class="row g-3 mb-3">
-                                  <div class="col-md-5">
-                                      <label for="codigoBarras" class="form-label">Código de Barras</label>
-                                      <div class="input-group">
-                                          <input type="text" id="codigoBarras" name="codigoBarras" class="form-control" placeholder="789..." maxlength="100" value="<%= produtoForm.codigoBarras || '' %>">
-                                          <button type="button" id="btnLeitorUSB" class="btn btn-success" data-ft-action="ativarLeitorUSB" title="Usar leitor de código de barras USB">🔌 USB</button>
-                                          <button type="button" class="btn btn-outline-success" data-ft-action="abrirScanner" title="Escanear código de barras com a câmera">📷</button>
-                                      </div>
-                                  </div>
-                                  <div class="col-md-4">
-                                      <label for="sku" class="form-label">SKU</label>
-                                      <input type="text" id="sku" name="sku" class="form-control" placeholder="SKU-001" maxlength="100" value="<%= produtoForm.sku || '' %>">
-                                  </div>
-                                  <div class="col-md-3">
-                                      <label for="status" class="form-label">Status</label>
-                                      <select class="form-select" id="status" name="status">
-                                          <option value="Ativo" <%= produtoForm.status === 'Ativo' ? 'selected' : '' %>>Ativo</option>
-                                          <option value="Inativo" <%= produtoForm.status === 'Inativo' ? 'selected' : '' %>>Inativo</option>
-                                      </select>
-                                  </div>
-                              </div>
-
-                              <div class="row g-3 mb-3">
-                                  <div class="col-md-4">
-                                      <label for="marca" class="form-label">Marca</label>
-                                      <input type="text" id="marca" name="marca" class="form-control" placeholder="Marca" maxlength="150" value="<%= produtoForm.marca || '' %>">
-                                  </div>
-                                  <div class="col-md-5">
-                                      <label for="categoria" class="form-label">Categoria</label>
-                                      <select class="form-select" id="categoria" name="categoria">
-                                          <% if (produtoForm.categoria && !['Selecione', 'Informática', 'Eletrônicos', 'Periféricos'].includes(produtoForm.categoria)) { %>
-                                              <option value="<%= produtoForm.categoria %>" selected><%= produtoForm.categoria %></option>
-                                          <% } %>
-                                          <option value="Selecione" <%= !produtoForm.categoria || produtoForm.categoria === 'Selecione' ? 'selected' : '' %>>Selecione</option>
-                                          <option value="Informática" <%= produtoForm.categoria === 'Informática' ? 'selected' : '' %>>Informática</option>
-                                          <option value="Eletrônicos" <%= produtoForm.categoria === 'Eletrônicos' ? 'selected' : '' %>>Eletrônicos</option>
-                                          <option value="Periféricos" <%= produtoForm.categoria === 'Periféricos' ? 'selected' : '' %>>Periféricos</option>
-                                      </select>
-                                  </div>
-                                  <div class="col-md-3">
-                                      <label for="unidade" class="form-label">Unidade</label>
-                                      <select class="form-select" id="unidade" name="unidade">
-                                          <% if (produtoForm.unidade && !['UN', 'KG', 'CX'].includes(produtoForm.unidade)) { %>
-                                              <option value="<%= produtoForm.unidade %>" selected><%= produtoForm.unidade %></option>
-                                          <% } %>
-                                          <option value="UN" <%= produtoForm.unidade === 'UN' ? 'selected' : '' %>>UN</option>
-                                          <option value="KG" <%= produtoForm.unidade === 'KG' ? 'selected' : '' %>>KG</option>
-                                          <option value="CX" <%= produtoForm.unidade === 'CX' ? 'selected' : '' %>>CX</option>
-                                      </select>
-                                  </div>
-                              </div>
-
-                              <div class="row g-3">
-                                  <div class="col-md-6">
-                                      <label for="ncm" class="form-label">NCM</label>
-                                      <input type="text" id="ncm" name="ncm" class="form-control" placeholder="0000.00.00" maxlength="20" value="<%= produtoForm.ncm || '' %>">
-                                  </div>
-                                  <div class="col-md-6">
-                                      <label for="cest" class="form-label">CEST</label>
-                                      <input type="text" id="cest" name="cest" class="form-control" placeholder="00.000.00" maxlength="20" value="<%= produtoForm.cest || '' %>">
-                                  </div>
-                              </div>
-                          </div>
-                          <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
-                              <h5 class="titulo-secao mb-3 pb-2 border-bottom">Preços e Estoque</h5>
-                              <div class="row g-3 mb-3">
-                                  <div class="col-md-6">
-                                      <label for="precoCusto" class="form-label">Preço de Custo</label>
-                                      <input type="number" id="precoCusto" name="precoCusto" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoCusto ?? '' %>">
-                                  </div>
-                                  <div class="col-md-6">
-                                      <label for="precoVenda" class="form-label">Preço de Venda</label>
-                                      <input type="number" id="precoVenda" name="precoVenda" min="0" step="0.01" class="form-control" placeholder="0,00" value="<%= produtoForm.precoVenda ?? '' %>">
-                                  </div>
-                              </div>
-                              <div class="row g-3">
-                                  <div class="col-md-6">
-                                      <label for="estoque" class="form-label">Estoque Atual</label>
-                                      <input type="number" id="estoque" name="estoque" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoque ?? '' %>">
-                                  </div>
-                                  <div class="col-md-6">
-                                      <label for="estoqueMinimo" class="form-label">Estoque Mínimo</label>
-                                      <input type="number" id="estoqueMinimo" name="estoqueMinimo" min="0" step="0.001" class="form-control" placeholder="0" value="<%= produtoForm.estoqueMinimo ?? '' %>">
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
+<%- include('../partials/ui-cad', { schema: uiSchema, registro: produtoForm }) %>
+</div>
 
                       <div class="col-lg-4 colunaImagem">
                           <div class="card shadow-sm border-primary h-100 d-flex flex-column justify-content-between">
@@ -249,14 +144,6 @@
                           </div>
                       </div>
                   </div>
-
-                  <div class="row mt-4">
-                      <div class="col-lg-8">
-                          <div class="border rounded-3 p-3 bg-body-tertiary bg-opacity-25">
-                              <label for="descricao" class="form-label titulo-secao mb-2">Descrição</label>
-                              <textarea id="descricao" name="descricao" class="form-control" rows="4" maxlength="10000" placeholder="Detalhes técnicos adicionais..."><%= produtoForm.descricao || '' %></textarea>
-                          </div>
-                      </div>
                   </div>
               </fieldset>
           </form>

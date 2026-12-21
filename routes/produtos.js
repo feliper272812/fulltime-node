@@ -51,6 +51,9 @@ const {
 } = _sharedCore;
 const { exigirPermissao } = _permCore;
 
+const { PRODUTOS_UI_SCHEMA } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'produtos-schema')) : require('fulltime-core/private/js/produtos-schema');
+const { compilarUiSchema, formatarValorUi } = _fsCore.existsSync(_coreDir) ? require(_pathCore.join(_coreDir, 'private', 'js', 'ui-schema-engine')) : require('fulltime-core/private/js/ui-schema-engine');
+const SCHEMA_PRODUTOS = compilarUiSchema(PRODUTOS_UI_SCHEMA);
 const router = express.Router();
 
 const COLUNAS_PRODUTO_SEM_IMAGEM = `
@@ -131,6 +134,7 @@ function renderizarFormularioProduto(res, produto, mensagem, status = 200, total
     formulario.imagemSrc = formulario.imagemBase64 || caminhoImagem;
   }
   return res.status(status).render('produtos/cadProdutos', {
+    uiSchema: SCHEMA_PRODUTOS,
     produto: formulario,
     mensagem: mensagem || '',
     totalProdutos
@@ -144,6 +148,7 @@ router.get('/produtos', exigirAutenticacao, exigirPermissao('produtos', 'visuali
     conn = await obterConexao();
     const { itens: produtos, opcoesCamposBusca, camposSelecionados } = await consultarProdutos(conn, busca, false, req.query.campos);
     res.render('produtos/tabProdutos', {
+      uiSchema: SCHEMA_PRODUTOS, formatarValorUi,
       produtos, opcoesCamposBusca, camposSelecionados,
       busca,
       mensagem: typeof req.query.mensagem === 'string' ? req.query.mensagem : '',
