@@ -509,10 +509,10 @@ Este projeto segue a arquitetura modular distribuida **Hub-and-Spoke** da **Full
 
 ```text
 C:\Projetos\ (ou D:\dev\ ou ~/projetos/)
- â”œâ”€â”€ fulltime-core/       <-- NUCLEO OBRIGATORIO (Hub: FullTimeServer, FTDomBus, Middlewares, Assets base)
- â”œâ”€â”€ fulltime-ERP/        <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
- â”œâ”€â”€ fulltime-apps/       <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
- â””â”€â”€ fulltime-node/       <-- SUITE COMPLETA (depende de ../fulltime-core e agrega os modulos)
+ ├── fulltime-core/       <-- NUCLEO OBRIGATORIO (Hub: FullTimeServer, FTDomBus, Middlewares, Assets base)
+ ├── fulltime-ERP/        <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
+ ├── fulltime-apps/       <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
+ └── fulltime-node/       <-- SUITE COMPLETA (depende de ../fulltime-core e agrega os modulos)
 ```
 
 ### Regras de IndependÃªncia Modular
