@@ -3,7 +3,7 @@
 #   ARQUIVO: iniciar_ambiente.sh
 #
 #   INICIALIZADOR DO AMBIENTE (NODE.JS, MYSQL/MARIADB E NGINX)
-#   COMPATÍVEL COM LINUX, UNIX, MACOS E ANDROID (TERMUX)
+#   COMPATÃVEL COM LINUX, UNIX, MACOS E ANDROID (TERMUX)
 #
 #   Tecnologias:
 #   - Bash / POSIX Shell (.sh)
@@ -11,12 +11,12 @@
 #   - MySQL 8.0+ / MariaDB (Termux/Linux)
 #   - Nginx (Proxy Reverso / Load Balancer)
 #
-#   Parâmetros (HELP):
-#   - ./iniciar_ambiente.sh          -> Modo normal padrão (4 instâncias Node + nginx-runtime.conf)
-#   - ./iniciar_ambiente.sh <N>      -> Modo normal com <N> instâncias (validado pelos limites reais de MySQL, Nginx e Hardware)
-#   - ./iniciar_ambiente.sh dev      -> Modo desenvolvimento (1 instância Node na porta 3001 com nodemon)
-#   - ./iniciar_ambiente.sh dev <N>  -> Modo desenvolvimento com <N> instâncias com nodemon
-#   - ./iniciar_ambiente.sh novo     -> Nova instalação (regenera o arquivo .env limpo e solicita empresa)
+#   ParÃ¢metros (HELP):
+#   - ./iniciar_ambiente.sh          -> Modo normal padrÃ£o (4 instÃ¢ncias Node + nginx-runtime.conf)
+#   - ./iniciar_ambiente.sh <N>      -> Modo normal com <N> instÃ¢ncias (validado pelos limites reais de MySQL, Nginx e Hardware)
+#   - ./iniciar_ambiente.sh dev      -> Modo desenvolvimento (1 instÃ¢ncia Node na porta 3001 com nodemon)
+#   - ./iniciar_ambiente.sh dev <N>  -> Modo desenvolvimento com <N> instÃ¢ncias com nodemon
+#   - ./iniciar_ambiente.sh novo     -> Nova instalaÃ§Ã£o (regenera o arquivo .env limpo e solicita empresa)
 #
 #   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 # =========================================================
@@ -178,7 +178,7 @@ EOF
     local USER_DESKTOP=""
     command -v xdg-user-dir >/dev/null 2>&1 && USER_DESKTOP="$(xdg-user-dir DESKTOP 2>/dev/null)"
     if [ -z "$USER_DESKTOP" ] || [ "$USER_DESKTOP" = "$HOME" ]; then
-        [ -d "$HOME/Área de Trabalho" ] && USER_DESKTOP="$HOME/Área de Trabalho" || { [ -d "$HOME/Desktop" ] && USER_DESKTOP="$HOME/Desktop"; }
+        [ -d "$HOME/Ãrea de Trabalho" ] && USER_DESKTOP="$HOME/Ãrea de Trabalho" || { [ -d "$HOME/Desktop" ] && USER_DESKTOP="$HOME/Desktop"; }
     fi
 
     if [ -n "$USER_DESKTOP" ] && [ -d "$USER_DESKTOP" ]; then
@@ -317,9 +317,9 @@ while true; do
         break
     fi
     echo ""
-    echo -e "${VERMELHO}${NEGRITO}Instâncias de Servidor em excesso!${RESET} ${CINZA}(Limite maximo seguro: ${MAX_INSTANCES})${RESET}"
+    echo -e "${VERMELHO}${NEGRITO}InstÃ¢ncias de Servidor em excesso!${RESET} ${CINZA}(Limite maximo seguro: ${MAX_INSTANCES})${RESET}"
     echo ""
-    read -r -p "Reentre um número de instâncias inferior: " INSTANCE_COUNT
+    read -r -p "Reentre um nÃºmero de instÃ¢ncias inferior: " INSTANCE_COUNT
 done
 LAST_NODE_PORT=$((3000 + INSTANCE_COUNT))
 NODE_PORTS=()
@@ -346,6 +346,16 @@ if [ -f "$PROJECT_DIR/scripts/selecionar-empresa.js" ]; then
         "$NODE_BIN" "$PROJECT_DIR/scripts/selecionar-empresa.js" --novo
     else
         "$NODE_BIN" "$PROJECT_DIR/scripts/selecionar-empresa.js"
+    fi
+fi
+
+if [ -f "$PROJECT_DIR/scripts/db-manutencao.js" ]; then
+    if [ "$NEW_INSTALL" -eq 1 ]; then
+        echo "[INFO] Modo NOVO: limpando tabelas operacionais (preservando configuracoes/usuarios)..."
+        "$NODE_BIN" "$PROJECT_DIR/scripts/db-manutencao.js" reset-producao --confirmar-limpeza
+    elif [ "$DEV_MODE" -eq 1 ]; then
+        echo "[INFO] Modo DEV: validando tabelas vazias e executando seed automatico..."
+        "$NODE_BIN" "$PROJECT_DIR/scripts/db-manutencao.js" validar-seed
     fi
 fi
 

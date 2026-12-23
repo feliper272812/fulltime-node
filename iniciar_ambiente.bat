@@ -2,7 +2,7 @@
 rem =========================================================
 rem   ARQUIVO: iniciar_ambiente.bat
 rem
-rem   INICIALIZADOR DO AMBIENTE PORTÁTIL (NODE.JS, MYSQL E NGINX)
+rem   INICIALIZADOR DO AMBIENTE PORTÃTIL (NODE.JS, MYSQL E NGINX)
 rem
 rem   Tecnologias:
 rem   - Windows Batch (.bat)
@@ -10,12 +10,12 @@ rem   - Node.js / ExpressJS / Nodemon
 rem   - MySQL 8.0+
 rem   - Nginx (Proxy Reverso / Load Balancer)
 rem
-rem   Parâmetros (HELP):
-rem   - iniciar_ambiente.bat          -> Modo normal padrão (4 instâncias Node + nginx-runtime.conf)
-rem   - iniciar_ambiente.bat <N>      -> Modo normal com <N> instâncias (validado pelos limites reais de MySQL, Nginx e Hardware)
-rem   - iniciar_ambiente.bat dev      -> Modo desenvolvimento (1 instância Node na porta 3001 com nodemon)
-rem   - iniciar_ambiente.bat dev <N>  -> Modo desenvolvimento com <N> instâncias com nodemon
-rem   - iniciar_ambiente.bat novo     -> Nova instalação (regenera o arquivo .env limpo e solicita empresa)
+rem   ParÃ¢metros (HELP):
+rem   - iniciar_ambiente.bat          -> Modo normal padrÃ£o (4 instÃ¢ncias Node + nginx-runtime.conf)
+rem   - iniciar_ambiente.bat <N>      -> Modo normal com <N> instÃ¢ncias (validado pelos limites reais de MySQL, Nginx e Hardware)
+rem   - iniciar_ambiente.bat dev      -> Modo desenvolvimento (1 instÃ¢ncia Node na porta 3001 com nodemon)
+rem   - iniciar_ambiente.bat dev <N>  -> Modo desenvolvimento com <N> instÃ¢ncias com nodemon
+rem   - iniciar_ambiente.bat novo     -> Nova instalaÃ§Ã£o (regenera o arquivo .env limpo e solicita empresa)
 rem
 rem   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 rem =========================================================
@@ -66,7 +66,8 @@ set "NGINX_EXE=%NGINX_DIR%\nginx.exe"
 set "MYSQLADMIN=%MYSQL_DIR%\bin\mysqladmin.exe"
 set "MYSQL_EXE=%MYSQL_DIR%\bin\mysql.exe"
 set "ENV_FILE=%PROJECT_DIR%\.env"
-set "GIT_PORTABLE_DIR=%DEV_DIR%\git\cmd"
+set "GIT_PORTABLE_DIR=%DEV_DIR%\PortableGit\cmd"
+if not exist "%GIT_PORTABLE_DIR%\git.exe" set "GIT_PORTABLE_DIR=%DEV_DIR%\git\cmd"
 if exist "%GIT_PORTABLE_DIR%\git.exe" (
     set "PATH=%NODE_DIR%;%GIT_PORTABLE_DIR%;%MYSQL_DIR%\bin;%PATH%"
 ) else (
